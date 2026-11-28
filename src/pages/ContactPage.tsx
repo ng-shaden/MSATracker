@@ -1,5 +1,5 @@
 import {Box, Divider, Stack, Typography, Link as MuiLink} from "@mui/material";
-import {ContactFormFields} from "../components/ContactFormFields.tsx";
+import {ContactForm} from "../components/ContactForm.tsx";
 import {GITHUB_URL, LINKEDIN_URL} from "../utils/utils.ts";
 
 export function ContactPage() {
@@ -54,7 +54,7 @@ export function ContactPage() {
 
             <Divider/>
 
-            <ContactFormFields/>
+            <ContactForm/>
         </Stack>
     )
 }
