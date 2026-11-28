@@ -12,32 +12,44 @@ export function ContactPage() {
                         Us
                     </Box>
                 </Typography>
-                <Typography variant="body1" color="text.secondary" maxWidth={800}>
-                    For general inquiries, feedback, technical support, or legal matters,
-                    please use the contact form below. All inquiries are welcome and will
-                    be reviewed as soon as possible. Alternatively, you may also reach out
-                    through my {" "}
-                    <MuiLink
-                        href={LINKEDIN_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        color="secondary"
-                        underline="hover"
-                    >
-                        LinkedIn
-                    </MuiLink>
-                    {" "}or{" "}
-                    <MuiLink
-                        href={GITHUB_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        color="secondary"
-                        underline="hover"
-                    >
-                        GitHub
-                    </MuiLink>
-                    {" "}profiles.
-                </Typography>
+                <Stack spacing={1}>
+                    <Typography variant="body1" color="text.secondary" maxWidth={800}>
+                        For general inquiries, feedback, technical support, or legal matters,
+                        please use the contact form below. All inquiries are welcome and will
+                        be reviewed as soon as possible. Alternatively, you can reach us
+                        directly via email at{" "}
+                        <MuiLink
+                            href="mailto:contact@msatracker.com"
+                            color="secondary"
+                            underline="hover"
+                        >
+                            contact@msatracker.com
+                        </MuiLink>.
+                    </Typography>
+
+                    <Typography variant="body1" color="text.secondary" maxWidth={800}>
+                        You can also find me on{" "}
+                        <MuiLink
+                            href={LINKEDIN_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            color="secondary"
+                            underline="hover"
+                        >
+                            LinkedIn
+                        </MuiLink>
+                        {" "}or{" "}
+                        <MuiLink
+                            href={GITHUB_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            color="secondary"
+                            underline="hover"
+                        >
+                            GitHub
+                        </MuiLink>.
+                    </Typography>
+                </Stack>
             </Stack>
 
             <Divider/>

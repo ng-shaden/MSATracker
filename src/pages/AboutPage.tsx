@@ -20,7 +20,7 @@ export function AboutPage() {
                 />
 
                 <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign={"justify"}>
-                    MSATracker is a personal media tracking platform designed to make keeping track of your favourite
+                    MSATracker is a personal media tracking platform designed to make keeping track of your favorite
                     movies and TV series simple and enjoyable.
                 </Typography>
 

@@ -8,7 +8,7 @@ export const staleTimes = {
 
 // CONSTANTS
 export const NO_POSTER_URL = "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg";
-export const CONTACT_EMAIL = "ng.shaden@gmail.com";
+export const CONTACT_EMAIL = "contact@msatracker.com";
 export const OPERATOR_NAME = "Shaden Ng";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/mark-ng-03980b1b1";
 export const GITHUB_URL = "https://github.com/ng-shaden";

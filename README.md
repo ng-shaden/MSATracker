@@ -114,4 +114,4 @@ This repository is made public for **viewing and reference purposes only**.
 - **Not allowed:** Copying, modifying, distributing, or using this code (in whole or in part) in personal, academic, or
   commercial projects without explicit written permission.
 
-For licensing inquiries, contact **ng.shaden@gmail.com**.
+For licensing inquiries, contact **contact@msatacker.com**.
