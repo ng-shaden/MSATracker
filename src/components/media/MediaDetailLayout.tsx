@@ -22,7 +22,7 @@ export function MediaDetailLayout({media, isMovie}: MediaDetailLayoutProps) {
         <Box>
             <Box
                 sx={{
-                    ml: {xs: -5, md: 0},
+                    mx: {xs: -2, sm: -5, md: 0},
                     position: "relative",
                     isolation: "isolate",
                     overflow: "hidden",
@@ -67,13 +67,13 @@ export function MediaDetailLayout({media, isMovie}: MediaDetailLayoutProps) {
                 </Box>
             </Box>
 
-            <Divider sx={{ml: {xs: -5, md: 0}}}/>
+            <Divider sx={{mx: {xs: -2, sm: -5, md: 0}}}/>
 
             <Stack
                 justifyContent={"space-between"}
                 direction={{xs: "column", lg: "row"}}
                 py={10}
-                ml={{xs: -5, md: 0}}
+                mx={{xs: -2, sm: -5, md: 0}}
                 pl={{xs: 5, md: 8}}
                 spacing={{xs: 4, lg: 8}}
                 pr={{xs: 5, md: 8, lg: 10}}
