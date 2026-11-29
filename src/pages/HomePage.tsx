@@ -46,7 +46,7 @@ export function HomePage() {
                             }}>
                     Trending now
                 </Typography>
-                <Divider sx={{mb: 3, borderColor: "secondary.dark", borderWidth: 1, borderRadius: 4, width: 180}}/>
+                <Divider sx={{mb: 3, borderColor: "secondary.dark", borderWidth: 1, borderRadius: 4, width: {xs: 180, md: 200}}}/>
             </Box>
             <Stack direction="row" flexWrap={"wrap"} gap={{xs: 1, sm: 2, md: 3}}>
                 {titles.map(item => (
