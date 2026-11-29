@@ -83,13 +83,16 @@ export const MediaCard = memo(function MediaCard({media, userMediaStatus}: Media
                     subheader={year}
                     slotProps={{
                         title: {
-                            variant: "subtitle1",
+                            fontSize: {xs: "0.8rem", sm: "1rem"},
                             noWrap: true,
                         },
-                        subheader: {variant: "caption"},
+                        subheader: {
+                            fontSize: {xs: "0.65rem", sm: "0.75rem"},
+                        },
                     }}
                     sx={{
-                        p: 1.5,
+                        px: {xs: 1, md: 1.5},
+                        py: 1.5,
                         bgcolor: "background.default",
                         "& .MuiCardHeader-content": {
                             minWidth: 0,
@@ -104,8 +107,8 @@ export const MediaCard = memo(function MediaCard({media, userMediaStatus}: Media
                 status={userMediaStatus}
                 sx={{
                     position: "absolute",
-                    bottom: "5.5rem",
-                    right: "1rem",
+                    bottom: {xs: "4.3rem", sm: "5rem"},
+                    right: {xs: "0.70rem", sm: "1rem"},
                 }}
             />
         </Card>
