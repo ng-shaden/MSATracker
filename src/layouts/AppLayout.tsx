@@ -25,8 +25,14 @@ export default function AppLayout() {
                 component="main"
                 sx={{
                     pl: {
-                        xs: 5,
+                        xs: 2,
+                        sm: 5,
                         md: open ? `${drawerWidth}px` : `${collapsedDrawerWidth}px`,
+                    },
+                    pr: {
+                        xs: 2,
+                        sm: 5,
+                        md: 0,
                     },
                     pt: `${topBarHeight}px`,
                     transition: "margin-left 0.2s",

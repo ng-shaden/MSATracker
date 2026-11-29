@@ -57,7 +57,7 @@ export function ProfilePage() {
     };
 
     return (
-        <Box my={{xs: 10, xl: 5}} ml={{xs: 0, md: 8}} mr={{xs: 5, sm: 8}}>
+        <Box my={{xs: 10, xl: 5}} ml={{xs: 2, md: 8}} mr={{xs: 2, sm: 8}}>
             <Stack direction={{xs: "column", md: "row"}} spacing={{xs: 5, xl: 10}}>
                 <Box>
                     <PageHeader overline={"Account"} title={"Your"} titleSuffix={"Profile."}

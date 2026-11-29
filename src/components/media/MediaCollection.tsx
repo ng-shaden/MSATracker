@@ -24,7 +24,7 @@ interface MediaCollectionProps {
 
 const GridList = forwardRef<HTMLDivElement, HTMLProps<HTMLDivElement>>(
     ({style, children, ...props}, ref) => (
-        <Box ref={ref}{...props} style={style} sx={{display: "flex", flexWrap: "wrap", gap: 3}}>
+        <Box ref={ref}{...props} style={style} sx={{display: "flex", flexWrap: "wrap", gap: {xs: 1, sm: 2, md: 3}}}>
             {children}
         </Box>
     )
@@ -34,7 +34,17 @@ const GridList = forwardRef<HTMLDivElement, HTMLProps<HTMLDivElement>>(
 // or a long noWrap title can stretch the wrapper and make that card bigger than the rest.
 const GridItem = forwardRef<HTMLDivElement, HTMLProps<HTMLDivElement>>(
     ({children, ...props}, ref) => (
-        <Box ref={ref}{...props} sx={{width: {xs: "100%", sm: "35%", md: 300}, minWidth: 0}}>
+        <Box ref={ref}{...props}
+             sx={{
+                 width: {
+                     xs: "calc(50% - 4px)",
+                     sm: "calc(35% - 24px)",
+                     md: 250,
+                     lg: 300
+                 },
+                 minWidth: 0
+             }}
+        >
             {children}
         </Box>
     )

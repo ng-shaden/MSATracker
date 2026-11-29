@@ -23,7 +23,7 @@ export function CompletedPage() {
     };
 
     return (
-        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 5, sm: 8}}
+        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, sm: 8}}
              minHeight={"calc(100vh - 240px)"}
              display={"flex"}
              flexDirection={"column"}

@@ -30,7 +30,7 @@ export function HomePage() {
     );
 
     return (
-        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 5, md: 8}}>
+        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, md: 8}}>
             <PageHeader overline={formattedDate} title={greeting}
                         titleSuffix={titleSuffix}
                         subtitle={"Pick up where you left off or discover something new."}/>
@@ -48,12 +48,20 @@ export function HomePage() {
                 </Typography>
                 <Divider sx={{mb: 3, borderColor: "secondary.dark", borderWidth: 1, borderRadius: 4, width: 180}}/>
             </Box>
-            <Stack direction="row" flexWrap={"wrap"} gap={3}>
+            <Stack direction="row" flexWrap={"wrap"} gap={{xs: 1, sm: 2, md: 3}}>
                 {titles.map(item => (
                     // Parent owns the width, not MediaCard: react-virtuoso wraps items in a content-sized div,
                     // so a width inside the card lets long titles stretch it. Same rule as GridItem.
                     <Box key={`${item.media_type}-${item.id}`}
-                         sx={{width: {xs: "100%", sm: "35%", md: 300}, minWidth: 0}}>
+                         sx={{
+                             width: {
+                                 xs: "calc(50% - 4px)",
+                                 sm: "calc(35% - 24px)",
+                                 md: 250,
+                                 lg: 300
+                             },
+                             minWidth: 0
+                         }}>
                         <MediaCard media={item} userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}/>
                     </Box>
                 ))}
