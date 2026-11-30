@@ -4,6 +4,7 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {ContactFormFields} from "./ContactFormFields.tsx";
 import {useSendContactMessage} from "../hooks/UseSendContactMessage.ts";
 import {Typography} from "@mui/material";
+import {FunctionsHttpError} from "@supabase/supabase-js";
 
 export function ContactForm() {
     const {sendContactMessage, isSending, isSuccess, error} = useSendContactMessage();
@@ -19,7 +20,8 @@ export function ContactForm() {
         },
     })
 
-    const {handleSubmit, reset} = methods //might need to also use "reset" to reset form after submitting
+    const {handleSubmit, reset} = methods;
+    const isRateLimited = error instanceof FunctionsHttpError && error.context.status === 429;
 
     function handleSendMessage(contact: ContactFormValues) {
         sendContactMessage(contact, {onSuccess: () => reset()})
@@ -30,7 +32,11 @@ export function ContactForm() {
             <form onSubmit={handleSubmit(handleSendMessage)} noValidate>
                 <ContactFormFields isSubmitting={isSending}/>
                 {isSuccess && <Typography color="success.main">Message sent!</Typography>}
-                {error && <Typography color="error">Something went wrong. Please try again.</Typography>}
+                {error && (
+                    <Typography color="error">
+                        {isRateLimited ? "Too many requests. Please try again later." : "Something went wrong. Please try again or contact us."}
+                    </Typography>
+                )}
             </form>
         </FormProvider>
     )

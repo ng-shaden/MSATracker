@@ -1,15 +1,36 @@
 import {Resend} from "npm:resend@4";
 import {z} from "npm:zod@4";
+import {Redis} from "@upstash/redis";
+import {Ratelimit} from "@upstash/ratelimit";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY_CONTACT_FORM"));
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((origin) => origin.trim()).filter(Boolean);
 const CONTACT_FORM_TO = Deno.env.get("CONTACT_FORM_TO");
+const UPSTASH_URL = Deno.env.get("UPSTASH_REDIS_REST_URL");
+const UPSTASH_TOKEN = Deno.env.get("UPSTASH_REDIS_REST_TOKEN");
 
-if (!Deno.env.get("RESEND_API_KEY_CONTACT_FORM") || !CONTACT_FORM_TO || ALLOWED_ORIGINS.length === 0) {
-    throw new Error("Missing required env: RESEND_API_KEY_CONTACT_FORM, CONTACT_FORM_TO, ALLOWED_ORIGINS");
+if (!Deno.env.get("RESEND_API_KEY_CONTACT_FORM") || !CONTACT_FORM_TO || ALLOWED_ORIGINS.length === 0 || !UPSTASH_URL || !UPSTASH_TOKEN) {
+    throw new Error("Missing required env: RESEND_API_KEY_CONTACT_FORM, CONTACT_FORM_TO, ALLOWED_ORIGINS, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN",);
 }
 
 const MAX_BODY_BYTES = 25_000;
+
+// Rate limiting
+const redis = new Redis({url: UPSTASH_URL, token: UPSTASH_TOKEN});
+
+// 3 requests per 10 minutes, tracked separately for each IP
+const perIpLimit = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(3, "10 m"),
+    prefix: "contact:ip",
+});
+
+// 100 requests per hour, shared by everyone
+const globalLimit = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(100, "1 h"),
+    prefix: "contact:global",
+});
 
 // Strip CR/LF/control chars (header injection) and trim
 const clean = (value: string) => value.replace(/[\u0000-\u001F\u007F]+/g, " ").trim();
@@ -74,16 +95,18 @@ Deno.serve(async (req) => {
         }
 
         let body: Record<string, unknown>;
+
         try {
             body = JSON.parse(rawBody);
         } catch {
             return jsonResponse(corsHeaders, {error: "Invalid JSON."}, 400);
         }
+
         if (typeof body !== "object" || body === null || Array.isArray(body)) {
             return jsonResponse(corsHeaders, {error: "Invalid payload."}, 400);
         }
 
-        // Honeypot: add a hidden "website" input to the form; bots fill it. Fake success.
+        // Honeypot fake success
         if (typeof body.website === "string" && body.website.length > 0) {
             return jsonResponse(corsHeaders, {ok: true});
         }
@@ -92,8 +115,25 @@ Deno.serve(async (req) => {
         if (!parsed.success) {
             return jsonResponse(corsHeaders, {error: "Invalid input."}, 400);
         }
-        const {name, email, subject, message} = parsed.data;
 
+        const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).at(-1) ?? "unknown";
+
+        try {
+            const {success: ipOk} = await perIpLimit.limit(ip);
+            if (!ipOk) {
+                return jsonResponse(corsHeaders, {error: "Too many requests. Please try again later."}, 429);
+            }
+
+            const {success: globalOk} = await globalLimit.limit("global");
+            if (!globalOk) {
+                return jsonResponse(corsHeaders, {error: "Too many requests. Please try again later."}, 429);
+            }
+        } catch (limitError) {
+            console.error("Rate limiter unavailable, allowing request:", limitError);
+        }
+
+        // Send email
+        const {name, email, subject, message} = parsed.data;
         const {error} = await resend.emails.send({
             from: "MSATracker Contact Form <contact-form@msatracker.com>",
             to: CONTACT_FORM_TO,
