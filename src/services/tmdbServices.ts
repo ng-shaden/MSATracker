@@ -1,31 +1,32 @@
 import {supabase} from "../lib/supabaseClient.ts";
+import type {MovieDetails, TVSeriesDetails, MultiSearchResultItem, PaginatedResponse, MovieVideos, TVVideos} from "@lorenzopant/tmdb";
 
 export const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
-async function tmdbRequest(action: string, params = {}) {
+async function tmdbRequest<T>(action: string, params = {}): Promise<T> {
     const {data, error} = await supabase.functions.invoke("tmdb", {
         body: {action, ...params},
     });
 
     if (error) throw error;
 
-    return data;
+    return data as T;
 }
 
-export const searchMulti = (query: string) => tmdbRequest("search", {query});
+export const searchMulti = (query: string) => tmdbRequest<PaginatedResponse<MultiSearchResultItem>>("search", {query});
 
-export const getTrendingMedia = () => tmdbRequest("trending");
+export const getTrendingMedia = () => tmdbRequest<PaginatedResponse<TrendingAllResult>>("trending");
 
-export const getMovie = (id: number) => tmdbRequest("movie", {id});
+export const getMovie = (movieId: number) => tmdbRequest<MovieDetails>("movie", {movieId});
 
-export const getSeries = (id: number) => tmdbRequest("series", {id});
+export const getSeries = (seriesId: number) => tmdbRequest<TVSeriesDetails>("series", {seriesId});
 
-export const getMovieTrailer = async (id: number) => {
-    const videos = await tmdbRequest("movieTrailer", {id});
+export const getMovieTrailer = async (movieId: number) => {
+    const videos = await tmdbRequest<MovieVideos>("movieTrailer", {movieId});
     return videos.results.find((v) => v.type === "Trailer") ?? null;
 };
 
-export const getSeriesTrailer = async (id: number) => {
-    const videos = await tmdbRequest("seriesTrailer", {id});
+export const getSeriesTrailer = async (seriesId: number) => {
+    const videos = await tmdbRequest<TVVideos>("seriesTrailer", {seriesId});
     return videos.results.find((v) => v.type === "Trailer") ?? null;
 };
