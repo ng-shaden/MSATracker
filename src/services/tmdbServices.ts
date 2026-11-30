@@ -1,30 +1,31 @@
-import {TMDB} from "@lorenzopant/tmdb";
+import {supabase} from "../lib/supabaseClient.ts";
 
-export const tmdb = new TMDB(import.meta.env.VITE_TMDB_BEARER_TOKEN!);
 export const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
-export async function searchMulti(query: string) {
-    return await tmdb.search.multi({ query });
+async function tmdbRequest(action: string, params = {}) {
+    const {data, error} = await supabase.functions.invoke("tmdb", {
+        body: {action, ...params},
+    });
+
+    if (error) throw error;
+
+    return data;
 }
 
-export async function getTrendingMedia() {
-    return await tmdb.trending.all({time_window: "week"});
-}
+export const searchMulti = (query: string) => tmdbRequest("search", {query});
 
-export async function getMovie(movieId: number) {
-    return await tmdb.movies.details({ movie_id: movieId });
-}
+export const getTrendingMedia = () => tmdbRequest("trending");
 
-export async function getSeries(seriesId: number) {
-    return await tmdb.tv_series.details({ series_id: seriesId });
-}
+export const getMovie = (id: number) => tmdbRequest("movie", {id});
 
-export async function getMovieTrailer(movieId: number) {
-    const videos = await tmdb.movies.videos({ movie_id: movieId })
-    return videos.results.find((v) => v.type === "Trailer") ?? null; //might need vimeo support too
-}
+export const getSeries = (id: number) => tmdbRequest("series", {id});
 
-export async function getSeriesTrailer(seriesId: number) {
-    const videos = await tmdb.tv_series.videos({ series_id: seriesId })
-    return videos.results.find((v) => v.type === "Trailer") ?? null; //might need vimeo support too
-}
+export const getMovieTrailer = async (id: number) => {
+    const videos = await tmdbRequest("movieTrailer", {id});
+    return videos.results.find((v) => v.type === "Trailer") ?? null;
+};
+
+export const getSeriesTrailer = async (id: number) => {
+    const videos = await tmdbRequest("seriesTrailer", {id});
+    return videos.results.find((v) => v.type === "Trailer") ?? null;
+};
