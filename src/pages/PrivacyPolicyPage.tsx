@@ -14,7 +14,7 @@ export function PrivacyPolicyPage() {
                 </Typography>
 
                 <Typography variant="body2" color="text.secondary">
-                    Last updated: 26 November 2026
+                    Last updated: 30 November 2026
                 </Typography>
 
                 <Typography variant="body1" color="text.secondary" maxWidth={850}>
@@ -488,9 +488,21 @@ export function PrivacyPolicyPage() {
                     </Typography>
 
                     <Typography variant="body1" color="text.secondary">
-                        Messages sent through the contact form are retained for as long
-                        as necessary to handle your inquiry and for any follow-up
-                        required.
+                        Messages sent through the contact form, and emails sent to{" "}
+                        <MuiLink
+                            href={`mailto:${CONTACT_EMAIL}`}
+                            color="secondary"
+                            underline="hover"
+                        >
+                            {CONTACT_EMAIL}
+                        </MuiLink>
+                        , are kept only as long as needed to handle your inquiry. A
+                        conversation is deleted 30 days after the last message in it. If you
+                        reply, the 30-day period starts again from your latest message.
+                        Deleted messages are first moved to the trash of our email provider
+                        and are permanently removed from there after a further 30 days. We
+                        may keep messages longer only where we are legally required to do so
+                        (for example, to handle a legal claim or a data protection request).
                     </Typography>
                 </Stack>
 
@@ -650,6 +662,12 @@ export function PrivacyPolicyPage() {
                         >
                             {CONTACT_EMAIL}
                         </MuiLink>.
+                    </Typography>
+
+                    <Typography variant="body1" color="text.secondary">
+                        Emails you send to us directly are handled in the same way as
+                        contact form messages, including the retention period described in
+                        the Data Retention section above.
                     </Typography>
                 </Stack>
             </Stack>
