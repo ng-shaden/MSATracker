@@ -16,6 +16,7 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import {useDeleteUser, useExportUserData} from "../../hooks/UseUser.ts";
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import {BaseDialog} from "../BaseDialog.tsx";
+import {FunctionsHttpError} from "@supabase/supabase-js";
 
 export function ProfileOptionsMenu() {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -50,6 +51,8 @@ export function ProfileOptionsMenu() {
             },
         });
     };
+
+    const isRateLimited = exportError instanceof FunctionsHttpError && exportError.context.status === 429;
 
     return (
         <>
@@ -236,7 +239,7 @@ export function ProfileOptionsMenu() {
                     exportError && (
                         <Alert severity="error" variant={"outlined"}
                                sx={{mt: 3, textAlign: "left", borderRadius: 3, alignItems: "center"}}>
-                            Failed to export your data. Please try again later or contact us.
+                            {isRateLimited ? "You've reached the export limit. Please try again later." : " Failed to export your data. Please try again later or contact us."}
                         </Alert>
                     )
                 }
