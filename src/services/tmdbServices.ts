@@ -17,16 +17,16 @@ export const searchMulti = (query: string) => tmdbRequest<PaginatedResponse<Mult
 
 export const getTrendingMedia = () => tmdbRequest<PaginatedResponse<TrendingAllResult>>("trending");
 
-export const getMovie = (movieId: number) => tmdbRequest<MovieDetails>("movie", {movieId});
+export const getMovie = (movieId: number) => tmdbRequest<MovieDetails>("movie", {id: movieId});
 
-export const getSeries = (seriesId: number) => tmdbRequest<TVSeriesDetails>("series", {seriesId});
+export const getSeries = (seriesId: number) => tmdbRequest<TVSeriesDetails>("series", {id: seriesId});
 
 export const getMovieTrailer = async (movieId: number) => {
-    const videos = await tmdbRequest<MovieVideos>("movieTrailer", {movieId});
+    const videos = await tmdbRequest<MovieVideos>("movieTrailer", {id: movieId});
     return videos.results.find((v) => v.type === "Trailer") ?? null;
 };
 
 export const getSeriesTrailer = async (seriesId: number) => {
-    const videos = await tmdbRequest<TVVideos>("seriesTrailer", {seriesId});
+    const videos = await tmdbRequest<TVVideos>("seriesTrailer", {id: seriesId});
     return videos.results.find((v) => v.type === "Trailer") ?? null;
 };
