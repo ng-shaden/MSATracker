@@ -1,5 +1,5 @@
 import {supabase} from "../lib/supabaseClient.ts";
-import type {MovieDetails, TVSeriesDetails, MultiSearchResultItem, PaginatedResponse, MovieVideos, TVVideos} from "@lorenzopant/tmdb";
+import type {MovieDetails, TVSeriesDetails, MultiSearchResultItem, PaginatedResponse, MovieVideos, TVVideos, TrendingAllResult} from "@lorenzopant/tmdb";
 
 export const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
