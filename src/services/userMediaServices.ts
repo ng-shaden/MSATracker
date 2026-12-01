@@ -3,11 +3,11 @@ import type {
     AddMediaToListResult,
     NewUserMediaDto,
     UserMedia,
-    UserMediaStatus
+    UserMediaStatus,
+    UserMediaItem
 } from "../model/UserMedia.ts";
 import {supabase} from "../lib/supabaseClient.ts";
 import {getMedia, getOrAddMedia} from "./mediaServices.ts";
-import type {UserMediaItem} from "../model/UserMedia.ts";
 
 async function getUserMedia(userId: string, media_id: string): Promise<UserMedia | null> {
     const {data, error} = await supabase

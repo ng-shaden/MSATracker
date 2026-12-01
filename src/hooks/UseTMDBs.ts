@@ -9,26 +9,25 @@ import {
 } from "../services/tmdbServices.ts";
 import {staleTimes} from "../utils/utils.ts";
 
-export function useMultiSearch(query: string) {
+export function useMultiSearch(query: string, page: number) {
     const {data: media} = useSuspenseQuery({
-        queryKey: ["search", query],
-        queryFn: () => searchMulti(query),
+        queryKey: ["search", query, page],
+        queryFn: () => searchMulti(query, page),
     })
 
     return {
-        data: media,
+        media,
     };
 }
 
 export function useGetTrendingMedia(page: number) {
-    const {data: media, isFetching} = useSuspenseQuery({
+    const {data: media} = useSuspenseQuery({
         queryKey: ["trending", page],
         queryFn: () => getTrendingMedia(page)
     })
 
     return {
-        media,
-        isFetching
+        media
     };
 }
 

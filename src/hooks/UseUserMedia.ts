@@ -5,9 +5,8 @@ import {
     getUserMediaStatuses,
     deleteMediaFromList
 } from "../services/userMediaServices.ts";
-import type {AddMediaToListDto, UserMediaStatus} from "../model/UserMedia.ts";
+import type {AddMediaToListDto, UserMediaStatus, UserMediaItem} from "../model/UserMedia.ts";
 import {UserAuth} from "../context/AuthContextProvider.tsx";
-import type {UserMediaItem} from "../model/UserMedia.ts";
 import {getMovie, getSeries} from "../services/tmdbServices.ts";
 import type {TMDBMedia} from "../model/TMDBMedia.ts";
 import {staleTimes} from "../utils/utils.ts";
