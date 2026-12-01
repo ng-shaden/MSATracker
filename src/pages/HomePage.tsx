@@ -1,4 +1,4 @@
-import {Box, Divider, Stack, Typography} from "@mui/material";
+import {Box, Divider, Pagination, Stack, Typography} from "@mui/material";
 import {PageHeader} from "../components/PageHeader.tsx";
 import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
 import {MediaCard} from "../components/media/MediaCard.tsx";
@@ -6,12 +6,23 @@ import {UserAuth} from "../context/AuthContextProvider.tsx";
 import {usePersonalPreferences} from "../hooks/UsePersonalPreferences.ts";
 import {getFormattedDate, getGreeting} from "../utils/dateUtils.ts";
 import {useUserMediaStatuses} from "../hooks/UseUserMedia.ts";
+import {type ChangeEvent, useState, useTransition} from "react";
 
 export function HomePage() {
-    const {media} = useGetTrendingMedia();
-    const titles = media?.results.filter(
+    const [page, setPage] = useState(1);
+    const [isPending, startTransition] = useTransition(); //TODO CHECK if suspense fallback appears (skeletons)
+    const {media} = useGetTrendingMedia(page);
+
+    const titles = media.results.filter(
         item => item.media_type === "movie" || item.media_type === "tv"
-    ) ?? [];
+    );
+
+    const totalPages = Math.min(media.total_pages, 20); // TMDB caps at 500
+
+    const handlePageChange = (_: ChangeEvent<unknown>, value: number) => {
+        startTransition(() => setPage(value));
+        window.scrollTo({top: 0, behavior: "smooth"});
+    };
 
     const formattedDate = getFormattedDate();
     const greeting = getGreeting();
@@ -67,6 +78,16 @@ export function HomePage() {
                 ))}
             </Stack>
 
+            <Box display="flex" justifyContent="center" mt={6}>
+                <Pagination
+                    count={totalPages}
+                    page={page}
+                    onChange={handlePageChange}
+                    color="secondary"
+                    siblingCount={1}
+                    disabled={isPending}
+                />
+            </Box>
         </Box>
     )
 }
