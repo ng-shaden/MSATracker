@@ -1,9 +1,11 @@
 import {supabase} from "../lib/supabaseClient.ts";
+import type {SignUpFormValues} from "../validation/signupSchema.ts";
+import type {LoginFormValues} from "../validation/loginSchema.ts";
 
-export async function logInWithEmail(email: string, password: string) {
+export async function logInWithEmail(loginValues: LoginFormValues) {
     const {data, error} = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
+        email: loginValues.email,
+        password: loginValues.password,
     });
 
     if (error) throw error;
@@ -11,17 +13,17 @@ export async function logInWithEmail(email: string, password: string) {
     return {data};
 }
 
-export async function signUpNewUser(email: string, password: string, firstName: string, lastName: string, userName: string) {
+export async function signUpNewUser(signUpValues: SignUpFormValues) {
     const {data, error} = await supabase.auth.signUp({
-        email: email,
-        password: password,
+        email: signUpValues.email,
+        password: signUpValues.password,
         options: {
             emailRedirectTo: `${window.location.origin}/home`,
             data: {
-                username: userName,
-                email: email,
-                first_name: firstName,
-                last_name: lastName,
+                username: signUpValues.userName,
+                email: signUpValues.email,
+                first_name: signUpValues.firstName,
+                last_name: signUpValues.lastName,
             }
         },
     })

@@ -3,13 +3,14 @@ import CheckIcon from "@mui/icons-material/Check";
 import Slide, {type SlideProps} from "@mui/material/Slide";
 
 interface NotificationPopUpProps {
+    severity: "success" | "error" | "warning" | "info";
     open: boolean;
     onClose: () => void;
     title: string;
     subtitle: string;
 }
 
-export function NotificationPopUp({open, onClose, title, subtitle}: NotificationPopUpProps) {
+export function NotificationPopUp({severity, open, onClose, title, subtitle}: NotificationPopUpProps) {
     function SlideTransition(props: SlideProps) {
         return <Slide {...props} direction="left"/>;
     }
@@ -31,15 +32,15 @@ export function NotificationPopUp({open, onClose, title, subtitle}: Notification
         >
             <Alert
                 icon={<CheckIcon fontSize={"large"}/>}
-                severity="success"
+                severity={severity}
                 variant="outlined"
                 onClose={onClose}
                 sx={{
                     borderRadius: 2,
                     border: "2px solid",
-                    borderColor: "success.dark",
+                    borderColor: `${severity}.dark`,
                     bgcolor: "background.paper",
-                    color: "success.main",
+                    color: `${severity}.main`,
                     "& .MuiAlert-icon": {
                         alignItems: "center",
                     },
