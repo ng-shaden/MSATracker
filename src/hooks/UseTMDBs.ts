@@ -20,14 +20,15 @@ export function useMultiSearch(query: string) {
     };
 }
 
-export function useGetTrendingMedia() {
-    const {data: media} = useSuspenseQuery({
-        queryKey: ["trending"],
-        queryFn: () => getTrendingMedia()
+export function useGetTrendingMedia(page: number) {
+    const {data: media, isFetching} = useSuspenseQuery({
+        queryKey: ["trending", page],
+        queryFn: () => getTrendingMedia(page)
     })
 
     return {
-        media
+        media,
+        isFetching
     };
 }
 

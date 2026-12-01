@@ -33,8 +33,14 @@ const ID_ACTIONS: ReadonlySet<Action> = new Set([
     "seriesTrailer",
 ]);
 
+const PAGE_ACTIONS: ReadonlySet<Action> = new Set([
+    "search",
+    "trending",
+]);
+
 const MAX_BODY_BYTES = 4 * 1024;
 const MAX_QUERY_LENGTH = 200;
+const MAX_PAGE = 500;
 
 // ---------- Helpers ----------
 function corsHeaders(origin: string): HeadersInit {
@@ -47,7 +53,7 @@ function corsHeaders(origin: string): HeadersInit {
     };
 }
 
-function json(body: unknown, status: number, origin: string | null): Response {
+function jsonResponse(body: unknown, status: number, origin: string | null): Response {
     const headers: Record<string, string> = {
         "Content-Type": "application/json",
         "Vary": "Origin",
@@ -75,7 +81,7 @@ Deno.serve(async (req) => {
 
     // 2. Reject disallowed browser origins (requests with no Origin header, e.g. server-to-server, still need a valid JWT)
     if (origin !== null && !originAllowed) {
-        return json({error: "Origin not allowed"}, 403, null);
+        return jsonResponse({error: "Origin not allowed"}, 403, null);
     }
 
     // 3. Method check
@@ -93,7 +99,7 @@ Deno.serve(async (req) => {
     // 4. Authenticate the Supabase user
     const authHeader = req.headers.get("Authorization");
     if (!authHeader?.startsWith("Bearer ")) {
-        return json({error: "Authentication required."}, 401, corsOrigin);
+        return jsonResponse({error: "Authentication required."}, 401, corsOrigin);
     }
     const accessToken = authHeader.slice(7);
 
@@ -103,7 +109,7 @@ Deno.serve(async (req) => {
     );
 
     if (authError || !user) {
-        return json({error: "Invalid or expired session."}, 401, corsOrigin);
+        return jsonResponse({error: "Invalid or expired session."}, 401, corsOrigin);
     }
 
     // 5. Parse body (size-limited, malformed JSON safe)
@@ -111,42 +117,50 @@ Deno.serve(async (req) => {
     try {
         const raw = await req.text();
         if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) {
-            return json({error: "Request body too large"}, 413, corsOrigin);
+            return jsonResponse({error: "Request body too large"}, 413, corsOrigin);
         }
         payload = JSON.parse(raw);
     } catch {
-        return json({error: "Malformed JSON"}, 400, corsOrigin);
+        return jsonResponse({error: "Malformed JSON"}, 400, corsOrigin);
     }
 
     if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
-        return json({error: "Body must be a JSON object"}, 400, corsOrigin);
+        return jsonResponse({error: "Body must be a JSON object"}, 400, corsOrigin);
     }
 
-    const {action, query, id} = payload as Record<string, unknown>;
+    const {action, query, id, page} = payload as Record<string, unknown>;
 
     // 6. Validate action
     if (!isAction(action)) {
-        return json({error: "Invalid action"}, 400, corsOrigin);
+        return jsonResponse({error: "Invalid action"}, 400, corsOrigin);
     }
 
     // 7. Validate per-action params
     let searchQuery = "";
     if (action === "search") {
         if (typeof query !== "string" || query.trim().length === 0) {
-            return json({error: "query must be a non-empty string"}, 400, corsOrigin);
+            return jsonResponse({error: "query must be a non-empty string"}, 400, corsOrigin);
         }
         searchQuery = query.trim();
         if (searchQuery.length > MAX_QUERY_LENGTH) {
-            return json({error: "query too long"}, 400, corsOrigin);
+            return jsonResponse({error: "query too long"}, 400, corsOrigin);
         }
     }
 
     let numericId = 0;
     if (ID_ACTIONS.has(action)) {
         if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) {
-            return json({error: "id must be a positive integer"}, 400, corsOrigin);
+            return jsonResponse({error: "id must be a positive integer"}, 400, corsOrigin);
         }
         numericId = id;
+    }
+
+    let pageNumber = 1;
+    if (PAGE_ACTIONS.has(action) && page !== undefined) {
+        if (typeof page !== "number" || !Number.isSafeInteger(page) || page < 1 || page > MAX_PAGE) {
+            return jsonResponse({error: `page must be an integer between 1 and ${MAX_PAGE}`}, 400, corsOrigin);
+        }
+        pageNumber = page;
     }
 
     // 8. Call TMDB
@@ -155,10 +169,10 @@ Deno.serve(async (req) => {
 
         switch (action) {
             case "search":
-                result = await tmdb.search.multi({query: searchQuery});
+                result = await tmdb.search.multi({query: searchQuery, page: pageNumber});
                 break;
             case "trending":
-                result = await tmdb.trending.all({time_window: "week"});
+                result = await tmdb.trending.all({time_window: "week", page: pageNumber});
                 break;
             case "movie":
                 result = await tmdb.movies.details({movie_id: numericId});
@@ -174,20 +188,20 @@ Deno.serve(async (req) => {
                 break;
         }
 
-        return json(result, 200, corsOrigin);
+        return jsonResponse(result, 200, corsOrigin);
     } catch (error) {
         if (error instanceof TMDBError) {
             const status = error.http_status_code;
 
             if (status === 404) {
-                return json({error: "Not found"}, 404, corsOrigin);
+                return jsonResponse({error: "Not found"}, 404, corsOrigin);
             }
             if (status === 429) {
-                return json({error: "Rate limited, try again later"}, 429, corsOrigin);
+                return jsonResponse({error: "Rate limited, try again later"}, 429, corsOrigin);
             }
         }
 
         console.error("TMDB error:", error);
-        return json({error: "TMDB request failed"}, 502, corsOrigin);
+        return jsonResponse({error: "TMDB request failed"}, 502, corsOrigin);
     }
 });
