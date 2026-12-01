@@ -13,7 +13,7 @@ async function tmdbRequest<T>(action: string, params = {}): Promise<T> {
     return data as T;
 }
 
-export const searchMulti = (query: string) => tmdbRequest<PaginatedResponse<MultiSearchResultItem>>("search", {query});
+export const searchMulti = (query: string, page: number) => tmdbRequest<PaginatedResponse<MultiSearchResultItem>>("search", {query, page});
 
 export const getTrendingMedia = (page = 1) => tmdbRequest<PaginatedResponse<TrendingAllResult>>("trending", {page});
 
