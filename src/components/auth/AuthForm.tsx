@@ -6,34 +6,22 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import type {SubmitEvent} from "react";
 import {Link as RouterLink} from "react-router";
 import {Link as MuiLink} from "@mui/material";
+import {useFormContext} from "react-hook-form";
+import type {SignUpFormValues} from "../../validation/signupSchema.ts";
+import {NAME_MAX_LENGTH} from "../../utils/utils.ts";
 
 interface AuthFormProps {
     title: string;
     subtitle: string;
     submitLabel: string;
     loadingLabel: string;
-    email: string;
-    password: string;
-    confirmPassword?: string;
-    onConfirmPasswordChange?: (value: string) => void;
-    onEmailChange: (value: string) => void;
-    onPasswordChange: (value: string) => void;
-    onSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
     isLoading: boolean;
     error?: string;
-    usernameError?: string;
     footerText: string;
     footerLinkText: string;
     footerLinkTo: string;
-    userName?: string;
-    firstName?: string;
-    lastName?: string;
-    onUserNameChange?: (value: string) => void;
-    onFirstNameChange?: (value: string) => void;
-    onLastNameChange?: (value: string) => void;
     showSignUpFields?: boolean;
 }
 
@@ -42,29 +30,17 @@ export function AuthForm({
                              subtitle,
                              submitLabel,
                              loadingLabel,
-                             email,
-                             password,
-                             confirmPassword = "",
-                             onConfirmPasswordChange,
-                             onEmailChange,
-                             onPasswordChange,
-                             onSubmit,
                              isLoading,
                              error,
-                             usernameError,
                              footerText,
                              footerLinkText,
                              footerLinkTo,
-                             userName = "",
-                             firstName = "",
-                             lastName = "",
-                             onUserNameChange,
-                             onFirstNameChange,
-                             onLastNameChange,
                              showSignUpFields = false,
                          }: AuthFormProps) {
+    const {register, formState: {errors},} = useFormContext<SignUpFormValues>()
+
     return (
-        <Stack component="form" onSubmit={onSubmit} spacing={4}>
+        <Stack spacing={4}>
             <Box>
                 <Typography color={"textSecondary"} sx={{letterSpacing: '0.1em'}}>
                     {subtitle}
@@ -78,78 +54,76 @@ export function AuthForm({
                 </Typography>
             </Box>
 
-            {error && <Alert severity="error">{error}</Alert>}
+            {error && <Alert variant={"outlined"} severity="error">{error}</Alert>}
 
             <Stack spacing={2}>
                 {showSignUpFields && (
                     <>
                         <TextField
-                            label="Username"
-                            value={userName}
-                            onChange={(event) => onUserNameChange?.(event.target.value)}
-                            autoComplete="username"
-                            error={Boolean(usernameError)}
-                            helperText={usernameError}
                             required
                             fullWidth
+                            label="Username"
+                            error={!!errors.userName}
+                            helperText={errors.userName?.message}
+                            slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
+                            {...register("userName")}
                         />
 
                         <TextField
-                            label="First name"
-                            value={firstName}
-                            onChange={(event) =>
-                                onFirstNameChange?.(event.target.value)
-                            }
-                            autoComplete="given-name"
                             fullWidth
+                            label="First name"
+                            autoComplete="given-name"
+                            error={!!errors.firstName}
+                            helperText={errors.firstName?.message}
+                            slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
+                            {...register("firstName")}
                         />
 
                         <TextField
                             label="Last name"
-                            value={lastName}
-                            onChange={(event) =>
-                                onLastNameChange?.(event.target.value)
-                            }
-                            autoComplete="family-name"
                             fullWidth
+                            autoComplete="family-name"
+                            error={!!errors.lastName}
+                            helperText={errors.lastName?.message}
+                            slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
+                            {...register("lastName")}
                         />
                     </>
                 )}
 
                 <TextField
-                    label="Email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => onEmailChange(event.target.value)}
-                    autoComplete="email"
                     required
                     fullWidth
+                    label="Email"
+                    type="email"
+                    autoComplete="email"
+                    error={!!errors.email}
+                    helperText={errors.email?.message}
+                    {...register("email")}
                 />
 
                 <TextField
-                    label="Password"
-                    type="password"
-                    value={password}
-                    onChange={(event) => onPasswordChange(event.target.value)}
-                    autoComplete={showSignUpFields ? "new-password" : "current-password"}
                     required
                     fullWidth
+                    label="Password"
+                    type="password"
+                    autoComplete={showSignUpFields ? "new-password" : "current-password"}
+                    error={!!errors.password}
+                    helperText={errors.password?.message}
+                    {...register("password")}
                 />
 
                 {showSignUpFields && (
                     <>
                         <TextField
-                            label="Confirm password"
-                            type="password"
-                            value={confirmPassword}
-                            onChange={(event) =>
-                                onConfirmPasswordChange?.(event.target.value)
-                            }
-                            autoComplete="new-password"
-                            error={confirmPassword.length > 0 && password !== confirmPassword}
-                            helperText={confirmPassword.length > 0 && password !== confirmPassword ? "Passwords do not match" : ""}
                             required
                             fullWidth
+                            label="Confirm password"
+                            type="password"
+                            autoComplete="new-password"
+                            error={!!errors.confirmPassword}
+                            helperText={errors.confirmPassword?.message}
+                            {...register("confirmPassword")}
                         />
 
                         <Typography variant={"caption"} color={"textDisabled"} textAlign={"center"}>By clicking sign up,
@@ -171,7 +145,7 @@ export function AuthForm({
                     type="submit"
                     variant="contained"
                     size="large"
-                    disabled={isLoading || (showSignUpFields && password !== confirmPassword)}
+                    disabled={isLoading}
                     fullWidth
                 >
                     {isLoading ? loadingLabel : submitLabel}

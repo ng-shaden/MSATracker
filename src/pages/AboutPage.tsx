@@ -176,7 +176,7 @@ export function AboutPage() {
                                     The photograph
                                 </MuiLink>
                                 {" "} displayed in the background of our authentication pages, including login, signup
-                                and password reset, was taken bu {" "}
+                                and password reset, was taken by {" "}
                                 <MuiLink
                                     href="https://unsplash.com/@jdelacuesta"
                                     target="_blank"

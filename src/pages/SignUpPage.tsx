@@ -1,73 +1,68 @@
-import {useState, type SubmitEvent} from "react";
 import {useNavigate} from "react-router";
 import {useSignUp} from "../hooks/UseAuth.ts";
 import {AuthLayout} from "../components/auth/AuthLayout.tsx";
 import {AuthForm} from "../components/auth/AuthForm.tsx";
+import {type SignUpFormValues, signUpSchema} from "../validation/signupSchema.ts";
+import {FormProvider, useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {UsernameTakenError} from "../model/User.ts";
 
 export function SignUpPage() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [userName, setUserName] = useState("");
     const {signUp, isSigningUp, error} = useSignUp();
     const navigate = useNavigate();
 
-    const usernameError = error?.message === "USERNAME_TAKEN" ? "This username is already taken." : undefined;
+    const methods = useForm<SignUpFormValues>({
+        resolver: zodResolver(signUpSchema),
+        defaultValues: {
+            userName: "",
+            firstName: "",
+            lastName: "",
+            email: "",
+            password: "",
+            confirmPassword: ""
+        },
+    })
 
-    const formError = error && !usernameError ? error.message : undefined;
+    const {handleSubmit, reset, setError} = methods
 
-    async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-        e.preventDefault();
-
-        if (password !== confirmPassword) {
-            return;
-        }
-
-        signUp({
-                email: email.trim(),
-                password,
-                firstName: firstName.trim(),
-                lastName: lastName.trim(),
-                userName: userName.trim(),
-            },
+    async function onSubmit(signUpValues: SignUpFormValues) {
+        signUp(
+            {...signUpValues},
             {
                 onSuccess: () => {
-                    navigate("/login", {state: {signupSuccess: true},});
+                    navigate("/login", {state: {signupSuccess: true}});
+                    reset()
                 },
+                onError: (e) => {
+                    if (e instanceof UsernameTakenError) {
+                        setError("userName", {message: "This username is already taken.",});
+                    } else {
+                        setError("root", {message: "Something went wrong. Please try again.",});
+                    }
+                },
+
             }
         );
     }
 
     return (
         <AuthLayout my={{xs: 8, md: 0}}>
-            <AuthForm
-                title="Create your"
-                subtitle="Join msatracker and start building your library."
-                submitLabel="Sign up"
-                loadingLabel="Creating account..."
-                email={email}
-                password={password}
-                onEmailChange={setEmail}
-                onPasswordChange={setPassword}
-                onSubmit={handleSubmit}
-                isLoading={isSigningUp}
-                error={formError}
-                usernameError={usernameError}
-                footerText="Already have an account?"
-                footerLinkText="Log in"
-                footerLinkTo="/login"
-                showSignUpFields
-                userName={userName}
-                firstName={firstName}
-                lastName={lastName}
-                onUserNameChange={setUserName}
-                onFirstNameChange={setFirstName}
-                onLastNameChange={setLastName}
-                confirmPassword={confirmPassword}
-                onConfirmPasswordChange={setConfirmPassword}
-            />
+            <FormProvider {...methods}>
+                <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                    <AuthForm
+                        title="Create your"
+                        subtitle="Join msatracker and start building your library."
+                        submitLabel="Sign up"
+                        loadingLabel="Creating account..."
+                        isLoading={isSigningUp}
+                        error={error?.message}
+                        footerText="Already have an account?"
+                        footerLinkText="Log in"
+                        footerLinkTo="/login"
+                        showSignUpFields
+                    />
+                </form>
+            </FormProvider>
         </AuthLayout>
     );
 }
