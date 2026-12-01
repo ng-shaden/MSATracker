@@ -12,7 +12,7 @@ export function AboutPage() {
             <Stack alignItems={"center"} mb={8} mt={4} spacing={3}>
                 <Box
                     component="img"
-                    src="/logo.png"
+                    src="/Logo.png"
                     alt="MSATracker logo"
                     sx={{
                         width: {xs: 190, sm: 240, md: 280},

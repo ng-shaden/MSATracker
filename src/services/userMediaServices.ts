@@ -6,7 +6,7 @@ import type {
     UserMediaStatus
 } from "../model/UserMedia.ts";
 import {supabase} from "../lib/supabaseClient.ts";
-import {getOrAddMedia} from "./mediaServices.ts";
+import {getMedia, getOrAddMedia} from "./mediaServices.ts";
 import type {UserMediaItem} from "../model/UserMedia.ts";
 
 async function getUserMedia(userId: string, media_id: string): Promise<UserMedia | null> {
@@ -191,16 +191,15 @@ export async function getUserMediaStatuses(userId: string, media: { id: number; 
     return data;
 }
 
-export async function deleteMediaFromList(userId: string, mediaId: string) {
-    const userMedia = await getUserMedia(userId, mediaId)
-
-    if (!userMedia) return;
+export async function deleteMediaFromList(userId: string, tmdbId: number, mediaType: "movie" | "series") {
+    const media = await getMedia(tmdbId, mediaType);
+    if (!media) return; // media doesnt exist in the db (same as user hasnt added it in lists) = nothing to remove
 
     const {error: deleteError} = await supabase
         .from("user_media")
         .delete()
         .eq("user_id", userId)
-        .eq("media_id", mediaId);
+        .eq("media_id", media.mediaId);
 
     if (deleteError) throw deleteError;
 }

@@ -85,7 +85,7 @@ export default function TopBar({open, onMenuClick, onSearchOpen}: TopBarProps) {
                     <Stack direction={"row"} alignItems={"center"} sx={{cursor: "pointer"}} onClick={handleLogoClick}>
                         <Box
                             component="img"
-                            src="/logo.png"
+                            src="/Logo.png"
                             alt="msatracker logo"
                             width={{xs: 50}}
                         />

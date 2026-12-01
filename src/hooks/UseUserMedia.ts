@@ -92,9 +92,11 @@ export function useRemoveMediaFromList() {
     const queryClient = useQueryClient();
     const {user} = UserAuth();
 
-    const {mutate, isPending} = useMutation({
-        mutationFn: (mediaId: string) => deleteMediaFromList(user!.userId, mediaId),
-
+    const {mutate} = useMutation({
+        mutationFn: ({tmdbId, mediaType}: {
+            tmdbId: number;
+            mediaType: "movie" | "series"
+        }) => deleteMediaFromList(user!.userId, tmdbId, mediaType),
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ["watchlist", user!.userId],
@@ -116,6 +118,5 @@ export function useRemoveMediaFromList() {
 
     return {
         removeMediaFromList: mutate,
-        isPending,
     };
 }
