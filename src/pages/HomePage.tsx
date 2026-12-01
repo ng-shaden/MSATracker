@@ -6,10 +6,18 @@ import {UserAuth} from "../context/AuthContextProvider.tsx";
 import {usePersonalPreferences} from "../hooks/UsePersonalPreferences.ts";
 import {getFormattedDate, getGreeting} from "../utils/dateUtils.ts";
 import {useUserMediaStatuses} from "../hooks/UseUserMedia.ts";
-import {type ChangeEvent, useState, useTransition} from "react";
+import {type ChangeEvent, useEffect, useTransition} from "react";
+import {useSearchParams} from "react-router";
+import {MAX_UI_PAGE} from "../utils/utils.ts";
 
 export function HomePage() {
-    const [page, setPage] = useState(1);
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    // Number(...) || 1 handles ?page=abc, and Math.max(1, ...) handles negatives.
+    // outer min(500, ...) so ?page=9999 = ?page=20
+    const rawPage = Math.floor(Number(searchParams.get("page"))) || 1;
+    const page = Math.min(MAX_UI_PAGE, Math.max(1, rawPage));
+
     const [isPending, startTransition] = useTransition(); //TODO CHECK if suspense fallback appears (skeletons)
     const {media} = useGetTrendingMedia(page);
 
@@ -17,10 +25,31 @@ export function HomePage() {
         item => item.media_type === "movie" || item.media_type === "tv"
     );
 
-    const totalPages = Math.min(media.total_pages, 20); // TMDB caps at 500
+    const totalPages = Math.max(1, Math.min(media.total_pages, MAX_UI_PAGE)); // TMDB caps at 500
+
+    // Rewrite the URL when it holds a page that is out of range
+    useEffect(() => {
+        const target = Math.min(page, totalPages);
+        if (rawPage !== target) {
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (target === 1) next.delete("page");
+                else next.set("page", String(target));
+                return next;
+            }, {replace: true});
+        }
+    }, [rawPage, page, totalPages, setSearchParams]);
 
     const handlePageChange = (_: ChangeEvent<unknown>, value: number) => {
-        startTransition(() => setPage(value));
+        //TODO explain to self
+        startTransition(() => {
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (value === 1) next.delete("page");
+                else next.set("page", String(value));
+                return next;
+            });
+        });
         window.scrollTo({top: 0, behavior: "smooth"});
     };
 
@@ -57,7 +86,13 @@ export function HomePage() {
                             }}>
                     Trending now
                 </Typography>
-                <Divider sx={{mb: 3, borderColor: "secondary.dark", borderWidth: 1, borderRadius: 4, width: {xs: 180, md: 200}}}/>
+                <Divider sx={{
+                    mb: 3,
+                    borderColor: "secondary.dark",
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    width: {xs: 180, md: 200}
+                }}/>
             </Box>
             <Stack direction="row" flexWrap={"wrap"} gap={{xs: 1, sm: 2, md: 3}}>
                 {titles.map(item => (
