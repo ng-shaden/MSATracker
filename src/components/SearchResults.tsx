@@ -2,14 +2,19 @@ import {Box, Pagination, Stack} from "@mui/material";
 import {MediaCard} from "./media/MediaCard.tsx";
 import {useMultiSearch} from "../hooks/UseTMDBs.ts";
 import {useUserMediaStatuses} from "../hooks/UseUserMedia.ts";
-import {type ChangeEvent, useState, useTransition} from "react";
+import {type ChangeEvent, useEffect, useTransition} from "react";
+import {useSearchParams} from "react-router";
+import {MAX_UI_PAGE} from "../utils/utils.ts";
 
 interface SearchResultsProps {
     query: string;
 }
 
 export function SearchResults({query}: SearchResultsProps) {
-    const [page, setPage] = useState(1);
+    const [searchParams, setSearchParams] = useSearchParams();
+    const rawPage = Math.floor(Number(searchParams.get("page"))) || 1;
+    const page = Math.min(MAX_UI_PAGE, Math.max(1, rawPage));
+
     const [isPending, startTransition] = useTransition(); //TODO CHECK if suspense fallback appears (skeletons)
     const {media} = useMultiSearch(query, page);
 
@@ -17,7 +22,21 @@ export function SearchResults({query}: SearchResultsProps) {
         item => item.media_type === "movie" || item.media_type === "tv"
     );
 
-    const totalPages = Math.min(media.total_pages, 20);
+    const totalPages = Math.max(1, Math.min(media.total_pages, MAX_UI_PAGE));
+
+    // Rewrite the URL when it holds a page that is out of range
+    useEffect(() => {
+        const target = Math.min(page, totalPages);
+        if (rawPage !== target) {
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (target === 1) next.delete("page");
+                else next.set("page", String(target));
+                return next;
+            }, {replace: true});
+        }
+    }, [rawPage, page, totalPages, setSearchParams]);
+
     const {data: statuses = []} = useUserMediaStatuses(titles);
 
     const statusMap = new Map(
@@ -28,7 +47,15 @@ export function SearchResults({query}: SearchResultsProps) {
     );
 
     const handlePageChange = (_: ChangeEvent<unknown>, value: number) => {
-        startTransition(() => setPage(value));
+        //TODO explain to self
+        startTransition(() => {
+            setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (value === 1) next.delete("page");
+                else next.set("page", String(value));
+                return next;
+            });
+        });
         window.scrollTo({top: 0, behavior: "smooth"});
     };
 
