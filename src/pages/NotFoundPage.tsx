@@ -38,7 +38,7 @@ export default function NotFoundPage() {
             >
                 <Box
                     component="img"
-                    src="/logo.png"
+                    src="/Logo.png"
                     alt="msatracker logo"
                     sx={{
                         width: {xs: 150, sm: 190},

@@ -90,7 +90,7 @@ async function createUserDataArchive(): Promise<Blob> {
 
     const zip = new JSZip();
 
-    zip.file("README.md", readme);
+    zip.file("Personal-Data-Export-Information.md", readme);
     zip.file("personal-data.json", JSON.stringify(data, null, 4));
 
     return zip.generateAsync({type: "blob"});

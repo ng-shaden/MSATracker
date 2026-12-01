@@ -7,19 +7,16 @@ import {
 } from "@mui/material";
 import type {SxProps, Theme} from "@mui/material";
 import {useState} from "react";
-
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
 import OndemandVideoOutlinedIcon from "@mui/icons-material/OndemandVideoOutlined";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import AddIcon from "@mui/icons-material/Add";
-
 import type {UserMediaStatus} from "../../model/UserMedia.ts";
 import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
 import {useAddMediaToList} from "../../hooks/UseUserMedia.ts";
 import {UserAuth} from "../../context/AuthContextProvider.tsx";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import {useRemoveMediaFromList} from "../../hooks/UseUserMedia.ts";
-import {useMedia} from "../../hooks/UseMedia.ts";
 
 interface MediaStatusMenuProps {
     tmdbId: number;
@@ -44,11 +41,10 @@ export function MediaStatusMenu({
     const {addMediaToList} = useAddMediaToList();
     const {removeMediaFromList} = useRemoveMediaFromList();
     const appMediaType = mediaType === "movie" ? "movie" : "series";
-    const {media} = useMedia(tmdbId, appMediaType);
 
     const handleRemove = () => {
-        if (!user || !media) return;
-        removeMediaFromList(media.mediaId);
+        if (!user) return;
+        removeMediaFromList({tmdbId, mediaType: appMediaType});
         setAnchorEl(null);
     };
 
