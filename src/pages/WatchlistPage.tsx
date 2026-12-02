@@ -5,8 +5,18 @@ import {MediaCollection} from "../components/media/MediaCollection.tsx";
 import {useState} from "react";
 import {type MouseEvent} from "react";
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
+import {MediaListPageSkeleton} from "../components/MediaListPageSkeleton.tsx";
+import {QueryBoundary} from "../components/QueryBoundary.tsx";
 
 export function WatchlistPage() {
+    return (
+        <QueryBoundary skeleton={<MediaListPageSkeleton/>}>
+            <WatchlistPageContent/>
+        </QueryBoundary>
+    );
+}
+
+export function WatchlistPageContent() {
     const {userMedia} = useUserMediaList("watchlist");
     const {mediaDetails} = useUserMediaDetails(userMedia);
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");

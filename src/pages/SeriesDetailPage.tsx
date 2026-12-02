@@ -3,7 +3,7 @@ import {useParams} from "react-router";
 import {useGetSeries} from "../hooks/UseTMDBs.ts";
 import NotFoundPage from "./NotFoundPage.tsx";
 import {QueryBoundary} from "../components/QueryBoundary.tsx";
-import {MediaDetailSkeleton} from "../components/MediaDetailSkeleton.tsx";
+import {MediaDetailPageSkeleton} from "../components/MediaDetailPageSkeleton.tsx";
 
 export function SeriesDetailPage() {
     const {mediaId} = useParams();
@@ -13,13 +13,13 @@ export function SeriesDetailPage() {
     if (!Number.isSafeInteger(id) || id <= 0) return <NotFoundPage/>;
 
     return (
-        <QueryBoundary skeleton={<MediaDetailSkeleton/>} resetKeys={[id]}>
-            <SeriesDetailContent seriesId={id}/>
+        <QueryBoundary skeleton={<MediaDetailPageSkeleton/>} resetKeys={[id]}>
+            <SeriesDetailPageContent seriesId={id}/>
         </QueryBoundary>
     );
 }
 
-function SeriesDetailContent({seriesId}: {seriesId: number}) {
+function SeriesDetailPageContent({seriesId}: {seriesId: number}) {
     const {series} = useGetSeries(seriesId);
     return <MediaDetailLayout media={series} isMovie={false}/>;
 }
