@@ -4,7 +4,7 @@ import {useMultiSearch} from "../hooks/UseTMDBs.ts";
 import {useUserMediaStatuses} from "../hooks/UseUserMedia.ts";
 import {type ChangeEvent, useEffect, useTransition} from "react";
 import {useSearchParams} from "react-router";
-import {MAX_UI_PAGE} from "../utils/utils.ts";
+import {MAX_UI_PAGE} from "./layoutConstants.ts";
 
 interface SearchResultsProps {
     query: string;
