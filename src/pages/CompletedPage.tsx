@@ -4,8 +4,18 @@ import {PageHeader} from "../components/PageHeader.tsx";
 import {MediaCollection} from "../components/media/MediaCollection.tsx";
 import {type MouseEvent, useState} from "react";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
+import {QueryBoundary} from "../components/QueryBoundary.tsx";
+import {MediaListPageSkeleton} from "../components/MediaListPageSkeleton.tsx";
 
 export function CompletedPage() {
+    return (
+        <QueryBoundary skeleton={<MediaListPageSkeleton/>}>
+            <CompletedPageContent/>
+        </QueryBoundary>
+    );
+}
+
+export function CompletedPageContent() {
     const {userMedia} = useUserMediaList("completed");
     const {mediaDetails} = useUserMediaDetails(userMedia);
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
