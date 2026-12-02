@@ -1,4 +1,4 @@
-import {Box, Pagination, Stack} from "@mui/material";
+import {Box, Pagination, Stack, useMediaQuery, useTheme} from "@mui/material";
 import {MediaCard} from "./media/MediaCard.tsx";
 import {useMultiSearch} from "../hooks/UseTMDBs.ts";
 import {useUserMediaStatuses} from "../hooks/UseUserMedia.ts";
@@ -11,6 +11,8 @@ interface SearchResultsProps {
 }
 
 export function SearchResults({query}: SearchResultsProps) {
+    const theme = useTheme();
+    const isSmall = useMediaQuery(theme.breakpoints.up("sm"));
     const [searchParams, setSearchParams] = useSearchParams();
     const rawPage = Math.floor(Number(searchParams.get("page"))) || 1;
     const page = Math.min(MAX_UI_PAGE, Math.max(1, rawPage));
@@ -83,11 +85,11 @@ export function SearchResults({query}: SearchResultsProps) {
             </Stack>
             <Box display="flex" justifyContent="center" mt={6}>
                 <Pagination
+                    size={isSmall ? "medium" : "small"}
                     count={totalPages}
                     page={page}
                     onChange={handlePageChange}
                     color="secondary"
-                    siblingCount={1}
                     disabled={isPending}
                 />
             </Box>

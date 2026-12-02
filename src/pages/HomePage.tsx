@@ -1,4 +1,4 @@
-import {Box, Divider, Pagination, Stack, Typography} from "@mui/material";
+import {Box, Divider, Pagination, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
 import {PageHeader} from "../components/PageHeader.tsx";
 import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
 import {MediaCard} from "../components/media/MediaCard.tsx";
@@ -11,6 +11,8 @@ import {useSearchParams} from "react-router";
 import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
 
 export function HomePage() {
+    const theme = useTheme();
+    const isSmall = useMediaQuery(theme.breakpoints.up("sm"));
     const [searchParams, setSearchParams] = useSearchParams();
 
     // Number(...) || 1 handles ?page=abc, and Math.max(1, ...) handles negatives.
@@ -26,6 +28,7 @@ export function HomePage() {
     );
 
     const totalPages = Math.max(1, Math.min(media.total_pages, MAX_UI_PAGE)); // TMDB caps at 500
+
 
     // Rewrite the URL when it holds a page that is out of range
     useEffect(() => {
@@ -112,14 +115,13 @@ export function HomePage() {
                     </Box>
                 ))}
             </Stack>
-
             <Box display="flex" justifyContent="center" mt={6}>
                 <Pagination
+                    size={isSmall ? "medium" : "small"}
                     count={totalPages}
                     page={page}
                     onChange={handlePageChange}
                     color="secondary"
-                    siblingCount={1}
                     disabled={isPending}
                 />
             </Box>
