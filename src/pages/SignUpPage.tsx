@@ -5,7 +5,7 @@ import {AuthForm} from "../components/auth/AuthForm.tsx";
 import {type SignUpFormValues, signUpSchema} from "../validation/signupSchema.ts";
 import {FormProvider, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {UsernameTakenError} from "../model/User.ts";
+import {UsernameTakenError} from "../errors/UsernameTakenError.ts";
 
 export function SignUpPage() {
     const {signUp, isSigningUp, error} = useSignUp();

@@ -15,7 +15,7 @@ export default function PublicLayout() {
                        sx={{cursor: "pointer"}}>
                     <Box
                         component="img"
-                        src="Logo.png"
+                        src="/Logo.png"
                         alt="msatracker logo"
                         width={{xs: 50}}
                     />

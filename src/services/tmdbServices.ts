@@ -1,5 +1,7 @@
 import {supabase} from "../lib/supabaseClient.ts";
 import type {MovieDetails, TVSeriesDetails, MultiSearchResultItem, PaginatedResponse, MovieVideos, TVVideos, TrendingAllResult} from "@lorenzopant/tmdb";
+import {NotFoundError} from "../errors/NotFoundError.ts";
+import {FunctionsHttpError} from "@supabase/supabase-js";
 
 export const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
@@ -8,7 +10,12 @@ async function tmdbRequest<T>(action: string, params = {}): Promise<T> {
         body: {action, ...params},
     });
 
-    if (error) throw error;
+    if (error) {
+        if (error instanceof FunctionsHttpError && error.context.status === 404) {
+            throw new NotFoundError();
+        }
+        throw error;
+    }
 
     return data as T;
 }
