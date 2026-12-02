@@ -1,7 +1,7 @@
 import {Box, Button, Typography} from "@mui/material";
 
 interface ErrorFallbackProps {
-    onRetry: () => void;
+    onRetry?: () => void;
 }
 
 export function ErrorFallback({onRetry}: ErrorFallbackProps) {
