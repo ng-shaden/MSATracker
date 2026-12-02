@@ -3,7 +3,7 @@ import {logInWithEmail, logOut, resetPassword, signUpNewUser, updatePassword} fr
 import {isUsernameTaken} from "../services/userServices.ts";
 import type {SignUpFormValues} from "../validation/signupSchema.ts";
 import type {LoginFormValues} from "../validation/loginSchema.ts";
-import {UsernameTakenError} from "../model/User.ts";
+import {UsernameTakenError} from "../errors/UsernameTakenError.ts";
 
 export function useLogIn() {
     const {mutate, isPending: isLoggingIn, error} = useMutation({

@@ -1,7 +1,16 @@
 import {Box, Button, Stack, Typography} from "@mui/material";
-import {Link as RouterLink} from "react-router";
+import {Link as RouterLink, useLocation, useNavigate} from "react-router";
+import ArrowRightAltOutlinedIcon from '@mui/icons-material/ArrowRightAltOutlined';
 
 export default function NotFoundPage() {
+    const navigate = useNavigate()
+    const location = useLocation();
+
+    const handleBack = () => {
+        if (location.key !== "default") navigate(-1);
+        else navigate("/home", {replace: true});
+    };
+
     return (
         <Stack
             minHeight="100dvh"
@@ -79,23 +88,43 @@ export default function NotFoundPage() {
                     It may have been moved or no longer exists.
                 </Typography>
 
-                <Button
-                    component={RouterLink}
-                    to="/home"
-                    variant="contained"
-                    color="secondary"
-                    size="large"
-                    sx={{
-                        mt: 2,
-                        px: 4,
-                        py: 1.2,
-                        borderRadius: 2,
-                        fontWeight: 600,
-                        boxShadow: (theme) => `0 4px 20px ${theme.palette.secondary.main}35`,
-                    }}
+                <Stack
+                    direction={{xs: "column", sm: "row"}}
+                    spacing={2}
+                    sx={{mt: 2, width: "100%", justifyContent: "center"}}
                 >
-                    Back to Home
-                </Button>
+                    <Button
+                        onClick={handleBack}
+                        variant="outlined"
+                        color="secondary"
+                        size="large"
+                        startIcon={<ArrowRightAltOutlinedIcon sx={{transform: "scaleX(-1)"}}/>}
+                        sx={{
+                            px: 4,
+                            py: 1.2,
+                            borderRadius: 2,
+                            fontWeight: 600,
+                        }}
+                    >
+                        Go Back
+                    </Button>
+                    <Button
+                        component={RouterLink}
+                        to="/home"
+                        variant="contained"
+                        color="secondary"
+                        size="large"
+                        sx={{
+                            px: 4,
+                            py: 1.2,
+                            borderRadius: 2,
+                            fontWeight: 600,
+                        }}
+                    >
+                        Go Home
+                    </Button>
+
+                </Stack>
             </Stack>
         </Stack>
     );

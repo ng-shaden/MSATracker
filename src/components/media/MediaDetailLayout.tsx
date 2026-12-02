@@ -80,9 +80,9 @@ export function MediaDetailLayout({media, isMovie}: MediaDetailLayoutProps) {
                 sx={{
                     ...(!personalPreferences?.showMediaBackdrop && {
                         bgcolor: "background.paper",
-                        pt: 5,
-                        pb: 15,
                     }),
+                    pt: 5,
+                    pb: 15,
                 }}
             >
                 <Box sx={{width: {xs: "100%", lg: "25%"}, flexShrink: 0}}>
