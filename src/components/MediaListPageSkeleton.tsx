@@ -30,12 +30,11 @@ export function MediaListPageSkeleton() {
             </Stack>
 
             {/* MediaCollection */}
-            <Stack mt={{xs: 15, md: 10}} gap={3} sx={{flex: 1}}>
+            <Stack mt={{xs: 15, sm: 16, md: 10, lg: 9}} gap={3} sx={{flex: 1}}>
                 {/* Filter toggle */}
                 <Skeleton
                     variant="rounded"
-                    height={50}
-                    sx={{width: {xs: "100%", sm: 300}, borderRadius: 2}}
+                    sx={{width: {xs: "100%", sm: 300}, borderRadius: 2, height: {xs: 50, md: 55}}}
                 />
 
                 {/* Grid: same widths and gaps as GridList/GridItem */}

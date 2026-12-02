@@ -4,8 +4,18 @@ import {PageHeader} from "../components/PageHeader.tsx";
 import {MediaCollection} from "../components/media/MediaCollection.tsx";
 import {type MouseEvent, useState} from "react";
 import OndemandVideoOutlinedIcon from "@mui/icons-material/OndemandVideoOutlined";
+import {QueryBoundary} from "../components/QueryBoundary.tsx";
+import {MediaListPageSkeleton} from "../components/MediaListPageSkeleton.tsx";
 
 export function WatchingPage() {
+    return (
+        <QueryBoundary skeleton={<MediaListPageSkeleton/>}>
+            <WatchingPageContent/>
+        </QueryBoundary>
+    );
+}
+
+export function WatchingPageContent() {
     const {userMedia} = useUserMediaList("currently_watching");
     const {mediaDetails} = useUserMediaDetails(userMedia);
 
