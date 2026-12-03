@@ -1,4 +1,4 @@
-import {Box, Divider, Pagination, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
+import {Box, Divider, Pagination, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
 import {PageHeader} from "../components/PageHeader.tsx";
 import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
 import {MediaCard} from "../components/media/MediaCard.tsx";
@@ -9,8 +9,17 @@ import {useUserMediaStatuses} from "../hooks/UseUserMedia.ts";
 import {type ChangeEvent, useEffect, useTransition} from "react";
 import {useSearchParams} from "react-router";
 import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
+import {QueryBoundary} from "../components/QueryBoundary.tsx";
 
 export function HomePage() {
+    return (
+        <QueryBoundary skeleton={<HomePageFallback/>}>
+            <HomePageContent/>
+        </QueryBoundary>
+    );
+}
+
+export function HomePageContent() {
     const theme = useTheme();
     const isSmall = useMediaQuery(theme.breakpoints.up("sm"));
     const [searchParams, setSearchParams] = useSearchParams();
@@ -125,6 +134,61 @@ export function HomePage() {
                     disabled={isPending}
                 />
             </Box>
+        </Box>
+    )
+}
+
+function HomePageFallback(){
+    return (
+        <Box
+            my={{xs: 10}}
+            ml={{xs: 0, md: 8}}
+            mr={{xs: 0, sm: 8}}
+            minHeight="calc(100vh - 240px)"
+            display="flex"
+            flexDirection="column"
+        >
+            {/* PageHeader */}
+            <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Stack>
+                    <Skeleton variant="text" width={200} sx={{fontSize: "1rem"}}/>
+                    <Skeleton variant="text"
+                              sx={{fontSize: {xs: "2.5rem", sm: "3rem", md: "4rem"}, width: {xs: 280, md: 700}}}/>
+                    <Skeleton variant="text" sx={{fontSize: "1rem", width: {xs: 180, md: 400}}}/>
+                </Stack>
+            </Stack>
+
+            {/* MediaCollection */}
+            <Stack mt={{xs: 18, sm: 16, md: 10, lg: 8}} gap={3} sx={{flex: 1}}>
+                {/* Filter toggle */}
+                <Skeleton
+                    variant="text"
+                    sx={{width: {xs: 220}, borderRadius: 2, height: {xs: 50, md: 55}}}
+                />
+
+                {/* Grid: same widths and gaps as GridList/GridItem */}
+                <Box sx={{display: "flex", flexWrap: "wrap", gap: {xs: 1, sm: 2, md: 3}}}>
+                    {Array.from({length: 5}).map((_, i) => (
+                        <Box
+                            key={i}
+                            sx={{
+                                width: {
+                                    xs: "calc(50% - 4px)",
+                                    sm: "calc(35% - 24px)",
+                                    md: 250,
+                                    lg: 300,
+                                },
+                                minWidth: 0,
+                            }}
+                        >
+                            <Skeleton variant="rounded" width="100%"
+                                      sx={{aspectRatio: "2 / 3", height: "auto", borderRadius: 3}}/>
+                            <Skeleton variant="text" sx={{fontSize: "0.9rem", mt: 1, ml: 1, width: {xs: "80%",md: "60%"}}}/>
+                            <Skeleton variant="text" sx={{fontSize: "0.7rem", ml: 1, width: {xs: "20%",md: "15%"}}}/>
+                        </Box>
+                    ))}
+                </Box>
+            </Stack>
         </Box>
     )
 }
