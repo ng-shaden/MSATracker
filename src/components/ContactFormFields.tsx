@@ -1,4 +1,4 @@
-import {Button, Link as MuiLink, Stack, TextField, Typography} from "@mui/material";
+import {Button, CircularProgress, Link as MuiLink, Stack, TextField, Typography} from "@mui/material";
 import {Link as RouterLink} from "react-router"
 import {useFormContext} from "react-hook-form";
 import type {ContactFormValues} from "../validation/contactSchema.ts";
@@ -19,6 +19,7 @@ export function ContactFormFields({isSubmitting}: ContactFormFieldsProps) {
                     placeholder=""
                     variant="outlined"
                     fullWidth
+                    disabled={isSubmitting}
                     error={!!errors.name}
                     helperText={errors.name?.message}
                     {...register("name")}
@@ -30,6 +31,7 @@ export function ContactFormFields({isSubmitting}: ContactFormFieldsProps) {
                     label="Email"
                     variant="outlined"
                     fullWidth
+                    disabled={isSubmitting}
                     error={!!errors.email}
                     helperText={errors.email?.message}
                     {...register("email")}
@@ -41,6 +43,7 @@ export function ContactFormFields({isSubmitting}: ContactFormFieldsProps) {
                 required
                 label="Subject"
                 variant="outlined"
+                disabled={isSubmitting}
                 error={!!errors.subject}
                 helperText={errors.subject?.message}
                 {...register("subject")}
@@ -50,6 +53,7 @@ export function ContactFormFields({isSubmitting}: ContactFormFieldsProps) {
                 required
                 label="Your Message"
                 variant="outlined"
+                disabled={isSubmitting}
                 error={!!errors.message}
                 helperText={errors.message?.message}
                 {...register("message")}
@@ -80,6 +84,7 @@ export function ContactFormFields({isSubmitting}: ContactFormFieldsProps) {
                 color="secondary"
                 fullWidth
                 disabled={isSubmitting}
+                startIcon={isSubmitting ? <CircularProgress size={18} color="inherit"/> : undefined}
                 sx={{
                     display: "flex",
                     width: {sm: 200},
@@ -87,7 +92,7 @@ export function ContactFormFields({isSubmitting}: ContactFormFieldsProps) {
                     alignSelf: "end"
                 }}
             >
-                Send Message
+                {isSubmitting ? "Sending..." : "Send Message"}
             </Button>
         </Stack>
     )
