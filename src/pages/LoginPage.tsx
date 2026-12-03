@@ -10,7 +10,7 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {type LoginFormValues, loginSchema} from "../validation/loginSchema.ts";
 
 export function LoginPage() {
-    const {login, isLoggingIn, error} = useLogIn();
+    const {login, isLoggingIn} = useLogIn();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -18,23 +18,25 @@ export function LoginPage() {
     const [showForgotPasswordSuccess, setForgotPasswordSuccess] = useState(location.state?.forgotPasswordSuccess === true);
     const [showResetPasswordSuccess, setShowResetPasswordSuccess] = useState(location.state?.passwordResetSuccess === true);
 
-    const isBanned = (error as AuthError | null)?.code === "user_banned";
-    const errorMessage = isBanned ? "This account has been deleted. Please contact support." : error?.message;
-
     const methods = useForm<LoginFormValues>({
         resolver: zodResolver(loginSchema),
-        defaultValues: {
-            email: "",
-            password: "",
-        },
+        defaultValues: {email: "", password: "",},
     })
 
-    const {handleSubmit} = methods
+    const {handleSubmit, setError} = methods
 
     async function onSubmit(loginValues: LoginFormValues) {
         login(
             {...loginValues},
-            {onSuccess: () => navigate("/home", {replace: true})},
+            {
+                onSuccess: () => navigate("/home", {replace: true}),
+                onError: (e) => {
+                    const isBanned = (e as AuthError).code === "user_banned";
+                    setError("root", {
+                        message: isBanned ? "This account has been deleted. Please contact support." : e.message,
+                    });
+                },
+            },
         );
     }
 
@@ -48,7 +50,6 @@ export function LoginPage() {
                         submitLabel="Login"
                         loadingLabel="Logging in..."
                         isLoading={isLoggingIn}
-                        error={errorMessage}
                         footerText="Don't have an account?"
                         footerLinkText="Sign up"
                         footerLinkTo="/signup"

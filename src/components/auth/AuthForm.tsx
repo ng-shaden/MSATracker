@@ -18,7 +18,6 @@ interface AuthFormProps {
     submitLabel: string;
     loadingLabel: string;
     isLoading: boolean;
-    error?: string;
     footerText: string;
     footerLinkText: string;
     footerLinkTo: string;
@@ -31,13 +30,15 @@ export function AuthForm({
                              submitLabel,
                              loadingLabel,
                              isLoading,
-                             error,
                              footerText,
                              footerLinkText,
                              footerLinkTo,
                              showSignUpFields = false,
                          }: AuthFormProps) {
-    const {register, formState: {errors},} = useFormContext<SignUpFormValues>()
+    const {register, formState: {errors}} = useFormContext<SignUpFormValues>()
+
+    // root errors (set with setError("root", ...)) win over the prop,
+    // so SignUpPage and LoginPage both work
 
     return (
         <Stack spacing={4}>
@@ -54,7 +55,7 @@ export function AuthForm({
                 </Typography>
             </Box>
 
-            {error && <Alert variant={"outlined"} severity="error">{error}</Alert>}
+            {errors.root?.message && <Alert variant="outlined" severity="error">{errors.root?.message}</Alert>}
 
             <Stack spacing={2}>
                 {showSignUpFields && (
@@ -63,6 +64,7 @@ export function AuthForm({
                             required
                             fullWidth
                             label="Username"
+                            disabled={isLoading}
                             error={!!errors.userName}
                             helperText={errors.userName?.message}
                             slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
@@ -73,6 +75,7 @@ export function AuthForm({
                             fullWidth
                             label="First name"
                             autoComplete="given-name"
+                            disabled={isLoading}
                             error={!!errors.firstName}
                             helperText={errors.firstName?.message}
                             slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
@@ -83,6 +86,7 @@ export function AuthForm({
                             label="Last name"
                             fullWidth
                             autoComplete="family-name"
+                            disabled={isLoading}
                             error={!!errors.lastName}
                             helperText={errors.lastName?.message}
                             slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
@@ -97,6 +101,7 @@ export function AuthForm({
                     label="Email"
                     type="email"
                     autoComplete="email"
+                    disabled={isLoading}
                     error={!!errors.email}
                     helperText={errors.email?.message}
                     {...register("email")}
@@ -108,6 +113,7 @@ export function AuthForm({
                     label="Password"
                     type="password"
                     autoComplete={showSignUpFields ? "new-password" : "current-password"}
+                    disabled={isLoading}
                     error={!!errors.password}
                     helperText={errors.password?.message}
                     {...register("password")}
@@ -121,6 +127,7 @@ export function AuthForm({
                             label="Confirm password"
                             type="password"
                             autoComplete="new-password"
+                            disabled={isLoading}
                             error={!!errors.confirmPassword}
                             helperText={errors.confirmPassword?.message}
                             {...register("confirmPassword")}
