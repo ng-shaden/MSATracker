@@ -1,6 +1,16 @@
 import {AuthLayout} from "../components/auth/AuthLayout.tsx";
 import {useState, type SubmitEvent} from "react";
-import {Alert, Box, Button, Divider, Link as MuiLink, Stack, TextField, Typography} from "@mui/material";
+import {
+    Alert,
+    Box,
+    Button,
+    CircularProgress,
+    Divider,
+    Link as MuiLink,
+    Stack,
+    TextField,
+    Typography
+} from "@mui/material";
 import {Navigate, useNavigate} from "react-router";
 import {useLogOut, useUpdatePassword} from "../hooks/UseAuth.ts";
 import {UserAuth} from "../context/AuthContextProvider.tsx";
@@ -18,7 +28,17 @@ export function ResetPasswordPage() {
     const [isLeavingRecovery, setIsLeavingRecovery] = useState(false);
 
     // REQUIRED to check since at loading isPasswordRecovery is false because PASSWORD_RECOVERY_KEY is undefined and causes the user to navigate to login as per next check
-    if (loading) return null;
+    if (loading) return (
+        <Box
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            minHeight="100vh"
+        >
+            <CircularProgress/>
+        </Box>
+    );
+
     if (!isPasswordRecovery && !isLeavingRecovery) return <Navigate to="/login" replace/>;
 
     async function onSubmit(e: SubmitEvent<HTMLFormElement>) {
