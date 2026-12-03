@@ -2,7 +2,6 @@ import {useState} from "react";
 import {FormProvider, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {
-    Alert,
     Box,
     Button,
     Dialog,
@@ -14,15 +13,18 @@ import {
 } from "@mui/material";
 import MarkEmailReadOutlinedIcon from "@mui/icons-material/MarkEmailReadOutlined";
 import {FunctionsHttpError} from "@supabase/supabase-js";
-
 import {type ContactFormValues, ContactSchema} from "../validation/contactSchema.ts";
 import {ContactFormFields} from "./ContactFormFields.tsx";
 import {useSendContactMessage} from "../hooks/UseSendContactMessage.ts";
+import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
+import HourglassTopOutlinedIcon from '@mui/icons-material/HourglassTopOutlined';
+
+type DialogKind = "success" | "error" | "rateLimited";
 
 export function ContactForm() {
-    // TODO
-    const {sendContactMessage, isSending, error} = useSendContactMessage();
+    const {sendContactMessage, isSending} = useSendContactMessage();
     const [sentTo, setSentTo] = useState<string | null>(null);
+    const [dialogKind, setDialogKind] = useState<DialogKind>("success");
     const [dialogOpen, setDialogOpen] = useState(false);
 
     const methods = useForm<ContactFormValues>({
@@ -31,30 +33,64 @@ export function ContactForm() {
     });
 
     const {handleSubmit, reset} = methods;
-    const isRateLimited = error instanceof FunctionsHttpError && error.context.status === 429;
+
+    function showDialog(kind: DialogKind) {
+        setDialogKind(kind);
+        setDialogOpen(true);
+    }
 
     function handleSendMessage(contact: ContactFormValues) {
-        // sendContactMessage(contact, {
-        //     onSuccess: () => {
+        sendContactMessage(contact, {
+            onSuccess: () => {
                 setSentTo(contact.email);
-                setDialogOpen(true);
                 reset();
-            // },
-        // });
+                showDialog("success");
+            },
+            onError: (error) => {
+                const isRateLimited = error instanceof FunctionsHttpError && error.context.status === 429;
+                showDialog(isRateLimited ? "rateLimited" : "error");
+                // no reset: the user keeps what they typed and can retry
+            },
+        });
     }
+
+    const content = {
+        success: {
+            icon: <MarkEmailReadOutlinedIcon sx={{fontSize: "2.5rem"}}/>,
+            color: "secondary" as const,
+            title: "Message sent",
+            text: (
+                <>
+                    Thanks for getting in touch! We'll get back to you at{" "}
+                    <Box component="span" color="secondary.main" fontWeight={600}>
+                        {sentTo}
+                    </Box>{" "}
+                    as soon as possible.
+                </>
+            ),
+            button: "Done",
+        },
+        error: {
+            icon: <ErrorOutlineOutlinedIcon sx={{fontSize: "2.5rem"}}/>,
+            color: "error" as const,
+            title: "Message not sent",
+            text: "Something went wrong. Please try again later or contact us directly.",
+            button: "Close",
+        },
+        rateLimited: {
+            icon: <HourglassTopOutlinedIcon sx={{fontSize: "2.5rem"}}/>,
+            color: "warning" as const,
+            title: "Too many requests",
+            text: "You've sent several messages in a short time. Please try again later or contact us directly.",
+            button: "Close",
+        },
+    }[dialogKind];
 
     return (
         <>
             <FormProvider {...methods}>
                 <form onSubmit={handleSubmit(handleSendMessage)} noValidate>
                     <ContactFormFields isSubmitting={isSending}/>
-                    {error && (
-                        <Alert severity={isRateLimited ? "warning" : "error"} sx={{mt: 2}}>
-                            {isRateLimited
-                                ? "Too many requests. Please try again later."
-                                : "Something went wrong. Please try again or contact us."}
-                        </Alert>
-                    )}
                 </form>
             </FormProvider>
 
@@ -62,50 +98,52 @@ export function ContactForm() {
                 open={dialogOpen}
                 onClose={() => setDialogOpen(false)}
                 maxWidth="xs"
-                fullWidth
                 slotProps={{
-                    paper: {sx: {borderRadius: 3, border: "2px solid", borderColor: "divider", backgroundColor: "background.default"}},
+                    paper: {
+                        sx: {
+                            borderRadius: 3,
+                            border: "2px solid",
+                            borderColor: "divider",
+                            backgroundColor: "background.default",
+                        },
+                    },
                 }}
             >
-                <DialogTitle sx={{textAlign: "center", pt: 4}}>
+                <DialogTitle sx={{pt: 4}}>
                     <Stack alignItems="center" spacing={2}>
                         <Box
                             sx={{
                                 display: "flex",
                                 p: 2,
                                 borderRadius: "50%",
-                                color: "secondary.main",
-                                bgcolor: (theme) => `${theme.palette.secondary.main}1A`,
+                                color: `${content.color}.main`,
+                                bgcolor: (theme) => `${theme.palette[content.color].main}1A`,
                                 border: "1px solid",
-                                borderColor: "secondary.dark",
+                                borderColor: `${content.color}.dark`,
                             }}
                         >
-                            <MarkEmailReadOutlinedIcon sx={{fontSize: "2.5rem"}}/>
+                            {content.icon}
                         </Box>
                         <Typography variant="h5" fontWeight={700} component="span">
-                            Message sent
+                            {content.title}
                         </Typography>
                     </Stack>
                 </DialogTitle>
 
                 <DialogContent>
                     <Typography color="text.secondary" textAlign="center">
-                        Thanks for reaching out. We'll get back to you at{" "}
-                        <Box component="span" color="text.primary" fontWeight={600}>
-                            {sentTo}
-                        </Box>{" "}
-                        as soon as we can.
+                        {content.text}
                     </Typography>
                 </DialogContent>
 
                 <DialogActions sx={{justifyContent: "center", pb: 3}}>
                     <Button
                         variant="outlined"
-                        color="secondary"
+                        color={content.color}
                         onClick={() => setDialogOpen(false)}
                         sx={{px: 4, borderRadius: 2, fontWeight: 600}}
                     >
-                        Done
+                        {content.button}
                     </Button>
                 </DialogActions>
             </Dialog>

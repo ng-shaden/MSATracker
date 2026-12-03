@@ -3,7 +3,7 @@ import {sendContactMessage} from "../services/contactServices.ts";
 import type {ContactFormValues} from "../validation/contactSchema.ts";
 
 export function useSendContactMessage() {
-    const {mutate, isPending, isSuccess, error} = useMutation({
+    const {mutate, isPending, isSuccess} = useMutation({
         mutationFn: (values: ContactFormValues) => sendContactMessage(values),
     });
 
@@ -11,6 +11,5 @@ export function useSendContactMessage() {
         sendContactMessage: mutate,
         isSending: isPending,
         isSuccess,
-        error,
     }
 }
