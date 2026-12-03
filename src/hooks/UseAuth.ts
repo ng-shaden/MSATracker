@@ -6,14 +6,13 @@ import type {LoginFormValues} from "../validation/loginSchema.ts";
 import {UsernameTakenError} from "../errors/UsernameTakenError.ts";
 
 export function useLogIn() {
-    const {mutate, isPending: isLoggingIn, error} = useMutation({
+    const {mutate, isPending: isLoggingIn} = useMutation({
         mutationFn: (loginValues: LoginFormValues) => logInWithEmail(loginValues),
     });
 
     return {
         login: mutate,
         isLoggingIn,
-        error,
     };
 }
 

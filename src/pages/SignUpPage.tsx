@@ -8,7 +8,7 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {UsernameTakenError} from "../errors/UsernameTakenError.ts";
 
 export function SignUpPage() {
-    const {signUp, isSigningUp, error} = useSignUp();
+    const {signUp, isSigningUp} = useSignUp();
     const navigate = useNavigate();
 
     const methods = useForm<SignUpFormValues>({
@@ -37,7 +37,7 @@ export function SignUpPage() {
                     if (e instanceof UsernameTakenError) {
                         setError("userName", {message: "This username is already taken.",});
                     } else {
-                        setError("root", {message: "Something went wrong. Please try again.",});
+                        setError("root", {message: e.message});
                     }
                 },
 
@@ -55,7 +55,6 @@ export function SignUpPage() {
                         submitLabel="Sign up"
                         loadingLabel="Creating account..."
                         isLoading={isSigningUp}
-                        error={error?.message}
                         footerText="Already have an account?"
                         footerLinkText="Log in"
                         footerLinkTo="/login"
