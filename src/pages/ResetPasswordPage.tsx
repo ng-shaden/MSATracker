@@ -28,16 +28,8 @@ export function ResetPasswordPage() {
     const [isLeavingRecovery, setIsLeavingRecovery] = useState(false);
 
     // REQUIRED to check since at loading isPasswordRecovery is false because PASSWORD_RECOVERY_KEY is undefined and causes the user to navigate to login as per next check
-    if (loading) return (
-        <Box
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            minHeight="100vh"
-        >
-            <CircularProgress/>
-        </Box>
-    );
+    if (loading) return <Box display="flex" justifyContent="center" alignItems="center"
+                             minHeight="100vh"><CircularProgress/></Box>
 
     if (!isPasswordRecovery && !isLeavingRecovery) return <Navigate to="/login" replace/>;
 
@@ -86,6 +78,7 @@ export function ResetPasswordPage() {
                     <TextField
                         label="New password"
                         type="password"
+                        disabled={isUpdatingPassword || isLoggingOut}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
                         autoComplete="new-password"
@@ -96,6 +89,7 @@ export function ResetPasswordPage() {
                     <TextField
                         label="Confirm password"
                         type="password"
+                        disabled={isUpdatingPassword || isLoggingOut}
                         value={confirmPassword}
                         onChange={(event) => setConfirmPassword(event.target.value)}
                         autoComplete="new-password"
