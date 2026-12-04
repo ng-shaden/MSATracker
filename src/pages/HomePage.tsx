@@ -10,6 +10,7 @@ import {type ChangeEvent, useEffect, useTransition} from "react";
 import {useSearchParams} from "react-router";
 import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
 import {QueryBoundary} from "../components/QueryBoundary.tsx";
+import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
 
 export function HomePage() {
     return (
@@ -82,7 +83,7 @@ export function HomePageContent() {
     );
 
     return (
-        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, md: 8}}>
+        <Box my={{xs: 10}} ml={{xs: 0, md: 8}}>
             <PageHeader overline={formattedDate} title={greeting}
                         titleSuffix={titleSuffix}
                         subtitle={"Pick up where you left off or discover something new."}/>
@@ -141,9 +142,8 @@ export function HomePageContent() {
 function HomePageFallback(){
     return (
         <Box
-            my={{xs: 10}}
+            my={{xs: 10, sm: 9, md: 10}}
             ml={{xs: 0, md: 8}}
-            mr={{xs: 0, sm: 8}}
             minHeight="calc(100vh - 240px)"
             display="flex"
             flexDirection="column"
@@ -159,7 +159,7 @@ function HomePageFallback(){
             </Stack>
 
             {/* MediaCollection */}
-            <Stack mt={{xs: 18, sm: 16, md: 10, lg: 8}} gap={3} sx={{flex: 1}}>
+            <Stack mt={{xs: 18, sm: 16, md: 10, lg: 8}} gap={2} sx={{flex: 1}}>
                 {/* Filter toggle */}
                 <Skeleton
                     variant="text"
@@ -167,27 +167,7 @@ function HomePageFallback(){
                 />
 
                 {/* Grid: same widths and gaps as GridList/GridItem */}
-                <Box sx={{display: "flex", flexWrap: "wrap", gap: {xs: 1, sm: 2, md: 3}}}>
-                    {Array.from({length: 5}).map((_, i) => (
-                        <Box
-                            key={i}
-                            sx={{
-                                width: {
-                                    xs: "calc(50% - 4px)",
-                                    sm: "calc(35% - 24px)",
-                                    md: 250,
-                                    lg: 300,
-                                },
-                                minWidth: 0,
-                            }}
-                        >
-                            <Skeleton variant="rounded" width="100%"
-                                      sx={{aspectRatio: "2 / 3", height: "auto", borderRadius: 3}}/>
-                            <Skeleton variant="text" sx={{fontSize: "0.9rem", mt: 1, ml: 1, width: {xs: "80%",md: "60%"}}}/>
-                            <Skeleton variant="text" sx={{fontSize: "0.7rem", ml: 1, width: {xs: "20%",md: "15%"}}}/>
-                        </Box>
-                    ))}
-                </Box>
+                <MediaGridSkeleton/>
             </Stack>
         </Box>
     )
