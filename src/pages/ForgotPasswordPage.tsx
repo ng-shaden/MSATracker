@@ -43,6 +43,7 @@ export function ForgotPasswordPage() {
                         label="Email"
                         type="email"
                         value={email}
+                        disabled={isResettingPassword}
                         onChange={(event) => setEmail(event.target.value)}
                         autoComplete="email"
                         required
