@@ -5,12 +5,11 @@ import {MediaCard} from "../components/media/MediaCard.tsx";
 import {UserAuth} from "../context/AuthContextProvider.tsx";
 import {usePersonalPreferences} from "../hooks/UsePersonalPreferences.ts";
 import {getFormattedDate, getGreeting} from "../utils/dateUtils.ts";
-import {useUserMediaStatuses} from "../hooks/UseUserMedia.ts";
-import {type ChangeEvent, useEffect, useTransition} from "react";
-import {useSearchParams} from "react-router";
 import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
 import {QueryBoundary} from "../components/QueryBoundary.tsx";
 import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
+import {useUrlPagination} from "../hooks/useUrlPagination.ts";
+import {useTitlesWithStatus} from "../hooks/useTitlesWithStatus.ts";
 
 export function HomePage() {
     return (
@@ -23,64 +22,16 @@ export function HomePage() {
 export function HomePageContent() {
     const theme = useTheme();
     const isSmall = useMediaQuery(theme.breakpoints.up("sm"));
-    const [searchParams, setSearchParams] = useSearchParams();
-
-    // Number(...) || 1 handles ?page=abc, and Math.max(1, ...) handles negatives.
-    // outer min(500, ...) so ?page=9999 = ?page=20
-    const rawPage = Math.floor(Number(searchParams.get("page"))) || 1;
-    const page = Math.min(MAX_UI_PAGE, Math.max(1, rawPage));
-
-    const [isPending, startTransition] = useTransition(); //TODO CHECK if suspense fallback appears (skeletons)
+    const {page, isPending, handlePageChange} = useUrlPagination(MAX_UI_PAGE);
     const {media} = useGetTrendingMedia(page);
-
-    const titles = media.results.filter(
-        item => item.media_type === "movie" || item.media_type === "tv"
-    );
-
     const totalPages = Math.max(1, Math.min(media.total_pages, MAX_UI_PAGE)); // TMDB caps at 500
-
-
-    // Rewrite the URL when it holds a page that is out of range
-    useEffect(() => {
-        const target = Math.min(page, totalPages);
-        if (rawPage !== target) {
-            setSearchParams((prev) => {
-                const next = new URLSearchParams(prev);
-                if (target === 1) next.delete("page");
-                else next.set("page", String(target));
-                return next;
-            }, {replace: true});
-        }
-    }, [rawPage, page, totalPages, setSearchParams]);
-
-    const handlePageChange = (_: ChangeEvent<unknown>, value: number) => {
-        //TODO explain to self
-        startTransition(() => {
-            setSearchParams((prev) => {
-                const next = new URLSearchParams(prev);
-                if (value === 1) next.delete("page");
-                else next.set("page", String(value));
-                return next;
-            });
-        });
-        window.scrollTo({top: 0, behavior: "smooth"});
-    };
-
     const formattedDate = getFormattedDate();
     const greeting = getGreeting();
     const {user} = UserAuth()
     const {personalPreferences} = usePersonalPreferences();
-
     const displayName = personalPreferences?.usernameAsDisplayName ? user?.username : user?.firstName;
-    const titleSuffix = displayName ? `${displayName}.` : ""; //dont show the dot when no first name
-    const {data: statuses = []} = useUserMediaStatuses(titles);
-
-    const statusMap = new Map(
-        statuses.map((item) => [
-            `${item.media.media_type === "series" ? "tv" : item.media.media_type}-${item.media.tmdb_id}`,
-            item.status,
-        ])
-    );
+    const titleSuffix = displayName ? `${displayName}.` : ""; //don't show the dot when no first name
+    const {titles, statusMap} = useTitlesWithStatus(media.results);
 
     return (
         <Box my={{xs: 10}} ml={{xs: 0, md: 8}}>
@@ -139,7 +90,7 @@ export function HomePageContent() {
     )
 }
 
-function HomePageFallback(){
+function HomePageFallback() {
     return (
         <Box
             my={{xs: 10, sm: 9, md: 10}}
