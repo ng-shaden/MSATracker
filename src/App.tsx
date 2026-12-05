@@ -26,6 +26,7 @@ import NotFoundPage from "./pages/NotFoundPage.tsx";
 import {ForgotPasswordPage} from "./pages/ForgotPasswordPage.tsx";
 import {ResetPasswordPage} from "./pages/ResetPasswordPage.tsx";
 import {ScrollToTopLayout} from "./layouts/ScrollToTopLayout.tsx";
+import {FrontPage} from "./pages/FrontPage.tsx";
 
 const queryClient = new QueryClient()
 
@@ -63,6 +64,7 @@ function AppContent() {
                     <Route path="/contact" element={<ContactPage/>}/>
                     <Route path="/terms-and-conditions" element={<TermsAndConditionsPage/>}/>
                     <Route path="*" element={<NotFoundPage/>}/>
+                    <Route path="/" element={<FrontPage/>}/>
                 </Route>
 
                 {/* Authenticated pages */}
@@ -79,7 +81,7 @@ function AppContent() {
                     </Route>
                 </Route>
 
-                <Route path="/" element={<Navigate to="/home" replace/>}/>
+                {/*<Route path="/" element={<Navigate to="/home" replace/>}/>*/}
             </Route>
         </Routes>
     );
