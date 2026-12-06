@@ -16,6 +16,10 @@ const supabase = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABA
     auth: {persistSession: false, autoRefreshToken: false},
 });
 
+// Optional: regex for Vercel preview deployments. Leave the secret unset to disable.
+const PREVIEW_ORIGIN_PATTERN = Deno.env.get("PREVIEW_ORIGIN_PATTERN");
+const previewRegex = PREVIEW_ORIGIN_PATTERN ? new RegExp(PREVIEW_ORIGIN_PATTERN) : null;
+
 const ALLOWED_ACTIONS = [
     "search",
     "trending",
@@ -70,10 +74,17 @@ function isAction(value: unknown): value is Action {
     return typeof value === "string" && (ALLOWED_ACTIONS as readonly string[]).includes(value);
 }
 
+function isOriginAllowed(origin: string | null): boolean {
+    if (origin === null) return false;
+    if (ALLOWED_ORIGINS.includes(origin)) return true;
+    return previewRegex?.test(origin) ?? false;
+}
+
 // ---------- Handler ----------
 Deno.serve(async (req) => {
     const origin = req.headers.get("Origin");
-    const originAllowed = origin !== null && ALLOWED_ORIGINS.includes(origin);
+    const originAllowed = isOriginAllowed(origin);
+
     // Only echo back an origin we trust
     const corsOrigin = originAllowed ? origin : null;
 
