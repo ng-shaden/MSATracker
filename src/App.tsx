@@ -1,6 +1,6 @@
 import './App.css'
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
-import {BrowserRouter, Navigate, Route, Routes} from "react-router";
+import {BrowserRouter, Route, Routes} from "react-router";
 import {CssBaseline, ThemeProvider} from "@mui/material";
 import theme from "./theme/theme.ts";
 import {HomePage} from "./pages/HomePage.tsx";
