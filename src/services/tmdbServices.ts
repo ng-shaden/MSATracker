@@ -3,7 +3,7 @@ import type {MovieDetails, TVSeriesDetails, MultiSearchResultItem, PaginatedResp
 import {NotFoundError} from "../errors/NotFoundError.ts";
 import {FunctionsHttpError} from "@supabase/supabase-js";
 
-export const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
+export const POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
 async function tmdbRequest<T>(action: string, params = {}): Promise<T> {
     const {data, error} = await supabase.functions.invoke("tmdb", {

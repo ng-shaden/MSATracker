@@ -5,7 +5,7 @@ import {
     Chip,
 } from "@mui/material";
 import type {TMDBMedia} from "../../model/TMDBMedia.ts";
-import {IMAGE_BASE_URL} from "../../services/tmdbServices.ts";
+import {POSTER_BASE_URL} from "../../services/tmdbServices.ts";
 import type {UserMediaStatus} from "../../model/UserMedia.ts";
 import {MediaStatusMenu} from "./MediaStatusMenu.tsx";
 import {NO_POSTER_URL} from "../../utils/utils.ts";
@@ -24,7 +24,7 @@ export const MediaCard = memo(function MediaCard({media, userMediaStatus}: Media
     const isMovie = media.media_type === "movie";
     const title = isMovie ? media.title : media.name;
     const releaseDate = isMovie ? media.release_date : media.first_air_date;
-    const poster = media.poster_path ? `${IMAGE_BASE_URL}${media.poster_path}` : NO_POSTER_URL;
+    const poster = media.poster_path ? `${POSTER_BASE_URL}${media.poster_path}` : NO_POSTER_URL;
     const year = releaseDate?.slice(0, 4);
     const {personalPreferences} = usePersonalPreferences();
 

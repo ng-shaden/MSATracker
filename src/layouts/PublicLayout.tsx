@@ -1,5 +1,5 @@
-import {Outlet, useNavigate} from "react-router";
-import {Box, Stack, Typography} from "@mui/material";
+import {Link, Outlet, useNavigate} from "react-router";
+import {Box, Button, Stack, Typography} from "@mui/material";
 import {Footer} from "../components/Footer.tsx";
 
 export default function PublicLayout() {
@@ -10,21 +10,33 @@ export default function PublicLayout() {
 
     return (
         <Box position={"relative"}>
-            <Box position="fixed" top={20} left={{xs: 20, sm: 50}} zIndex={10}> {/*might turn into absolute*/}
-                <Stack direction={"row"} alignItems={"center"} spacing={1} onClick={handleLogoClick}
-                       sx={{cursor: "pointer"}}>
-                    <Box
-                        component="img"
-                        src="/Logo.png"
-                        alt="msatracker logo"
-                        width={{xs: 50}}
-                    />
-                    <Typography fontSize={{xs: "1.2rem", sm: "1.5rem"}} noWrap fontWeight={600}>
-                        msa
-                        <Box component={"span"} color={"secondary.main"}>
-                            tracker
-                        </Box>
-                    </Typography>
+            <Box position="absolute" top={20} left={0} right={0} zIndex={10} sx={{px: {xs: 2.5, sm: 6}}}>
+                <Stack direction={"row"} justifyContent={"space-between"} alignItems={"center"}>
+                    <Stack direction={"row"} alignItems={"center"} spacing={1} onClick={handleLogoClick}
+                           sx={{cursor: "pointer"}}>
+                        <Box
+                            component="img"
+                            src="/Logo.png"
+                            alt="msatracker logo"
+                            width={50}
+                        />
+                        <Typography fontSize={{xs: "1.2rem", sm: "1.5rem"}} noWrap fontWeight={600}>
+                            msa
+                            <Box component={"span"} color={"secondary.main"}>
+                                tracker
+                            </Box>
+                        </Typography>
+                    </Stack>
+
+                    <Button
+                        component={Link}
+                        to="/home"
+                        variant="outlined"
+                        color={"secondary"}
+                        sx={{borderRadius: 3, borderWidth: 2}}
+                    >
+                        Login
+                    </Button>
                 </Stack>
             </Box>
             <Outlet/>
