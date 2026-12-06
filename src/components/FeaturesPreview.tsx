@@ -42,7 +42,7 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
 
     return (
         <Box ref={wrap} display={"flex"} flexDirection={{xs: 'column', lg: 'row'}}
-             alignItems={"center"} height={{md: 800, lg: 600}} justifyContent="space-around" gap={{xs: 5, lg: 0}}>
+             alignItems={"center"} height={{sm: 1000, lg: 600}} justifyContent="space-around" gap={{xs: 5, lg: 0}} bgcolor={"background.paper"}>
             <Box sx={{
                 flex: '0 0 auto',
                 width: {xs: '90%', lg: 400, xl: 700},
