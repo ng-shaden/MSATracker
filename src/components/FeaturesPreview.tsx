@@ -41,13 +41,21 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
     }, [lastIndex]);
 
     return (
-        <Box ref={wrap} display={"flex"} flexDirection={{xs: 'column', md: 'row'}}
-             alignItems={"center"} height={600} justifyContent="space-around">
-            <Box sx={{flex: '0 0 auto', width: {xs: '100%', md: 700}, minHeight: {md: 96}}}>
-                <Typography variant={"h4"}>Features</Typography>
-                <Typography variant={"h3"} style={{fontWeight: 600, minHeight: 48}}>
+        <Box ref={wrap} display={"flex"} flexDirection={{xs: 'column', lg: 'row'}}
+             alignItems={"center"} height={{md: 800, lg: 600}} justifyContent="space-around" gap={{xs: 5, lg: 0}}>
+            <Box sx={{
+                flex: '0 0 auto',
+                width: {xs: '90%', lg: 400, xl: 700},
+                minHeight: {md: 96},
+                ml: {xs: 0, md: 10, lg: 10},
+                mr: {xs: 0},
+                mt: {xs: 5, sm: 10, lg: 0}
+            }}>
+                <Typography variant={"h4"} fontSize={{xs: "1.5rem", sm: "2.1rem", md: "2.1rem"}}>Features</Typography>
+                <Typography variant={"h3"} fontSize={{xs: "2rem", sm: "3rem", md: "3rem"}}
+                            style={{fontWeight: 600, minHeight: 48}}>
                     <TextType
-                        key={active}                 // remount => types the new title
+                        key={active} // remount => types the new title
                         text={features[active]?.title ?? ''}
                         loop={false}
                         typingSpeed={75}
@@ -58,18 +66,21 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
                         showCursor
                     />
                 </Typography>
-                <Typography variant={"subtitle2"} mt={3} color={"textSecondary"}>And more features on the way.</Typography>
-
+                <Typography variant={"subtitle2"} mt={3} color={"textSecondary"}
+                            fontSize={{xs: "0.8rem", sm: "1rem", md: "0.9rem"}}>
+                    And more features on the way.
+                </Typography>
             </Box>
 
-            <Box sx={{flex: '0 0 auto', width: {xs: '100%', md: 800}, minWidth: 0, alignSelf: 'stretch'}} zIndex={3}>
+            <Box sx={{flex: '0 0 auto', width: {xs: '100%', lg: 700, xl: 800}, minWidth: 0, alignSelf: 'stretch'}}
+                 zIndex={3}>
                 <CardSwap
                     width={600}
                     height={340}
                     ref={swap}
                     items={features}
-                    autoplay={false}             // user-driven; remove to keep the 4s timer
-                    onChange={setActive}         // index of the new front card
+                    autoplay={false} // user-driven; remove to keep the 4s timer
+                    onChange={setActive} // index of the new front card
                     onCardClick={i => {
                         if (i === active) swap.current?.next(); // click front card => next
                     }}
