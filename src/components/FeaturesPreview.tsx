@@ -68,7 +68,7 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
                 </Typography>
                 <Typography variant={"subtitle2"} mt={3} color={"textSecondary"}
                             fontSize={{xs: "0.8rem", sm: "1rem", md: "0.9rem"}}>
-                    And more features on the way.
+                    And more on the way.
                 </Typography>
             </Box>
 

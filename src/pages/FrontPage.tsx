@@ -21,7 +21,7 @@ export function FrontPage() {
         .map((title) => `${POSTER_BASE_URL}${title.poster_path}`);
 
     const features = [
-        { title: "Discover What's Trending", image: "/HomePageDesktopScreenshot.png" },
+        { title: "Discover what's trending", image: "/HomePageDesktopScreenshot.png" },
         { title: "Build and track your watchlist", image: "/WatchlistPageDesktopScreenshot.png" },
         { title: "Save what you've finished", image: "/MediaDetailsPageDesktopScreenshot.png" },
         { title: 'Personalize your experience', image: "/ProfilePageDesktopScreenshot.png" }
@@ -129,6 +129,7 @@ export function FrontPage() {
             </Box>
 
             <Divider/>
+
             <FeaturesPreview features={features}/>
         </Box>
     )
