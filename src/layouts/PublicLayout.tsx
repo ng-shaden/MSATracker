@@ -5,8 +5,9 @@ import {Footer} from "../components/Footer.tsx";
 export default function PublicLayout() {
     const navigate = useNavigate();
     const handleLogoClick = () => {
-        navigate("/home")
+        navigate("/")
     }
+    // TODO look for a fix when clicking top bar icon on public pages from reset password and then clicking login button/get started the user gets redirected to resetpassword instead
 
     return (
         <Box position={"relative"}>

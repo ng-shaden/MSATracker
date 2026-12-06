@@ -1,5 +1,5 @@
 import {createClient} from "npm:@supabase/supabase-js@2";
-import { TMDB, TMDBError } from "npm:@lorenzopant/tmdb";
+import {TMDB, TMDBError} from "npm:@lorenzopant/tmdb";
 
 // ---------- Config ----------
 const TMDB_TOKEN = Deno.env.get("TMDB_BEARER_TOKEN");
@@ -36,6 +36,10 @@ const ID_ACTIONS: ReadonlySet<Action> = new Set([
 const PAGE_ACTIONS: ReadonlySet<Action> = new Set([
     "search",
     "trending",
+]);
+
+const PUBLIC_ACTIONS: ReadonlySet<Action> = new Set([
+    "trending"
 ]);
 
 const MAX_BODY_BYTES = 4 * 1024;
@@ -96,23 +100,7 @@ Deno.serve(async (req) => {
         });
     }
 
-    // 4. Authenticate the Supabase user
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-        return jsonResponse({error: "Authentication required."}, 401, corsOrigin);
-    }
-    const accessToken = authHeader.slice(7);
-
-    // Verify the token and retrieve the authenticated user
-    const {data: {user}, error: authError} = await supabase.auth.getUser(
-        accessToken,
-    );
-
-    if (authError || !user) {
-        return jsonResponse({error: "Invalid or expired session."}, 401, corsOrigin);
-    }
-
-    // 5. Parse body (size-limited, malformed JSON safe)
+    // 4. Parse body (size-limited, malformed JSON safe)
     let payload: unknown;
     try {
         const raw = await req.text();
@@ -130,9 +118,26 @@ Deno.serve(async (req) => {
 
     const {action, query, id, page} = payload as Record<string, unknown>;
 
-    // 6. Validate action
+    // 5. Validate action
     if (!isAction(action)) {
         return jsonResponse({error: "Invalid action"}, 400, corsOrigin);
+    }
+
+    // 6. Authenticate the Supabase user, unless the action is public
+    if (!PUBLIC_ACTIONS.has(action)) {
+        const authHeader = req.headers.get("Authorization");
+        if (!authHeader?.startsWith("Bearer ")) {
+            return jsonResponse({error: "Authentication required."}, 401, corsOrigin);
+        }
+
+        // Verify the token and retrieve the authenticated user
+        const {data: {user}, error: authError} = await supabase.auth.getUser(
+            authHeader.slice(7),
+        );
+
+        if (authError || !user) {
+            return jsonResponse({error: "Invalid or expired session."}, 401, corsOrigin);
+        }
     }
 
     // 7. Validate per-action params
