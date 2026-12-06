@@ -1,4 +1,4 @@
-import {Box, Button, Stack, Typography} from "@mui/material";
+import {Box, Button, Divider, Stack, Typography} from "@mui/material";
 import GridMotion from "../components/reactbits/GridMotion/GridMotion.tsx";
 import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
 import {useUrlPagination} from "../hooks/useUrlPagination.ts";
@@ -6,6 +6,7 @@ import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
 import {POSTER_BASE_URL} from "../services/tmdbServices.ts";
 import {Link} from "react-router";
 import ArrowRightAltOutlinedIcon from "@mui/icons-material/ArrowRightAltOutlined";
+import FeaturesPreview from "../components/FeaturesPreview.tsx";
 
 export function FrontPage() {
     const {page} = useUrlPagination(MAX_UI_PAGE);
@@ -18,6 +19,13 @@ export function FrontPage() {
         )
         .filter((title) => title.poster_path)
         .map((title) => `${POSTER_BASE_URL}${title.poster_path}`);
+
+    const features = [
+        { title: "Discover What's Trending", image: "/HomePageDesktopScreenshot.png" },
+        { title: "Build and track your watchlist", image: "/WatchlistPageDesktopScreenshot.png" },
+        { title: "Save what you've finished", image: "/MediaDetailsPageDesktopScreenshot.png" },
+        { title: 'Personalize your experience', image: "/ProfilePageDesktopScreenshot.png" }
+    ];
 
     return (
         <Box py={{xs: 10}}>
@@ -64,7 +72,6 @@ export function FrontPage() {
                     sx={{
                         inset: 0,
                         zIndex: 2,
-                        // pointerEvents: "none",
                         pl: {xs: 3, sm: 5},
                         pr: {xs: 0, sm: 25}
                     }}
@@ -86,7 +93,6 @@ export function FrontPage() {
                             color="text.secondary"
                             fontWeight={500}
                             fontSize={"1rem"}
-                            // pb={5}
                         >
                             Build your watchlist, keep track of what you've finished,
                             and discover what to watch next.
@@ -122,9 +128,8 @@ export function FrontPage() {
                 </Box>
             </Box>
 
-            <Typography>
-                Features
-            </Typography>
+            <Divider/>
+            <FeaturesPreview features={features}/>
         </Box>
     )
 }
