@@ -4,7 +4,7 @@ import {MediaInfo} from "./MediaInfo.tsx";
 import {MediaTrailer} from "./MediaTrailer.tsx";
 import {type MovieDetails, type TVSeriesDetails} from "@lorenzopant/tmdb";
 import {MediaStats} from "./MediaStats.tsx";
-import {IMAGE_BASE_URL} from "../../services/tmdbServices.ts";
+import {POSTER_BASE_URL} from "../../services/tmdbServices.ts";
 import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
 import {DetailRow} from "../DetailRow.tsx";
 import {getLanguageName} from "../../utils/languageUtils.ts";
@@ -16,7 +16,7 @@ type MediaDetailLayoutProps =
 
 export function MediaDetailLayout({media, isMovie}: MediaDetailLayoutProps) {
     const {personalPreferences} = usePersonalPreferences();
-    const backdrop = media.backdrop_path ? `${IMAGE_BASE_URL}${media.backdrop_path}` : undefined;
+    const backdrop = media.backdrop_path ? `${POSTER_BASE_URL}${media.backdrop_path}` : undefined;
 
     return (
         <Box>

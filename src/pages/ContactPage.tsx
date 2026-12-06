@@ -4,7 +4,7 @@ import {GITHUB_URL, LINKEDIN_URL} from "../utils/utils.ts";
 
 export function ContactPage() {
     return (
-        <Stack mt={{xs: 16}} mb={{xs: 10}} ml={{xs: 5, md: 8}} mr={{xs: 5, md: 8}} spacing={8}>
+        <Stack pt={{xs: 16}} mb={{xs: 10}} ml={{xs: 5, md: 8}} mr={{xs: 5, md: 8}} spacing={8}>
             <Stack spacing={3}>
                 <Typography variant={"h3"}>
                     Contact{" "}

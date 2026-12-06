@@ -1,52 +1,130 @@
-import {Box, Stack, Typography} from "@mui/material";
+import {Box, Button, Stack, Typography} from "@mui/material";
+import GridMotion from "../components/reactbits/GridMotion/GridMotion.tsx";
+import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
+import {useUrlPagination} from "../hooks/useUrlPagination.ts";
+import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
+import {POSTER_BASE_URL} from "../services/tmdbServices.ts";
+import {Link} from "react-router";
+import ArrowRightAltOutlinedIcon from "@mui/icons-material/ArrowRightAltOutlined";
 
 export function FrontPage() {
+    const {page} = useUrlPagination(MAX_UI_PAGE);
+    const {media} = useGetTrendingMedia(page);
+
+    const items = media.results
+        .filter(
+            (item): item is Extract<typeof item, { media_type: "movie" | "tv" }> =>
+                item.media_type === "movie" || item.media_type === "tv"
+        )
+        .filter((title) => title.poster_path)
+        .map((title) => `${POSTER_BASE_URL}${title.poster_path}`);
+
     return (
-        <>
-            <Box position={"relative"}>
-                <Box
-                    component={"img"}
-                    src={"/FrontPageBanner.png"}
-                    alt={"Banner"}
-                    width={"100%"}
-                    display={"block"}
+        <Box py={{xs: 10}}>
+            <Box position="relative" sx={{width: "100%", height: 600}}>
+                <GridMotion
+                    items={items}
+                    rows={3}
+                    aspectRatio={0.75}
+                    gap={12}
+                    radius={8}
+                    angle={-12}
+                    tilt={0}
+                    speed={24}
+                    direction="alternate"
+                    parallax={0.5}
+                    spotlight={0.6}
+                    dim={0.35}
+                    fade={0.5}
+                    grayscale={false}
                 />
 
-                {/*<Box*/}
-                {/*    position="absolute"*/}
-                {/*    top={0}*/}
-                {/*    right={0}*/}
-                {/*    bottom={0}*/}
-                {/*    left={0}*/}
-                {/*    sx={{*/}
-                {/*        background: "linear-gradient(to bottom, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.85))",*/}
-                {/*    }}*/}
-                {/*/>*/}
+                <Box
+                    position="absolute"
+                    sx={{
+                        inset: 0,
+                        zIndex: 1,
+                        background: `
+                        linear-gradient(
+                            90deg,
+                            rgba(13, 14, 14, 0.95) 0%,
+                            rgba(13, 14, 14, 0.8) 35%,
+                            rgba(13, 14, 14, 0.35) 70%,
+                            rgba(13, 14, 14, 0.15) 100%
+                        )
+                    `,
+                    }}
+                />
 
-                <Box position="absolute" display="flex" alignItems="center" ml={10} sx={{inset: 0}}>
-                    <Stack>
-                        {/*<Typography fontSize={{xs: "1.8rem", sm: "2.8rem", md: "4rem"}} whiteSpace="nowrap"*/}
-                        {/*            fontWeight={600}>*/}
-                        {/*    msa*/}
-                        {/*    <Box component={"span"} color={"secondary.main"}>*/}
-                        {/*        tracker*/}
-                        {/*    </Box>*/}
-                        {/*</Typography>*/}
-
-                        <Typography width={800} variant="h1" fontWeight={600} letterSpacing={{md: 0, lg: "-0.1em"}}
-                                    lineHeight={0.9}>
+                <Box
+                    ml={{xs: 0, md: 8}}
+                    position="absolute"
+                    display="flex"
+                    alignItems="center"
+                    sx={{
+                        inset: 0,
+                        zIndex: 2,
+                        // pointerEvents: "none",
+                        pl: {xs: 3, sm: 5},
+                        pr: {xs: 0, sm: 25}
+                    }}
+                >
+                    <Stack spacing={2}>
+                        <Typography
+                            fontWeight={600}
+                            lineHeight={0.9}
+                            letterSpacing={"-0.1em"}
+                            fontSize={{xs: "2.5rem", sm: "4rem", md: "6rem"}}
+                        >
                             From
-                            <Box component={"span"} color={"secondary.main"}> watching </Box>
+                            <Box component="span" color="secondary.main"> watching </Box>
                             to
-                            <Box component={"span"} color={"secondary.main"}> watched.</Box>
+                            <Box component="span" color="secondary.main"> watched.</Box>
                         </Typography>
 
-                        <Typography variant="body1" color="textSecondary" fontWeight={500} mt={2}>
-                            Build your watchlist, keep track of what you've finished, and discover what to watch next.
+                        <Typography
+                            color="text.secondary"
+                            fontWeight={500}
+                            fontSize={"1rem"}
+                            // pb={5}
+                        >
+                            Build your watchlist, keep track of what you've finished,
+                            and discover what to watch next.
                         </Typography>
+
+                        <Button
+                            component={Link}
+                            to="/home"
+                            variant="outlined"
+                            color={"secondary"}
+                            endIcon={<ArrowRightAltOutlinedIcon sx={{width: "2rem", height: "2rem"}}/>}
+                            sx={{
+                                position: "relative",
+                                top: 100,
+                                width: {xs: "90%", sm: 250},
+                                borderRadius: 3,
+                                borderWidth: 2,
+                                whiteSpace: "nowrap",
+                                p: 1,
+                                fontSize: "1.2rem",
+                                // alignSelf: "flex-end",
+                                // backgroundColor: "secondary.dark",
+                                // color: "white",
+                                // "&: hover": {
+                                //     backgroundColor: "secondary.main",
+                                //     color: "white",
+                                // }
+                            }}
+                        >
+                            Get started
+                        </Button>
                     </Stack>
                 </Box>
             </Box>
-        </>
+
+            <Typography>
+                Features
+            </Typography>
+        </Box>
     )
 }

@@ -1,5 +1,5 @@
 import {Box, Chip} from "@mui/material";
-import {IMAGE_BASE_URL} from "../../services/tmdbServices.ts";
+import {POSTER_BASE_URL} from "../../services/tmdbServices.ts";
 import type {MovieDetails, TVSeriesDetails} from "@lorenzopant/tmdb";
 import {useUserMediaStatuses} from "../../hooks/UseUserMedia.ts";
 import {MediaStatusMenu} from "./MediaStatusMenu.tsx";
@@ -14,7 +14,7 @@ interface MediaPosterProps {
 }
 
 export function MediaPoster({media, isMovie}: MediaPosterProps) {
-    const poster = media.poster_path ? `${IMAGE_BASE_URL}${media.poster_path}` : NO_POSTER_URL;
+    const poster = media.poster_path ? `${POSTER_BASE_URL}${media.poster_path}` : NO_POSTER_URL;
     const title = isMovie ? (media as MovieDetails).title : (media as TVSeriesDetails).name;
 
     const tmdbMedia = [{
