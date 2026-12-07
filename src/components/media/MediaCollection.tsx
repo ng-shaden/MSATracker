@@ -142,7 +142,7 @@ export function MediaCollection({
                 <UserMediaListEmptyState icon={Icon} {...emptyState}/>
             ) : (
                 <Fade key={mediaTypeFilter} in timeout={500}>
-                    <Box>
+                    <Box mr={{xs: 0, md: 8, lg: 0, xl: 8}}> {/*for when opening side menu the rightest card drops down a row*/}
                         <VirtuosoGrid
                             useWindowScroll
                             data={filteredMedia}

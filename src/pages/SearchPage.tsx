@@ -26,7 +26,7 @@ export function SearchPageContent() {
     }
 
     return (
-        <Box my={10} ml={{xs: 0, md: 8}} mr={{xs: 0}}>
+        <Box my={10} ml={{xs: 0, md: 8}} mr={{xs: 0, md: 8, lg: 0, xl: 8}}> {/*mx / mr: for when opening side menu the rightest card drops down a row*/}
             <Typography fontSize={{xs: "2rem", sm: "3rem"}} sx={{textWrap: "nowrap"}}>
                 Search Results
             </Typography>
