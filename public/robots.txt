@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /home
+Disallow: /search
+Disallow: /watchlist
+Disallow: /watching
+Disallow: /completed
+Disallow: /profile
+Disallow: /series
+Disallow: /movies
+
+Sitemap: https://msatracker.com/sitemap.xml
