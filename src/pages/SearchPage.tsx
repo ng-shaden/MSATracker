@@ -18,6 +18,7 @@ export function SearchPageContent() {
 
     if (!query.trim()) { // needed for when someone navigates directly to page via url (no ?q= [no search results])
         return (
+            // TODO better ui
             <Box mt={10} ml={{xs: 0, md: 8}}>
                 Enter a title to search.
             </Box>
