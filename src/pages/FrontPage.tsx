@@ -4,6 +4,10 @@ import FeaturesPreview from "../components/FeaturesPreview.tsx";
 import FAQAccordion from "../components/FAQAccordion.tsx";
 import {CallToActionSection} from "../components/CallToActionSection.tsx";
 import {FrontPageBanner} from "../components/FrontPageBanner.tsx";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
+import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
+import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
+import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 
 export function FrontPage() {
     const [expanded, setExpanded] = useState<string | false>();
@@ -13,10 +17,10 @@ export function FrontPage() {
     };
 
     const features = [
-        {title: "Discover what's trending", image: "/HomePageDesktopScreenshot.png"},
-        {title: "Build and track your watchlist", image: "/WatchlistPageDesktopScreenshot.png"},
-        {title: "Save what you've finished", image: "/MediaDetailsPageDesktopScreenshot.png"},
-        {title: 'Personalize your experience', image: "/ProfilePageDesktopScreenshot.png"}
+        {title: "Discover what's trending", image: "/HomePageDesktopScreenshot.png", icon: <HomeOutlinedIcon/>},
+        {title: "Build and track your watchlist", image: "/WatchlistPageDesktopScreenshot.png", icon: <BookmarkBorderOutlinedIcon/>},
+        {title: "Save what you've finished", image: "/MediaDetailsPageDesktopScreenshot.png", icon: <CheckOutlinedIcon/>},
+        {title: 'Personalize your experience', image: "/ProfilePageDesktopScreenshot.png", icon: <PersonOutlineOutlinedIcon/>}
     ];
 
     const faqs = [
