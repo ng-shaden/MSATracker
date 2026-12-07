@@ -1,10 +1,10 @@
-import {useEffect, useRef, useState} from 'react';
+import {type ReactNode, useEffect, useRef, useState} from 'react';
 import CardSwap, {type CardSwapHandle} from './reactbits/CardSwap/CardSwap.tsx';
 import TextType from './reactbits/TextType/TextType.tsx';
 import {Box, Typography} from "@mui/material";
 
 interface FeaturesPreviewProps {
-    features: { title: string; image: string }[];
+    features: { title: string; image: string, icon?: ReactNode; }[];
 }
 
 export default function FeaturesPreview({features}: FeaturesPreviewProps) {
@@ -42,7 +42,8 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
 
     return (
         <Box ref={wrap} display={"flex"} flexDirection={{xs: 'column', lg: 'row'}}
-             alignItems={"center"} height={{sm: 1000, lg: 600}} justifyContent="space-around" gap={{xs: 5, lg: 0}} bgcolor={"background.paper"}>
+             alignItems={"center"} height={{sm: 1000, lg: 600}} justifyContent="space-around" gap={{xs: 5, lg: 0}}
+             bgcolor={"background.paper"}>
             <Box sx={{
                 flex: '0 0 auto',
                 width: {xs: '90%', lg: 400, xl: 700},
