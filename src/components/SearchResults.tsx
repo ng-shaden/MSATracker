@@ -2,7 +2,7 @@ import {Box, Pagination, Stack, useMediaQuery, useTheme} from "@mui/material";
 import {MediaCard} from "./media/MediaCard.tsx";
 import {useMultiSearch} from "../hooks/UseTMDBs.ts";
 import {MAX_UI_PAGE} from "./layoutConstants.ts";
-import {useUrlPagination} from "../hooks/useUrlPagination.ts";
+import {useClampPage, useUrlPagination} from "../hooks/useUrlPagination.ts";
 import {useTitlesWithStatus} from "../hooks/useTitlesWithStatus.ts";
 
 interface SearchResultsProps {
@@ -12,10 +12,12 @@ interface SearchResultsProps {
 export function SearchResults({query}: SearchResultsProps) {
     const theme = useTheme();
     const isSmall = useMediaQuery(theme.breakpoints.up("sm"));
-    const {page, isPending, handlePageChange} = useUrlPagination();
+    const {rawPage, page, isPending, handlePageChange} = useUrlPagination();
     const {media} = useMultiSearch(query, page);
     const totalPages = Math.max(1, Math.min(media.total_pages, MAX_UI_PAGE));
     const {titles, statusMap} = useTitlesWithStatus(media.results);
+
+    useClampPage(rawPage, page, totalPages);
 
     return (
         <>

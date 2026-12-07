@@ -3,21 +3,20 @@ import {Box, Button, Stack, Typography} from "@mui/material";
 import {Link} from "react-router";
 import ArrowRightAltOutlinedIcon from "@mui/icons-material/ArrowRightAltOutlined";
 import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
-import {useUrlPagination} from "../hooks/useUrlPagination.ts";
-import {MAX_UI_PAGE} from "./layoutConstants.ts";
 import {POSTER_BASE_URL} from "../services/tmdbServices.ts";
+import {useMemo} from "react";
 
 export function FrontPageBanner(){
-    const {page} = useUrlPagination(MAX_UI_PAGE);
-    const {media} = useGetTrendingMedia(page);
+    const {media} = useGetTrendingMedia(1);
 
-    const items = media.results
-        .filter(
-            (item): item is Extract<typeof item, { media_type: "movie" | "tv" }> =>
-                item.media_type === "movie" || item.media_type === "tv"
-        )
-        .filter((title) => title.poster_path)
-        .map((title) => `${POSTER_BASE_URL}${title.poster_path}`);
+    const items = useMemo(
+        () => media.results
+            .filter((item): item is Extract<typeof item, { media_type: "movie" | "tv" }> =>
+                item.media_type === "movie" || item.media_type === "tv")
+            .filter((title) => title.poster_path)
+            .map((title) => `${POSTER_BASE_URL}${title.poster_path}`),
+        [media.results]
+    );
 
     return (
         <Box position="relative" sx={{width: "100%", height: 600}}>

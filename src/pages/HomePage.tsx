@@ -8,7 +8,7 @@ import {getFormattedDate, getGreeting} from "../utils/dateUtils.ts";
 import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
 import {QueryBoundary} from "../components/QueryBoundary.tsx";
 import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
-import {useUrlPagination} from "../hooks/useUrlPagination.ts";
+import {useClampPage, useUrlPagination} from "../hooks/useUrlPagination.ts";
 import {useTitlesWithStatus} from "../hooks/useTitlesWithStatus.ts";
 
 export function HomePage() {
@@ -22,7 +22,7 @@ export function HomePage() {
 export function HomePageContent() {
     const theme = useTheme();
     const isSmall = useMediaQuery(theme.breakpoints.up("sm"));
-    const {page, isPending, handlePageChange} = useUrlPagination(MAX_UI_PAGE);
+    const {rawPage, page, isPending, handlePageChange} = useUrlPagination();
     const {media} = useGetTrendingMedia(page);
     const totalPages = Math.max(1, Math.min(media.total_pages, MAX_UI_PAGE)); // TMDB caps at 500
     const formattedDate = getFormattedDate();
@@ -32,6 +32,8 @@ export function HomePageContent() {
     const displayName = personalPreferences?.usernameAsDisplayName ? user?.username : user?.firstName;
     const titleSuffix = displayName ? `${displayName}.` : ""; //don't show the dot when no first name
     const {titles, statusMap} = useTitlesWithStatus(media.results);
+
+    useClampPage(rawPage, page, totalPages);
 
     return (
         <Box my={{xs: 10}} ml={{xs: 0, md: 8}}>
