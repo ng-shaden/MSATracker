@@ -36,7 +36,7 @@ export function HomePageContent() {
     useClampPage(rawPage, page, totalPages);
 
     return (
-        <Box my={{xs: 10}} ml={{xs: 0, md: 8}}>
+        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, md: 8, lg: 0, xl: 8}}> {/*mr: for when opening side menu the rightest card drops down a row*/}
             <PageHeader overline={formattedDate} title={greeting}
                         titleSuffix={titleSuffix}
                         subtitle={"Pick up where you left off or discover something new."}/>
