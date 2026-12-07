@@ -1,20 +1,38 @@
 import {createClient} from "npm:@supabase/supabase-js@2";
 import {TMDB, TMDBError} from "npm:@lorenzopant/tmdb";
+import {Redis} from "npm:@upstash/redis";
+import {Ratelimit} from "npm:@upstash/ratelimit";
 
 // ---------- Config ----------
 const TMDB_TOKEN = Deno.env.get("TMDB_BEARER_TOKEN");
-const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
+const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean);
+const UPSTASH_URL = Deno.env.get("UPSTASH_REDIS_REST_URL");
+const UPSTASH_TOKEN = Deno.env.get("UPSTASH_REDIS_REST_TOKEN");
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 
-if (!TMDB_TOKEN) throw new Error("Missing TMDB_BEARER_TOKEN");
-if (ALLOWED_ORIGINS.length === 0) throw new Error("Missing ALLOWED_ORIGINS");
+if (ALLOWED_ORIGINS.length === 0 || !TMDB_TOKEN || !UPSTASH_URL || !UPSTASH_TOKEN || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    throw new Error("Missing required env: ALLOWED_ORIGINS, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, SUPABASE_URL, SUPABASE_ANON_KEY");
+}
 
+// Create clients
+const redis = new Redis({url: UPSTASH_URL, token: UPSTASH_TOKEN});
 const tmdb = new TMDB(TMDB_TOKEN);
-const supabase = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_ANON_KEY"), {
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {persistSession: false, autoRefreshToken: false},
 });
+
+// 1 request per day
+const publicTrendingLimiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(1, "1 d"),
+    prefix: "rl:trending",
+});
+
+const TRENDING_KEY = "cache:trending:week:p1";
+const TRENDING_STALE_KEY = "cache:trending:week:p1:stale";
+const TRENDING_TTL_S = 24 * 60 * 60;
+const TRENDING_STALE_TTL_S = 7 * 24 * 60 * 60;
 
 // Optional: regex for Vercel preview deployments. Leave the secret unset to disable.
 const PREVIEW_ORIGIN_PATTERN = Deno.env.get("PREVIEW_ORIGIN_PATTERN");
@@ -56,15 +74,17 @@ function corsHeaders(origin: string): HeadersInit {
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+        "Access-Control-Expose-Headers": "X-RateLimited, X-Cache",
         "Access-Control-Max-Age": "86400",
         "Vary": "Origin",
     };
 }
 
-function jsonResponse(body: unknown, status: number, origin: string | null): Response {
+function jsonResponse(body: unknown, status: number, origin: string | null, extraHeaders: Record<string, string> = {}): Response {
     const headers: Record<string, string> = {
         "Content-Type": "application/json",
         "Vary": "Origin",
+        ...extraHeaders
     };
     if (origin) Object.assign(headers, corsHeaders(origin));
     return new Response(JSON.stringify(body), {status, headers});
@@ -78,6 +98,46 @@ function isOriginAllowed(origin: string | null): boolean {
     if (origin === null) return false;
     if (ALLOWED_ORIGINS.includes(origin)) return true;
     return previewRegex?.test(origin) ?? false;
+}
+
+function clientIp(req: Request): string {
+    return (
+        req.headers.get("cf-connecting-ip") ??
+        req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+        "unknown"
+    );
+}
+
+async function isRateLimited(key: string): Promise<boolean> {
+    try {
+        const {success} = await publicTrendingLimiter.limit(key);
+        return !success;
+    } catch (e) {
+        console.error("Ratelimit error (failing open):", e);
+        return false;
+    }
+}
+
+// Cached page 1 for public users. Concurrent misses in one isolate share a single TMDB call.
+let trendingInflight: Promise<unknown> | null = null;
+
+async function getTrendingPage1(): Promise<unknown> {
+    const cached = await redis.get(TRENDING_KEY).catch(() => null);
+    if (cached) return cached;
+
+    trendingInflight ??= tmdb.trending
+        .all({time_window: "week", page: 1})
+        .then(async (data) => {
+            await Promise.all([
+                redis.set(TRENDING_KEY, data, {ex: TRENDING_TTL_S}),
+                redis.set(TRENDING_STALE_KEY, data, {ex: TRENDING_STALE_TTL_S}),
+            ]).catch((e) => console.error("Cache write failed:", e));
+            return data;
+        })
+        .finally(() => {
+            trendingInflight = null;
+        });
+    return trendingInflight;
 }
 
 // ---------- Handler ----------
@@ -135,20 +195,24 @@ Deno.serve(async (req) => {
     }
 
     // 6. Authenticate the Supabase user, unless the action is public
-    if (!PUBLIC_ACTIONS.has(action)) {
-        const authHeader = req.headers.get("Authorization");
-        if (!authHeader?.startsWith("Bearer ")) {
-            return jsonResponse({error: "Authentication required."}, 401, corsOrigin);
+    let user: { id: string } | null = null;
+    const authHeader = req.headers.get("Authorization");
+
+    if (authHeader) {
+        if (!authHeader.startsWith("Bearer ")) {
+            return jsonResponse({error: "Invalid authorization header."}, 401, corsOrigin);
         }
 
         // Verify the token and retrieve the authenticated user
-        const {data: {user}, error: authError} = await supabase.auth.getUser(
-            authHeader.slice(7),
-        );
-
-        if (authError || !user) {
+        const {data, error} = await supabase.auth.getUser(authHeader.slice(7));
+        if (error || !data.user) {
             return jsonResponse({error: "Invalid or expired session."}, 401, corsOrigin);
         }
+        user = data.user;
+    }
+
+    if (!user && !PUBLIC_ACTIONS.has(action)) {
+        return jsonResponse({error: "Authentication required."}, 401, corsOrigin);
     }
 
     // 7. Validate per-action params
@@ -180,6 +244,9 @@ Deno.serve(async (req) => {
     }
 
     // 8. Call TMDB
+    const extraHeaders: Record<string, string> = {};
+    if (user) extraHeaders["Cache-Control"] = "private, no-store";
+
     try {
         let result: unknown;
 
@@ -188,7 +255,13 @@ Deno.serve(async (req) => {
                 result = await tmdb.search.multi({query: searchQuery, page: pageNumber});
                 break;
             case "trending":
-                result = await tmdb.trending.all({time_window: "week", page: pageNumber});
+                if (user) {
+                    result = await tmdb.trending.all({time_window: "week", page: pageNumber});
+                } else {
+                    // Public: always cached page 1; the limiter only sets a header
+                    if (await isRateLimited(clientIp(req))) extraHeaders["X-RateLimited"] = "true";
+                    result = await getTrendingPage1();
+                }
                 break;
             case "movie":
                 result = await tmdb.movies.details({movie_id: numericId});
@@ -204,17 +277,18 @@ Deno.serve(async (req) => {
                 break;
         }
 
-        return jsonResponse(result, 200, corsOrigin);
+        return jsonResponse(result, 200, corsOrigin, extraHeaders);
     } catch (error) {
+        // Public trending: serve the stale copy if TMDB fails
+        if (action === "trending" && !user) {
+            const stale = await redis.get(TRENDING_STALE_KEY).catch(() => null);
+            if (stale) return jsonResponse(stale, 200, corsOrigin, {...extraHeaders, "X-Cache": "stale"});
+        }
+
         if (error instanceof TMDBError) {
             const status = error.http_status_code;
-
-            if (status === 404) {
-                return jsonResponse({error: "Not found"}, 404, corsOrigin);
-            }
-            if (status === 429) {
-                return jsonResponse({error: "Rate limited, try again later"}, 429, corsOrigin);
-            }
+            if (status === 404) return jsonResponse({error: "Not found"}, 404, corsOrigin, extraHeaders);
+            if (status === 429) return jsonResponse({error: "Rate limited, try again later"}, 429, corsOrigin, extraHeaders);
         }
 
         console.error("TMDB error:", error);
