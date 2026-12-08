@@ -10,7 +10,7 @@ import {QueryBoundary} from "../components/QueryBoundary.tsx";
 
 export function WatchlistPage() {
     return (
-        <QueryBoundary skeleton={<MediaListPageSkeleton/>}>
+        <QueryBoundary skeleton={<MediaListPageSkeleton enableRandomPick/>}>
             <WatchlistPageContent/>
         </QueryBoundary>
     );
@@ -34,7 +34,7 @@ export function WatchlistPageContent() {
     };
 
     return (
-        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, sm: 8}}
+        <Box my={{xs: 10}} ml={{xs: 0, md: 8}}
              minHeight={"calc(100vh - 240px)"}
              display={"flex"}
              flexDirection={"column"}
@@ -60,6 +60,7 @@ export function WatchlistPageContent() {
                     title: "Your watchlist is empty",
                     text: "Save movies or series you want to come back to later.",
                 }}
+                enableRandomPick
             />
         </Box>
     )

@@ -1,5 +1,6 @@
-import {Box, Stack, Tooltip, Typography} from "@mui/material";
+import {Box, Stack, Typography} from "@mui/material";
 import type {ReactNode} from "react";
+import {ToolTip} from "../ToolTip.tsx"
 
 interface StatItemProps {
     toolTip: string;
@@ -11,7 +12,7 @@ export function MediaStatItem({toolTip, icon, value}: StatItemProps) {
     const words = typeof value === "string" ? value.split(" ") : null;
 
     return (
-        <Tooltip title={toolTip} describeChild>
+        <ToolTip title={toolTip} describeChild>
             <Stack alignItems="center" justifyContent="center">
                 {icon}
                 <Box fontSize={{xs: "0.9rem", sm: "1.25rem", md: "1.25rem"}} textAlign="center">
@@ -23,6 +24,6 @@ export function MediaStatItem({toolTip, icon, value}: StatItemProps) {
                         : value}
                 </Box>
             </Stack>
-        </Tooltip>
+        </ToolTip>
     );
 }

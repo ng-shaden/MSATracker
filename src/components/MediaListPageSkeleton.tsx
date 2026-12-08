@@ -1,12 +1,15 @@
 import {Box, Skeleton, Stack} from "@mui/material";
 import {MediaGridSkeleton} from "./MediaGridSkeleton.tsx";
 
-export function MediaListPageSkeleton() {
+interface MediaListPageSkeletonProps {
+    enableRandomPick?: boolean
+}
+
+export function MediaListPageSkeleton({enableRandomPick = false}: MediaListPageSkeletonProps) {
     return (
         <Box
             my={{xs: 10}}
             ml={{xs: 0, md: 8}}
-            // mr={{xs: 0, sm: 8}}
             minHeight="calc(100vh - 240px)"
             display="flex"
             flexDirection="column"
@@ -33,11 +36,19 @@ export function MediaListPageSkeleton() {
             {/* MediaCollection */}
             <Stack mt={{xs: 15, md: 9, lg: 9}} gap={3} sx={{flex: 1}}>
                 {/* Filter toggle */}
-                <Skeleton
-                    variant="rounded"
-                    sx={{width: {xs: "100%", sm: 300}, borderRadius: 2, height: {xs: 50, sm: 55}}}
-                />
+                <Stack direction={"row"} flexWrap="wrap" alignItems="center"
+                       justifyContent={{xs: "space-between", md: "unset"}} gap={{xs: 0.5, md: 3}}>
+                    <Skeleton variant="rounded"
+                              sx={{width: {xs: "80%", sm: 300}, borderRadius: 2, height: {xs: 50, sm: 55}}}/>
 
+                    {enableRandomPick &&
+                        <Skeleton variant="rounded" sx={{
+                            width: {xs: 35, sm: 35},
+                            borderRadius: 2,
+                            height: {xs: 35, sm: 35}
+                        }}/>
+                    }
+                </Stack>
                 {/* Grid: same widths and gaps as GridList/GridItem */}
                 <MediaGridSkeleton/>
             </Stack>

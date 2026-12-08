@@ -1,7 +1,8 @@
-import {Card, CardHeader, Divider, IconButton, Tooltip} from "@mui/material";
+import {Card, CardHeader, Divider, IconButton} from "@mui/material";
 import type {ReactNode} from "react";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import {ToolTip} from "./ToolTip.tsx";
 
 interface PreferencesCardProps {
     title: string;
@@ -31,7 +32,7 @@ export function PreferencesCard({
                 subheader={subtitle}
                 action={
                     showEditButton && (
-                        <Tooltip
+                        <ToolTip
                             placement="left"
                             arrow
                             title={
@@ -57,7 +58,7 @@ export function PreferencesCard({
                                     <EditOutlinedIcon fontSize="medium"/>
                                 )}
                             </IconButton>
-                        </Tooltip>
+                        </ToolTip>
                     )
                 }
                 sx={{
