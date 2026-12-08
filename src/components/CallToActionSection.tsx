@@ -27,7 +27,7 @@ export function CallToActionSection(){
             </Box>
 
             <Stack alignItems={"center"} spacing={2} pb={{xs: 10, md: 0}}>
-                <Button component={RouterLink} to="/home" variant={"contained"} color="secondary"
+                <Button component={RouterLink} to="/signup" variant={"contained"} color="secondary"
                         endIcon={<ArrowRightAltOutlinedIcon/>} sx={{borderRadius: 2, whiteSpace: "nowrap",}}>
                     Create your account
                 </Button>
