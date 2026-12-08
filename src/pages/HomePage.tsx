@@ -10,7 +10,6 @@ import {QueryBoundary} from "../components/QueryBoundary.tsx";
 import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
 import {useClampPage, useUrlPagination} from "../hooks/useUrlPagination.ts";
 import {useTitlesWithStatus} from "../hooks/useTitlesWithStatus.ts";
-import {useEffect} from "react";
 
 export function HomePage() {
     return (
@@ -35,8 +34,6 @@ export function HomePageContent() {
     const {titles, statusMap} = useTitlesWithStatus(media.results);
 
     useClampPage(rawPage, page, totalPages);
-
-    useEffect(() => { console.log("HomePage mounted"); return () => console.log("HomePage unmounted"); }, []);
 
     return (
         <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, md: 8, lg: 0, xl: 8}}> {/*mr: for when opening side menu the rightest card drops down a row*/}

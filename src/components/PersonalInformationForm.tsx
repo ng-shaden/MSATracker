@@ -6,7 +6,6 @@ import {
     IconButton,
     InputAdornment,
     Stack,
-    Tooltip,
     Typography,
     useTheme
 } from "@mui/material";
@@ -16,6 +15,7 @@ import type {UpdateUserDto} from "../model/User.ts";
 import {type SubmitEvent} from "react"
 import {UserAuth} from "../context/AuthContextProvider.tsx";
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
+import {ToolTip} from "./ToolTip.tsx";
 
 interface PersonalInformationFormProps {
     formValues: UpdateUserDto;
@@ -111,7 +111,7 @@ export function PersonalInformationForm({
 
                 {isEditing && (
                     <Box display="flex" justifyContent="flex-end" px={3}>
-                        <Tooltip placement={"left"} arrow title={"Save changes"}>
+                        <ToolTip placement={"left"} arrow title={"Save changes"}>
                             <IconButton
                                 aria-label="Save changes"
                                 type="submit"
@@ -126,7 +126,7 @@ export function PersonalInformationForm({
                             >
                                 <CheckOutlinedIcon fontSize="medium"/>
                             </IconButton>
-                        </Tooltip>
+                        </ToolTip>
                     </Box>
                 )}
             </CardContent>

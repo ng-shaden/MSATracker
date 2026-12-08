@@ -1,4 +1,5 @@
-import {Box, CircularProgress, Tooltip, Typography} from "@mui/material";
+import {Box, CircularProgress, Typography} from "@mui/material";
+import {ToolTip} from "./ToolTip.tsx"
 
 interface RatingIndicatorProps {
     score: number;
@@ -9,7 +10,7 @@ export function RatingIndicator({score}: RatingIndicatorProps) {
     const color = normalizedScore >= 7 ? "success.main" : normalizedScore >= 5 ? "warning.main" : "error.main";
 
     return (
-        <Tooltip title="User rating (out of 10)" describeChild>
+        <ToolTip title="User rating (out of 10)" describeChild>
             <Box
                 sx={{
                     position: "relative",
@@ -55,6 +56,6 @@ export function RatingIndicator({score}: RatingIndicatorProps) {
                     </Typography>
                 </Box>
             </Box>
-        </Tooltip>
+        </ToolTip>
     );
 }

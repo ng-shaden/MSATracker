@@ -6,8 +6,6 @@ export default function ProtectedRoute() {
     const {user, supabaseUser, loading, isPasswordRecovery, isLoggingOut} = UserAuth();
     const location = useLocation();
 
-    console.log("guard", {loading, user: !!user, supabaseUser: !!supabaseUser, isLoggingOut, isPasswordRecovery});
-
     if (loading) {
         return (
             <Box

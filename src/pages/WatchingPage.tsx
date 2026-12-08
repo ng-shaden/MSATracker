@@ -9,7 +9,7 @@ import {MediaListPageSkeleton} from "../components/MediaListPageSkeleton.tsx";
 
 export function WatchingPage() {
     return (
-        <QueryBoundary skeleton={<MediaListPageSkeleton/>}>
+        <QueryBoundary skeleton={<MediaListPageSkeleton enableRandomPick/>}>
             <WatchingPageContent/>
         </QueryBoundary>
     );
@@ -34,7 +34,7 @@ export function WatchingPageContent() {
     };
 
     return (
-        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, sm: 8}}
+        <Box my={{xs: 10}} ml={{xs: 0, md: 8}}
              minHeight={"calc(100vh - 240px)"}
              display={"flex"}
              flexDirection={"column"}
@@ -60,6 +60,7 @@ export function WatchingPageContent() {
                     title: "You're not watching anything",
                     text: "Add movies or series to keep track of what you're currently watching.",
                 }}
+                enableRandomPick
             />
         </Box>
     )
