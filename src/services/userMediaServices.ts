@@ -9,6 +9,13 @@ import type {
 import {supabase} from "../lib/supabaseClient.ts";
 import {getMedia, getOrAddMedia} from "./mediaServices.ts";
 
+const SORT_COLUMN: Record<UserMediaStatus, "added_at" | "started_at" | "completed_at"> = {
+    watchlist: "added_at",
+    currently_watching: "started_at",
+    completed: "completed_at",
+};
+
+
 async function getUserMedia(userId: string, media_id: string): Promise<UserMedia | null> {
     const {data, error} = await supabase
         .from("user_media")
@@ -148,7 +155,9 @@ export async function getUserMediaList(userId: string, status: UserMediaStatus):
             )
         `)
         .eq("user_id", userId)
-        .eq("status", status);
+        .eq("status", status)
+        .order(SORT_COLUMN[status], {ascending: false, nullsFirst: false})
+        .order("added_at", {ascending: false}); // fallback for null or equal dates
 
     if (error) throw error;
 
