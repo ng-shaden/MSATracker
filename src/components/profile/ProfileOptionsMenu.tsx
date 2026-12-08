@@ -17,6 +17,7 @@ import {useDeleteUser, useExportUserData} from "../../hooks/UseUser.ts";
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import {BaseDialog} from "../BaseDialog.tsx";
 import {FunctionsHttpError} from "@supabase/supabase-js";
+import {UserAuth} from "../../context/AuthContextProvider.tsx";
 
 export function ProfileOptionsMenu() {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -28,9 +29,11 @@ export function ProfileOptionsMenu() {
     const [countdownStartedAt, setCountdownStartedAt] = useState<number | null>(null);
     const {exportUserData, isExporting, exportError} = useExportUserData();
     const handleMenuClose = () => setAnchorEl(null);
+    const {setIsLoggingOut} = UserAuth();
 
     const handleLogout = async () => {
         handleMenuClose();
+        setIsLoggingOut(true);
         await logout();
     };
 

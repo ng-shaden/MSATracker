@@ -15,6 +15,7 @@ export const AuthContextProvider = ({children,}: UserContextProviderProps) => {
     const [user, setUser] = useState<User | undefined>(undefined);
     const [sessionLoading, setSessionLoading] = useState(true);
     const [profileLoading, setProfileLoading] = useState(true);
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
 
     const [isPasswordRecovery, setIsPasswordRecovery] = useState(
         () => sessionStorage.getItem(PASSWORD_RECOVERY_KEY) === "true"
@@ -35,6 +36,12 @@ export const AuthContextProvider = ({children,}: UserContextProviderProps) => {
             if (event === "SIGNED_OUT") {
                 sessionStorage.removeItem(PASSWORD_RECOVERY_KEY);
                 setIsPasswordRecovery(false);
+                setUser(undefined);
+            }
+
+            // safety set (not really required since PublicRoute already does this in useEffect)
+            if (event === "SIGNED_IN") {
+                setIsLoggingOut(false);
             }
 
             setSupabaseUser((prev) =>
@@ -51,7 +58,9 @@ export const AuthContextProvider = ({children,}: UserContextProviderProps) => {
                 sessionStorage.removeItem(PASSWORD_RECOVERY_KEY);
                 setIsPasswordRecovery(false);
             } else {
-                setSupabaseUser(data.session?.user);
+                setSupabaseUser((prev) =>
+                    prev?.id === data.session?.user?.id ? prev : data.session?.user
+                );
 
                 if (!data.session) {
                     sessionStorage.removeItem(PASSWORD_RECOVERY_KEY);
@@ -68,6 +77,8 @@ export const AuthContextProvider = ({children,}: UserContextProviderProps) => {
         };
     }, []);
 
+    const supabaseUserId = supabaseUser?.id;
+
     // Fetch the public profile for the authenticated user.
     useEffect(() => {
         let cancelled = false;
@@ -76,7 +87,7 @@ export const AuthContextProvider = ({children,}: UserContextProviderProps) => {
             // Wait until Supabase has restored the initial session.
             if (sessionLoading) return;
 
-            if (!supabaseUser) {
+            if (!supabaseUserId) {
                 setUser(undefined);
                 setProfileLoading(false);
                 return;
@@ -90,7 +101,7 @@ export const AuthContextProvider = ({children,}: UserContextProviderProps) => {
                     .select(
                         "user_id, username, first_name, last_name, email, profile_picture"
                     )
-                    .eq("user_id", supabaseUser.id)
+                    .eq("user_id", supabaseUserId)
                     .maybeSingle();
 
                 if (cancelled) return;
@@ -133,12 +144,12 @@ export const AuthContextProvider = ({children,}: UserContextProviderProps) => {
         return () => {
             cancelled = true;
         };
-    }, [supabaseUser, sessionLoading]);
+    }, [supabaseUserId, sessionLoading]);
 
     const loading = sessionLoading || profileLoading;
 
     return (
-        <AuthContext.Provider value={{supabaseUser, loading, user, setUser, isPasswordRecovery}}>
+        <AuthContext.Provider value={{supabaseUser, loading, user, setUser, isPasswordRecovery, isLoggingOut, setIsLoggingOut}}>
             {children}
         </AuthContext.Provider>
     );
