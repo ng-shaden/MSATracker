@@ -1,6 +1,5 @@
 import {
-    Avatar, Box, ClickAwayListener, Collapse, IconButton, List,
-    ListItemAvatar, ListItemButton, ListItemText, Paper, Popper
+    Box, ClickAwayListener, Collapse, IconButton, Paper, Popper
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
@@ -8,7 +7,6 @@ import {type SubmitEvent, useState} from "react";
 import {useNavigate} from "react-router";
 import {useSearchPreview} from "../../hooks/UseTMDBs.ts";
 import {useDebouncedValue} from "../../hooks/UseDebouncedValue.tsx";
-import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined';
 import {
     MobileSearchOverlay,
     Search,
@@ -16,8 +14,7 @@ import {
     StyledInputBase,
     StyledMobileInputBase
 } from "./SearchBarStyles.ts";
-import {NO_POSTER_URL} from "../../utils/utils.ts";
-import {LQ_POSTER_BASE_URL} from "../../services/tmdbServices.ts";
+import {SearchPopUp, type SearchPreviewItem} from "../SearchPopUp.tsx";
 
 interface SearchBarProps {
     onSearchOpen?: () => void;
@@ -28,15 +25,21 @@ export function SearchBar({onSearchOpen}: SearchBarProps) {
     const [query, setQuery] = useState("");
     const navigate = useNavigate();
     const term = useDebouncedValue(query.trim());
-    const {results} = useSearchPreview(term);
-
+    const {results, isLoading} = useSearchPreview(term);
     const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
     const [popupOpen, setPopupOpen] = useState(false);
     const showPopup = popupOpen && term.length >= 2;
+    const showMobileResults = mobileSearchOpen && term.length >= 2;
 
     const closeAndReset = () => {
         setQuery("");
         setPopupOpen(false);
+        setMobileSearchOpen(false);
+    };
+
+    const handleSelect = (item: SearchPreviewItem) => {
+        navigate(item.media_type === "movie" ? `/movie/${item.id}` : `/series/${item.id}`);
+        closeAndReset();
     };
 
     const goToResults = () => {
@@ -97,6 +100,23 @@ export function SearchBar({onSearchOpen}: SearchBarProps) {
                     >
                         <CloseIcon sx={{color: "text.secondary"}}/>
                     </IconButton>
+
+                    <Collapse
+                        key={isLoading ? "loading" : term}
+                        in={showMobileResults}
+                        appear
+                        timeout={500}
+                        sx={{position: "absolute", top: "100%", left: 0, right: 0, px: 1.5, pt: 0.5}}
+                    >
+                        <Paper
+                            elevation={3}
+                            onMouseDown={(e) => e.preventDefault()}
+                            sx={{border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden"}}
+                        >
+                            <SearchPopUp results={results} isLoading={isLoading} onSelect={handleSelect}
+                                         onSeeAll={goToResults}/>
+                        </Paper>
+                    </Collapse>
                 </MobileSearchOverlay>
             )}
 
@@ -129,7 +149,9 @@ export function SearchBar({onSearchOpen}: SearchBarProps) {
                         placement="bottom-start"
                         style={{zIndex: 1300, width: SEARCH_WIDTH_FOCUSED, pointerEvents: showPopup ? "auto" : "none"}}
                     >
-                        <Collapse in={showPopup} timeout={{enter: 250, exit: 0}}>
+                        <Collapse key={isLoading ? "loading" : term}
+                                  in={showPopup} appear
+                                  timeout={500}>
                             <Paper
                                 elevation={3}
                                 onMouseDown={(e) => e.preventDefault()}
@@ -141,37 +163,8 @@ export function SearchBar({onSearchOpen}: SearchBarProps) {
                                     overflow: "hidden",
                                 }}
                             >
-                                {results.length === 0 ? (
-                                    <Box p={2} color="text.secondary" fontSize="0.9rem">No results</Box>
-                                ) : (
-                                    <List disablePadding>
-                                        {results.map((item) => {
-                                            const isMovie = item.media_type === "movie";
-                                            return (
-                                                <ListItemButton
-                                                    key={`${item.media_type}-${item.id}`}
-                                                    onClick={() => {
-                                                        navigate(isMovie ? `/movie/${item.id}` : `/series/${item.id}`);
-                                                        closeAndReset();
-                                                    }}
-                                                >
-                                                    <ListItemAvatar>
-                                                        <Avatar variant="rounded"
-                                                                src={item.poster_path ? `${LQ_POSTER_BASE_URL}${item.poster_path}` : NO_POSTER_URL}/>
-                                                    </ListItemAvatar>
-                                                    <ListItemText
-                                                        primary={isMovie ? item.title : item.name}
-                                                        secondary={(isMovie ? item.release_date : item.first_air_date)?.slice(0, 4)}
-                                                    />
-                                                </ListItemButton>
-                                            );
-                                        })}
-                                        <ListItemButton onClick={goToResults} sx={{color: "text.secondary"}}>
-                                            <ListItemText primary="See all results"/>
-                                            <NavigateNextOutlinedIcon sx={{color: "text.secondary"}}/>
-                                        </ListItemButton>
-                                    </List>
-                                )}
+                                <SearchPopUp results={results} isLoading={isLoading} onSelect={handleSelect}
+                                             onSeeAll={goToResults}/>
                             </Paper>
                         </Collapse>
                     </Popper>

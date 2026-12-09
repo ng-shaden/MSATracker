@@ -22,7 +22,7 @@ export function useMultiSearch(query: string, page: number) {
 }
 
 export function useSearchPreview(query: string) {
-    const {data} = useQuery({
+    const {data, isLoading} = useQuery({
         queryKey: ["search", query, 1], // same key shape as useMultiSearch page 1
         queryFn: () => searchMulti(query, 1),
         enabled: query.length >= 2,
@@ -34,7 +34,7 @@ export function useSearchPreview(query: string) {
         .filter((r) => r.media_type !== "person")
         .slice(0, 5);
 
-    return {results};
+    return {results, isLoading};
 }
 
 export function useGetTrendingMedia(page: number) {
