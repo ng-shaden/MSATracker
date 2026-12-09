@@ -13,6 +13,7 @@ export function useMultiSearch(query: string, page: number) {
     const {data: media} = useSuspenseQuery({
         queryKey: ["search", query, page],
         queryFn: () => searchMulti(query, page),
+        staleTime: staleTimes.oneHour,
     })
 
     return {
