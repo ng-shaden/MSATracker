@@ -1,5 +1,5 @@
 import {
-    Avatar, Box, ClickAwayListener, IconButton, List,
+    Avatar, Box, ClickAwayListener, Collapse, IconButton, List,
     ListItemAvatar, ListItemButton, ListItemText, Paper, Popper
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
@@ -34,6 +34,11 @@ export function SearchBar({onSearchOpen}: SearchBarProps) {
     const [popupOpen, setPopupOpen] = useState(false);
     const showPopup = popupOpen && term.length >= 2;
 
+    const closeAndReset = () => {
+        setQuery("");
+        setPopupOpen(false);
+    };
+
     const goToResults = () => {
         const trimmedQuery = query.trim();
         if (!trimmedQuery) return;
@@ -42,8 +47,7 @@ export function SearchBar({onSearchOpen}: SearchBarProps) {
         params.set("q", trimmedQuery);
 
         navigate(`/search?${params.toString()}`);
-        setQuery("");
-        setPopupOpen(false);
+        closeAndReset();
         setMobileSearchOpen(false);
     };
 
@@ -119,49 +123,57 @@ export function SearchBar({onSearchOpen}: SearchBarProps) {
                         />
                     </Search>
                     <Popper
-                        open={showPopup}
+                        open
+                        keepMounted
                         anchorEl={anchorEl}
                         placement="bottom-start"
-                        style={{zIndex: 1300, width: SEARCH_WIDTH_FOCUSED}}
+                        style={{zIndex: 1300, width: SEARCH_WIDTH_FOCUSED, pointerEvents: showPopup ? "auto" : "none"}}
                     >
-                        <Paper
-                            elevation={3}
-                            onMouseDown={(e) => e.preventDefault()}
-                            sx={{mt: 0.5, border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden"}}
-                        >
-                            {results.length === 0 ? (
-                                <Box p={2} color="text.secondary" fontSize="0.9rem">No results</Box>
-                            ) : (
-                                <List disablePadding>
-                                    {results.map((item) => {
-                                        const isMovie = item.media_type === "movie";
-                                        return (
-                                            <ListItemButton
-                                                key={`${item.media_type}-${item.id}`}
-                                                onClick={() => {
-                                                    navigate(isMovie ? `/movie/${item.id}` : `/series/${item.id}`);
-                                                    setQuery("");
-                                                    setPopupOpen(false);
-                                                }}
-                                            >
-                                                <ListItemAvatar>
-                                                    <Avatar variant="rounded"
-                                                            src={item.poster_path ? `${LQ_POSTER_BASE_URL}${item.poster_path}` : NO_POSTER_URL}/>
-                                                </ListItemAvatar>
-                                                <ListItemText
-                                                    primary={isMovie ? item.title : item.name}
-                                                    secondary={(isMovie ? item.release_date : item.first_air_date)?.slice(0, 4)}
-                                                />
-                                            </ListItemButton>
-                                        );
-                                    })}
-                                    <ListItemButton onClick={goToResults} sx={{color: "text.secondary"}}>
-                                        <ListItemText primary="See all results"/>
-                                        <NavigateNextOutlinedIcon sx={{color: "text.secondary"}}/>
-                                    </ListItemButton>
-                                </List>
-                            )}
-                        </Paper>
+                        <Collapse in={showPopup} timeout={{enter: 250, exit: 0}}>
+                            <Paper
+                                elevation={3}
+                                onMouseDown={(e) => e.preventDefault()}
+                                sx={{
+                                    mt: 0.5,
+                                    border: 1,
+                                    borderColor: "divider",
+                                    borderRadius: 2,
+                                    overflow: "hidden",
+                                }}
+                            >
+                                {results.length === 0 ? (
+                                    <Box p={2} color="text.secondary" fontSize="0.9rem">No results</Box>
+                                ) : (
+                                    <List disablePadding>
+                                        {results.map((item) => {
+                                            const isMovie = item.media_type === "movie";
+                                            return (
+                                                <ListItemButton
+                                                    key={`${item.media_type}-${item.id}`}
+                                                    onClick={() => {
+                                                        navigate(isMovie ? `/movie/${item.id}` : `/series/${item.id}`);
+                                                        closeAndReset();
+                                                    }}
+                                                >
+                                                    <ListItemAvatar>
+                                                        <Avatar variant="rounded"
+                                                                src={item.poster_path ? `${LQ_POSTER_BASE_URL}${item.poster_path}` : NO_POSTER_URL}/>
+                                                    </ListItemAvatar>
+                                                    <ListItemText
+                                                        primary={isMovie ? item.title : item.name}
+                                                        secondary={(isMovie ? item.release_date : item.first_air_date)?.slice(0, 4)}
+                                                    />
+                                                </ListItemButton>
+                                            );
+                                        })}
+                                        <ListItemButton onClick={goToResults} sx={{color: "text.secondary"}}>
+                                            <ListItemText primary="See all results"/>
+                                            <NavigateNextOutlinedIcon sx={{color: "text.secondary"}}/>
+                                        </ListItemButton>
+                                    </List>
+                                )}
+                            </Paper>
+                        </Collapse>
                     </Popper>
                 </Box>
             </ClickAwayListener>
