@@ -9,6 +9,7 @@ import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
 import {DetailRow} from "../DetailRow.tsx";
 import {getLanguageName} from "../../utils/languageUtils.ts";
 import {getCountryName} from "../../utils/countryUtils.ts";
+import {formatToLocalDate} from "../../utils/dateUtils.ts";
 
 type MediaDetailLayoutProps =
     | { media: MovieDetails; isMovie: true }
@@ -106,7 +107,7 @@ export function MediaDetailLayout({media, isMovie}: MediaDetailLayoutProps) {
                                        value={media.genres.map(genre => genre.name).join(" · ")}/>
 
                             {isMovie && (
-                                <DetailRow prefix={"02"} label="Status" value={media.status}/>
+                                <DetailRow prefix={"02"} label="Release Date" value={formatToLocalDate(media.release_date)}/>
                             )}
 
                             {!isMovie && media.networks && (

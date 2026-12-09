@@ -1,4 +1,4 @@
-import {useParams} from "react-router";
+    import {useParams} from "react-router";
 import {useGetMovie} from "../hooks/UseTMDBs.ts";
 import {MediaDetailLayout} from "../components/media/MediaDetailLayout.tsx";
 import {QueryBoundary} from "../components/QueryBoundary.tsx";

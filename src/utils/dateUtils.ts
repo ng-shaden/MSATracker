@@ -14,3 +14,7 @@ export function getGreeting(date = new Date()): string {
 
     return "Good evening,";
 }
+
+export function formatToLocalDate(date: Date | string): string {
+    return new Date(date).toLocaleDateString(undefined);
+}
