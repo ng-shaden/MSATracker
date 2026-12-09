@@ -2,8 +2,8 @@ import {Box, Pagination, Stack, useMediaQuery, useTheme} from "@mui/material";
 import {MediaCard} from "./media/MediaCard.tsx";
 import {useMultiSearch} from "../hooks/UseTMDBs.ts";
 import {MAX_UI_PAGE} from "./layoutConstants.ts";
-import {useClampPage, useUrlPagination} from "../hooks/useUrlPagination.ts";
-import {useTitlesWithStatus} from "../hooks/useTitlesWithStatus.ts";
+import {useClampPage, useUrlPagination} from "../hooks/UseUrlPagination.ts";
+import {useTitlesWithStatus} from "../hooks/UseTitlesWithStatus.ts";
 
 interface SearchResultsProps {
     query: string;

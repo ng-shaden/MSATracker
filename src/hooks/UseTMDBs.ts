@@ -1,4 +1,4 @@
-import {useSuspenseQuery} from "@tanstack/react-query";
+import {keepPreviousData, useQuery, useSuspenseQuery} from "@tanstack/react-query";
 import {
     getMovie,
     getMovieTrailer,
@@ -18,6 +18,22 @@ export function useMultiSearch(query: string, page: number) {
     return {
         media,
     };
+}
+
+export function useSearchPreview(query: string) {
+    const {data} = useQuery({
+        queryKey: ["search", query, 1], // same key shape as useMultiSearch page 1
+        queryFn: () => searchMulti(query, 1),
+        enabled: query.length >= 2,
+        staleTime: staleTimes.oneHour,
+        placeholderData: keepPreviousData,
+    });
+
+    const results = (data?.results ?? [])
+        .filter((r) => r.media_type !== "person")
+        .slice(0, 5);
+
+    return {results};
 }
 
 export function useGetTrendingMedia(page: number) {
