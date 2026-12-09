@@ -4,6 +4,7 @@ import {NotFoundError} from "../errors/NotFoundError.ts";
 import {FunctionsHttpError} from "@supabase/supabase-js";
 
 export const POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500";
+export const LQ_POSTER_BASE_URL = "https://image.tmdb.org/t/p/w92";
 
 async function tmdbRequest<T>(action: string, params = {}): Promise<T> {
     const {data, error} = await supabase.functions.invoke("tmdb", {

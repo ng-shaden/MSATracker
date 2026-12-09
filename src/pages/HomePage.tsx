@@ -8,8 +8,8 @@ import {getFormattedDate, getGreeting} from "../utils/dateUtils.ts";
 import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
 import {QueryBoundary} from "../components/QueryBoundary.tsx";
 import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
-import {useClampPage, useUrlPagination} from "../hooks/useUrlPagination.ts";
-import {useTitlesWithStatus} from "../hooks/useTitlesWithStatus.ts";
+import {useClampPage, useUrlPagination} from "../hooks/UseUrlPagination.ts";
+import {useTitlesWithStatus} from "../hooks/UseTitlesWithStatus.ts";
 
 export function HomePage() {
     return (

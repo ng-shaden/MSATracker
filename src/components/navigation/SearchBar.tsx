@@ -1,78 +1,40 @@
-import {alpha, Box, IconButton, InputBase, styled} from "@mui/material";
+import {
+    Avatar, Box, ClickAwayListener, IconButton, List,
+    ListItemAvatar, ListItemButton, ListItemText, Paper, Popper
+} from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import CloseIcon from "@mui/icons-material/Close";
 import {type SubmitEvent, useState} from "react";
 import {useNavigate} from "react-router";
-
-const Search = styled('div')(({theme}) => ({
-    position: 'relative',
-    borderRadius: 8,
-    border: `1px solid ${theme.palette.divider}`,
-    backgroundColor: alpha(theme.palette.divider, 0.05),
-    display: "none",
-
-    [theme.breakpoints.up('sm')]: {
-        display: "flex",
-    },
-}));
-
-const StyledInputBase = styled(InputBase)(({theme}) => ({
-    color: "inherit",
-    width: "100%",
-
-    "& .MuiInputBase-input": {
-        padding: theme.spacing(1, 1, 1, 0),
-        width: "25ch",
-        transition: theme.transitions.create("width"),
-
-        "&:focus": {
-            width: "33ch",
-        },
-    },
-}));
-
-const MobileSearchOverlay = styled("form")(({theme}) => ({
-    position: "absolute",
-    inset: 0,
-    zIndex: 2,
-    display: "flex",
-    alignItems: "center",
-    gap: theme.spacing(2),
-    padding: 20,
-    backgroundColor: theme.palette.background.default,
-
-    [theme.breakpoints.up("sm")]: {
-        display: "none",
-    },
-}));
-
-const StyledMobileInputBase = styled(InputBase)(({theme}) => ({
-    color: "inherit",
-    flex: 1,
-    minWidth: 0,
-
-    "& .MuiInputBase-input": {
-        padding: theme.spacing(1, 1, 1, 0),
-        width: "100%",
-    },
-
-    [theme.breakpoints.up("sm")]: {
-        display: "none",
-    },
-}));
+import {useSearchPreview} from "../../hooks/UseTMDBs.ts";
+import {useDebouncedValue} from "../../hooks/UseDebouncedValue.tsx";
+import NavigateNextOutlinedIcon from '@mui/icons-material/NavigateNextOutlined';
+import {
+    MobileSearchOverlay,
+    Search,
+    SEARCH_WIDTH_FOCUSED,
+    StyledInputBase,
+    StyledMobileInputBase
+} from "./SearchBarStyles.ts";
+import {NO_POSTER_URL} from "../../utils/utils.ts";
+import {LQ_POSTER_BASE_URL} from "../../services/tmdbServices.ts";
 
 interface SearchBarProps {
     onSearchOpen?: () => void;
 }
 
-export function SearchBar({ onSearchOpen }: SearchBarProps) {
+export function SearchBar({onSearchOpen}: SearchBarProps) {
     const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
     const [query, setQuery] = useState("");
     const navigate = useNavigate();
+    const term = useDebouncedValue(query.trim());
+    const {results} = useSearchPreview(term);
 
-    const handleSearch = (e: SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
+    const [popupOpen, setPopupOpen] = useState(false);
+    const showPopup = popupOpen && term.length >= 2;
 
+    const goToResults = () => {
         const trimmedQuery = query.trim();
         if (!trimmedQuery) return;
 
@@ -81,7 +43,14 @@ export function SearchBar({ onSearchOpen }: SearchBarProps) {
 
         navigate(`/search?${params.toString()}`);
         setQuery("");
+        setPopupOpen(false);
         setMobileSearchOpen(false);
+    };
+
+    const handleSearch = (e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        //split into 2 functions only to satisfy TypeScript
+        goToResults();
     };
 
     const handleSearchOverlay = () => {
@@ -128,24 +97,74 @@ export function SearchBar({ onSearchOpen }: SearchBarProps) {
             )}
 
             {/* tablet + Desktop */}
-            <Box component="form" onSubmit={handleSearch}>
-                <Search>
-                    <IconButton
-                        type="submit"
-                        aria-label="Search titles"
-                        sx={{flexShrink: 0}}
-                    >
-                        <SearchIcon sx={{color: "text.secondary"}}/>
-                    </IconButton>
+            <ClickAwayListener onClickAway={() => setPopupOpen(false)}>
+                <Box component="form" onSubmit={handleSearch}>
+                    <Search ref={setAnchorEl} expanded={popupOpen}>
+                        <IconButton type="submit" aria-label="Submit search" sx={{flexShrink: 0}}>
+                            <SearchIcon sx={{color: "text.secondary"}}/>
+                        </IconButton>
 
-                    <StyledInputBase
-                        placeholder="Find something to watch..."
-                        inputProps={{'aria-label': 'search'}}
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                    />
-                </Search>
-            </Box>
+                        <StyledInputBase
+                            placeholder="Find something to watch..."
+                            inputProps={{'aria-label': 'Search titles'}}
+                            value={query}
+                            onFocus={() => setPopupOpen(true)}
+                            onChange={(e) => {
+                                setQuery(e.target.value);
+                                setPopupOpen(true);
+                            }}
+                            onKeyDown={(e) => {
+                                if (e.key === "Escape") setPopupOpen(false);
+                            }}
+                        />
+                    </Search>
+                    <Popper
+                        open={showPopup}
+                        anchorEl={anchorEl}
+                        placement="bottom-start"
+                        style={{zIndex: 1300, width: SEARCH_WIDTH_FOCUSED}}
+                    >
+                        <Paper
+                            elevation={3}
+                            onMouseDown={(e) => e.preventDefault()}
+                            sx={{mt: 0.5, border: 1, borderColor: "divider", borderRadius: 2, overflow: "hidden"}}
+                        >
+                            {results.length === 0 ? (
+                                <Box p={2} color="text.secondary" fontSize="0.9rem">No results</Box>
+                            ) : (
+                                <List disablePadding>
+                                    {results.map((item) => {
+                                        const isMovie = item.media_type === "movie";
+                                        return (
+                                            <ListItemButton
+                                                key={`${item.media_type}-${item.id}`}
+                                                onClick={() => {
+                                                    navigate(isMovie ? `/movie/${item.id}` : `/series/${item.id}`);
+                                                    setQuery("");
+                                                    setPopupOpen(false);
+                                                }}
+                                            >
+                                                <ListItemAvatar>
+                                                    <Avatar variant="rounded"
+                                                            src={item.poster_path ? `${LQ_POSTER_BASE_URL}${item.poster_path}` : NO_POSTER_URL}/>
+                                                </ListItemAvatar>
+                                                <ListItemText
+                                                    primary={isMovie ? item.title : item.name}
+                                                    secondary={(isMovie ? item.release_date : item.first_air_date)?.slice(0, 4)}
+                                                />
+                                            </ListItemButton>
+                                        );
+                                    })}
+                                    <ListItemButton onClick={goToResults} sx={{color: "text.secondary"}}>
+                                        <ListItemText primary="See all results"/>
+                                        <NavigateNextOutlinedIcon sx={{color: "text.secondary"}}/>
+                                    </ListItemButton>
+                                </List>
+                            )}
+                        </Paper>
+                    </Popper>
+                </Box>
+            </ClickAwayListener>
         </Box>
     )
 }
