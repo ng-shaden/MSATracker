@@ -1,8 +1,9 @@
-import {Box, Divider, Skeleton, Stack, Typography} from "@mui/material";
+import {Box, Skeleton, Stack} from "@mui/material";
 import {useSearchParams} from "react-router";
 import {SearchResults} from "../components/SearchResults.tsx";
 import {QueryBoundary} from "../components/QueryBoundary.tsx";
 import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
+import {SearchEmptyState} from "../components/empty-states/SearchEmptyState.tsx";
 
 export function SearchPage() {
     return (
@@ -16,27 +17,23 @@ export function SearchPageContent() {
     const [searchParams] = useSearchParams();
     const query = searchParams.get("q") ?? "";
 
-    if (!query.trim()) { // needed for when someone navigates directly to page via url (no ?q= [no search results])
-        return (
-            // TODO better ui
-            <Box mt={10} ml={{xs: 0, md: 8}}>
-                Enter a title to search.
-            </Box>
-        );
+    // needed for when someone navigates directly to page via url (no ?q= [no search results])
+    if (!query.trim()) {
+        return <SearchEmptyState standalone/>
     }
 
     return (
-        <Box my={10} ml={{xs: 0, md: 8}} mr={{xs: 0, md: 8, lg: 0, xl: 8}}> {/*mx / mr: for when opening side menu the rightest card drops down a row*/}
-            <Typography fontSize={{xs: "2rem", sm: "3rem"}} sx={{textWrap: "nowrap"}}>
-                Search Results
-            </Typography>
-            <Divider sx={{
-                mb: 5,
-                borderColor: "secondary.dark",
-                borderWidth: 1,
-                borderRadius: 4,
-                width: {xs: 180, md: 380}
-            }}/>
+        // mx/mr: for when opening side menu the rightest card drops down a row
+        <Box
+            my={10}
+            ml={{xs: 0, md: 8}}
+            mr={{
+                xs: 0,
+                md: 8,
+                lg: 0,
+                xl: 8
+            }}>
+
             <SearchResults key={query} query={query}/>
         </Box>
     );
