@@ -1,4 +1,4 @@
-import GridMotion from "./reactbits/GridMotion/GridMotion.tsx";
+import GridMotion from "./reactbits/grid-motion/GridMotion.tsx";
 import {Box, Button, Stack, Typography} from "@mui/material";
 import {Link} from "react-router";
 import ArrowRightAltOutlinedIcon from "@mui/icons-material/ArrowRightAltOutlined";
