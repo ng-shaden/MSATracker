@@ -12,7 +12,7 @@ import {
 import type {TMDBMedia} from "../../model/TMDBMedia.ts";
 import type {UserMediaItem, UserMediaStatus} from "../../model/UserMedia.ts";
 import {MediaCard} from "./MediaCard.tsx";
-import {UserMediaListEmptyState} from "../UserMediaListEmptyState.tsx";
+import {UserMediaListEmptyState} from "../empty-states/UserMediaListEmptyState.tsx";
 import {VirtuosoGrid, type VirtuosoGridHandle} from "react-virtuoso";
 import CasinoOutlinedIcon from '@mui/icons-material/CasinoOutlined';
 import {ToolTip} from "../ToolTip.tsx"
