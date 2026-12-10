@@ -1,5 +1,7 @@
-import {Box, Divider, Stack, Typography} from "@mui/material";
+import {Box, Button, Divider, Stack, Typography} from "@mui/material";
 import SearchOffOutlinedIcon from "@mui/icons-material/SearchOffOutlined";
+import {Link} from "react-router";
+import ArrowRightAltOutlinedIcon from "@mui/icons-material/ArrowRightAltOutlined";
 
 interface SearchEmptyStateProps {
     query?: string;
@@ -28,7 +30,7 @@ export function SearchEmptyState({query = " ", standalone = false}: SearchEmptyS
                     borderColor: "secondary.dark",
                     borderWidth: 1,
                     borderRadius: 4,
-                    width: {xs: 180, md: 380}
+                    width: {xs: 180, sm: 280, md: 380}
                 }}
             />
 
@@ -65,13 +67,16 @@ export function SearchEmptyState({query = " ", standalone = false}: SearchEmptyS
                     No results found
                 </Typography>
 
-                <Typography color="text.secondary">
-                    We couldn't find anything matching '{query}'
-                </Typography>
-                <Typography color="text.secondary">
-                    Try checking your spelling or searching for a different title.
-                </Typography>
-
+                <Stack spacing={4} alignItems={"center"}>
+                    <Typography color="text.secondary">
+                        We couldn't find anything matching '{query}'
+                    </Typography>
+                    <Button component={Link} to="/home" variant={"outlined"} color="secondary" size={"large"}
+                            endIcon={<ArrowRightAltOutlinedIcon/>}
+                            sx={{borderRadius: 2, maxWidth: 200}}>
+                        Back to Home
+                    </Button>
+                </Stack>
             </Stack>
         </Box>
     );

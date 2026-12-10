@@ -25,58 +25,60 @@ export function SearchResults({query}: SearchResultsProps) {
     }
 
     return (
-            <>
-                <Stack direction={"row"} alignItems="center" spacing={2}>
-                    <Typography fontSize={{xs: "2rem", sm: "3rem"}}>
-                        Search Results
-                    </Typography>
-                    <Typography color="text.secondary" fontSize="1.4rem" sx={{position: "relative", top: 3}}>
-                        "{query}"
-                    </Typography>
-                </Stack>
+        <>
+            <Stack direction={{xs: "column-reverse", sm: "row"}} alignItems={{xs: "start", sm: "center"}}
+                   spacing={{xs: -1, sm: 2}}>
+                <Typography fontSize={{xs: "2rem", sm: "3rem"}}>
+                    Search Results
+                </Typography>
+                <Typography color="text.secondary" fontSize={{xs: "0.9rem", sm: "1.4rem"}}
+                            sx={{position: "relative", top: {xs: 0, sm: 3}}}>
+                    '{query}'
+                </Typography>
+            </Stack>
 
-                <Divider
-                    sx={{
-                        mb: 5,
-                        borderColor: "secondary.dark",
-                        borderWidth: 1,
-                        borderRadius: 4,
-                        width: {xs: 180, md: 380}
-                    }}
+            <Divider
+                sx={{
+                    mb: 5,
+                    borderColor: "secondary.dark",
+                    borderWidth: 1,
+                    borderRadius: 4,
+                    width: {xs: 180, sm: 280, md: 380}
+                }}
+            />
+
+            <Stack direction="row" flexWrap="wrap" gap={{xs: 1, sm: 2, md: 3}}>
+                {titles.map(item => (
+                    <Box
+                        key={`${item.media_type}-${item.id}`}
+                        sx={{
+                            width: {
+                                xs: "calc(50% - 4px)",
+                                sm: "calc(35% - 24px)",
+                                md: 250,
+                                lg: 300
+                            },
+                            minWidth: 0
+                        }}
+                    >
+                        <MediaCard
+                            media={item}
+                            userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}
+                        />
+                    </Box>
+                ))}
+            </Stack>
+
+            <Box display="flex" justifyContent="center" mt={6}>
+                <Pagination
+                    size={isSmall ? "medium" : "small"}
+                    count={totalPages}
+                    page={page}
+                    onChange={handlePageChange}
+                    color="secondary"
+                    disabled={isPending}
                 />
-
-                <Stack direction="row" flexWrap="wrap" gap={{xs: 1, sm: 2, md: 3}}>
-                    {titles.map(item => (
-                        <Box
-                            key={`${item.media_type}-${item.id}`}
-                            sx={{
-                                width: {
-                                    xs: "calc(50% - 4px)",
-                                    sm: "calc(35% - 24px)",
-                                    md: 250,
-                                    lg: 300
-                                },
-                                minWidth: 0
-                            }}
-                        >
-                            <MediaCard
-                                media={item}
-                                userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}
-                            />
-                        </Box>
-                    ))}
-                </Stack>
-
-                <Box display="flex" justifyContent="center" mt={6}>
-                    <Pagination
-                        size={isSmall ? "medium" : "small"}
-                        count={totalPages}
-                        page={page}
-                        onChange={handlePageChange}
-                        color="secondary"
-                        disabled={isPending}
-                    />
-                </Box>
-            </>
+            </Box>
+        </>
     );
 }
