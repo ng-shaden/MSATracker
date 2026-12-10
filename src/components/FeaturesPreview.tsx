@@ -1,6 +1,6 @@
 import {type ReactNode, useEffect, useRef, useState} from 'react';
-import CardSwap, {type CardSwapHandle} from './reactbits/CardSwap/CardSwap.tsx';
-import TextType from './reactbits/TextType/TextType.tsx';
+import CardSwap, {type CardSwapHandle} from './reactbits/card-swap/CardSwap.tsx';
+import TextType from './reactbits/text-type/TextType.tsx';
 import {Box, Typography} from "@mui/material";
 
 interface FeaturesPreviewProps {
