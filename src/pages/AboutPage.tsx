@@ -18,12 +18,12 @@ export function AboutPage() {
                     }}
                 />
 
-                <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign={"justify"}>
+                <Typography variant="body1" mt={4} px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign={"justify"}>
                     MSATracker is a personal media tracking platform designed to make keeping track of your favorite
                     movies and TV series simple and enjoyable.
                 </Typography>
 
-                <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign={"justify"}>
+                <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign={"justify"}>
                     Whether you're building a watchlist of titles you want to see, keeping track of what you're
                     currently
                     watching, or looking back at everything you've completed, MSATracker brings your media
@@ -31,7 +31,7 @@ export function AboutPage() {
                     together in one place.
                 </Typography>
 
-                <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign={"justify"}>
+                <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign={"justify"}>
                     Please Note that MSATracker is a media tracking platform, not a streaming service. It helps you
                     organize your watchlist and keep track of movies, TV series, and anime. No media content is hosted
                     or streamed through this application. Users are responsible for accessing content through their own
@@ -39,11 +39,11 @@ export function AboutPage() {
                 </Typography>
 
                 <Stack alignItems="center" spacing={4} py={6}>
-                    <Typography variant="h5" maxWidth={{xs: 280, sm: 600, md: 800}} fontWeight={600}>
+                    <Typography variant="h5" px={{xs: 4, sm: 8, md: 0}} textAlign={"center"} maxWidth={800} fontWeight={600}>
                         The Story Behind MSATracker
                     </Typography>
 
-                    <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign={"justify"}>
+                    <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign={"justify"}>
                         MSATracker originated as a personal project inspired by a challenge I encountered in managing my
                         own
                         watchlist. I previously kept track of series I wanted to watch by saving screenshots, making
@@ -57,7 +57,7 @@ export function AboutPage() {
                         eventually developed into MSATracker, an independently developed and maintained project.
                     </Typography>
 
-                    <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign="justify">
+                    <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign="justify">
                         Developers interested in connecting or discussing the project are
                         welcome to reach out through my{" "}
                         <MuiLink
@@ -84,22 +84,22 @@ export function AboutPage() {
                 </Stack>
 
                 <Stack alignItems="center" spacing={4}>
-                    <Typography variant="h5" fontWeight={600}>
+                    <Typography variant="h5" textAlign={"center"} maxWidth={800} fontWeight={600}>
                         Credits & Attributions
                     </Typography>
 
-                    <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}}>
+                    <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign="justify">
                         MSATracker uses third-party resources and assets. We gratefully acknowledge their respective
                         creators and contributors.
                     </Typography>
 
-                    <Stack spacing={3} maxWidth={{xs: 280, sm: 600, md: 800}}>
+                    <Stack spacing={3} px={{xs: 4, sm: 8, md: 0}} maxWidth={800}>
                         <Box>
                             <Typography variant="subtitle1" fontWeight={600} mb={1}>
                                 Default Media Poster
                             </Typography>
 
-                            <Typography variant="body1">
+                            <Typography variant="body1" textAlign="justify">
                                 <MuiLink
                                     href="https://commons.wikimedia.org/wiki/File:No-Image-Placeholder.svg"
                                     target="_blank"
@@ -160,7 +160,7 @@ export function AboutPage() {
                         <Divider/>
 
                         <Box>
-                            <Typography variant="subtitle1" fontWeight={600} mb={1}>
+                            <Typography variant="subtitle1" fontWeight={600} mb={1} textAlign="justify">
                                 Authentication Page Background
                             </Typography>
 
@@ -222,7 +222,7 @@ export function AboutPage() {
                     />
                 </MuiLink>
 
-                <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign={"justify"}>
+                <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign={"justify"}>
                     MSATracker uses{" "}
                     <MuiLink href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer"
                              color="secondary"
@@ -243,7 +243,7 @@ export function AboutPage() {
                     Support the Project
                 </Typography>
 
-                <Typography variant="body1" maxWidth={{xs: 280, sm: 600, md: 800}} textAlign="justify">
+                <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign="justify">
                     If you find MSATracker useful and wish to support its
                     continued development, you can make a voluntary donation.
                     Contributions help fund future improvements and ongoing

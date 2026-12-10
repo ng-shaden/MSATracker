@@ -102,7 +102,9 @@ export function MediaCollection({
         setPickedKey(key);
 
         const index = filteredMedia.findIndex(m => keyOf(m) === key);
-        gridRef.current?.scrollToIndex({index, align: "center", behavior: "smooth"});
+        gridRef.current?.scrollToIndex({
+            index, align: "center", offset: -200, behavior: "smooth"
+        });
     };
 
     const handleFilterChange = (e: MouseEvent<HTMLElement>, value: string | null) => {
