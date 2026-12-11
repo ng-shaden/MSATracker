@@ -1,35 +1,34 @@
 import './App.css'
-import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+import {QueryClientProvider} from "@tanstack/react-query";
 import {BrowserRouter, Route, Routes} from "react-router";
 import {CssBaseline, ThemeProvider} from "@mui/material";
 import theme from "./theme/theme.ts";
-import {HomePage} from "./pages/HomePage.tsx";
-import {SearchPage} from "./pages/SearchPage.tsx";
-import {MovieDetailPage} from "./pages/MovieDetailPage.tsx";
-import {SeriesDetailPage} from "./pages/SeriesDetailPage.tsx";
-import {LoginPage} from "./pages/LoginPage.tsx";
-import {SignUpPage} from "./pages/SignUpPage.tsx";
+import {HomePage} from "./pages/protected/HomePage.tsx";
+import {SearchPage} from "./pages/protected/SearchPage.tsx";
+import {MovieDetailPage} from "./pages/protected/MovieDetailPage.tsx";
+import {SeriesDetailPage} from "./pages/protected/SeriesDetailPage.tsx";
+import {LoginPage} from "./pages/public/LoginPage.tsx";
+import {SignUpPage} from "./pages/public/SignUpPage.tsx";
 import {AuthContextProvider} from "./context/AuthContextProvider.tsx";
 import PublicLayout from "./layouts/PublicLayout.tsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.tsx";
 import AppLayout from "./layouts/AppLayout.tsx";
-import {ProfilePage} from "./pages/ProfilePage.tsx";
-import {CompletedPage} from "./pages/CompletedPage.tsx";
-import {WatchlistPage} from "./pages/WatchlistPage.tsx";
-import {WatchingPage} from "./pages/WatchingPage.tsx";
-import {AboutPage} from "./pages/AboutPage.tsx";
-import {ContactPage} from "./pages/ContactPage.tsx";
-import {CookiePolicyPage} from "./pages/CookiePolicyPage.tsx";
-import {PrivacyPolicyPage} from "./pages/PrivacyPolicyPage.tsx";
-import {TermsAndConditionsPage} from "./pages/TermsAndConditionsPage.tsx";
-import NotFoundPage from "./pages/NotFoundPage.tsx";
-import {ForgotPasswordPage} from "./pages/ForgotPasswordPage.tsx";
-import {ResetPasswordPage} from "./pages/ResetPasswordPage.tsx";
+import {ProfilePage} from "./pages/protected/ProfilePage.tsx";
+import {CompletedPage} from "./pages/protected/CompletedPage.tsx";
+import {WatchlistPage} from "./pages/protected/WatchlistPage.tsx";
+import {WatchingPage} from "./pages/protected/WatchingPage.tsx";
+import {AboutPage} from "./pages/public/AboutPage.tsx";
+import {ContactPage} from "./pages/public/ContactPage.tsx";
+import {CookiePolicyPage} from "./pages/public/CookiePolicyPage.tsx";
+import {PrivacyPolicyPage} from "./pages/public/PrivacyPolicyPage.tsx";
+import {TermsAndConditionsPage} from "./pages/public/TermsAndConditionsPage.tsx";
+import NotFoundPage from "./pages/public/NotFoundPage.tsx";
+import {ForgotPasswordPage} from "./pages/public/ForgotPasswordPage.tsx";
+import {ResetPasswordPage} from "./pages/protected/ResetPasswordPage.tsx";
 import {ScrollToTopLayout} from "./layouts/ScrollToTopLayout.tsx";
-import {FrontPage} from "./pages/FrontPage.tsx";
+import {FrontPage} from "./pages/public/FrontPage.tsx";
 import PublicRoute from "./components/auth/PublicRoute.tsx";
-
-const queryClient = new QueryClient()
+import {queryClient} from "./lib/queryClient.ts";
 
 function App() {
     return (

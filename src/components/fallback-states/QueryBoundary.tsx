@@ -1,8 +1,8 @@
 import {QueryErrorResetBoundary} from "@tanstack/react-query";
 import {ErrorBoundary} from "react-error-boundary";
 import {Suspense, type ReactNode} from "react";
-import NotFoundPage from "../pages/NotFoundPage.tsx";
-import {NotFoundError} from "../errors/NotFoundError.ts";
+import NotFoundPage from "../../pages/public/NotFoundPage.tsx";
+import {NotFoundError} from "../../errors/NotFoundError.ts";
 import {ErrorFallback} from "./ErrorFallback.tsx";
 
 interface QueryBoundaryProps {

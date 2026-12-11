@@ -1,5 +1,5 @@
 import {Box, CircularProgress, Typography} from "@mui/material";
-import {ToolTip} from "./ToolTip.tsx"
+import {ToolTip} from "../ToolTip.tsx"
 
 interface RatingIndicatorProps {
     score: number;

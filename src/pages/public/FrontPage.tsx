@@ -1,9 +1,9 @@
 import {Divider, Stack, Typography} from "@mui/material";
 import {type SyntheticEvent, useState} from "react";
-import FeaturesPreview from "../components/FeaturesPreview.tsx";
-import FAQAccordion from "../components/FAQAccordion.tsx";
-import {CallToActionSection} from "../components/CallToActionSection.tsx";
-import {FrontPageBanner} from "../components/FrontPageBanner.tsx";
+import FeaturesPreview from "../../components/FeaturesPreview.tsx";
+import FAQAccordion from "../../components/FAQAccordion.tsx";
+import {CallToActionSection} from "../../components/CallToActionSection.tsx";
+import {FrontPageBanner} from "../../components/FrontPageBanner.tsx";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";

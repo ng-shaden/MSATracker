@@ -1,6 +1,6 @@
 import {Box, Divider, Stack, Typography, Link as MuiLink,} from "@mui/material";
 import {Link as RouterLink} from "react-router";
-import {CONTACT_EMAIL, OPERATOR_NAME} from "../utils/utils.ts";
+import {CONTACT_EMAIL, OPERATOR_NAME} from "../../utils/utils.ts";
 
 export function TermsAndConditionsPage() {
     return (

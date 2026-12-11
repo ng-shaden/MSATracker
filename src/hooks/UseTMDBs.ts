@@ -40,7 +40,8 @@ export function useSearchPreview(query: string) {
 export function useGetTrendingMedia(page: number) {
     const {data: media} = useSuspenseQuery({
         queryKey: ["trending", page],
-        queryFn: () => getTrendingMedia(page)
+        queryFn: () => getTrendingMedia(page),
+        staleTime: staleTimes.oneHour,
     })
 
     return {

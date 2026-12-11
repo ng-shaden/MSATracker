@@ -1,9 +1,9 @@
-import {MediaDetailLayout} from "../components/media/MediaDetailLayout.tsx";
+import {MediaDetailLayout} from "../../components/media/MediaDetailLayout.tsx";
 import {useParams} from "react-router";
-import {useGetSeries} from "../hooks/UseTMDBs.ts";
-import NotFoundPage from "./NotFoundPage.tsx";
-import {QueryBoundary} from "../components/QueryBoundary.tsx";
-import {MediaDetailPageSkeleton} from "../components/MediaDetailPageSkeleton.tsx";
+import {useGetSeries} from "../../hooks/UseTMDBs.ts";
+import NotFoundPage from "../public/NotFoundPage.tsx";
+import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
+import {MediaDetailPageSkeleton} from "../../components/fallback-states/MediaDetailPageSkeleton.tsx";
 
 export function SeriesDetailPage() {
     const {mediaId} = useParams();

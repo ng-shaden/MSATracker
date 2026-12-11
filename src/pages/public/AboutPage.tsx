@@ -1,7 +1,7 @@
 import {Box, Button, Divider, Link as MuiLink, Stack, Typography} from "@mui/material";
-import {ImageBanner} from "../components/ImageBanner.tsx";
-import {BUYMEACOFFEE_LINK, GITHUB_URL, LINKEDIN_URL, PAYPAL_DONATE_LINK} from "../utils/utils.ts";
-import {CallToActionSection} from "../components/CallToActionSection.tsx";
+import {ImageBanner} from "../../components/ImageBanner.tsx";
+import {BUYMEACOFFEE_LINK, GITHUB_URL, LINKEDIN_URL, PAYPAL_DONATE_LINK} from "../../utils/utils.ts";
+import {CallToActionSection} from "../../components/CallToActionSection.tsx";
 
 export function AboutPage() {
     return (

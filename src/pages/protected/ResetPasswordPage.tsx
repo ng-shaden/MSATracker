@@ -1,4 +1,4 @@
-import {AuthLayout} from "../components/auth/AuthLayout.tsx";
+import {AuthLayout} from "../../components/auth/AuthLayout.tsx";
 import {useState, type SubmitEvent} from "react";
 import {
     Alert,
@@ -12,8 +12,8 @@ import {
     Typography
 } from "@mui/material";
 import {Navigate, useNavigate} from "react-router";
-import {useLogOut, useUpdatePassword} from "../hooks/UseAuth.ts";
-import {UserAuth} from "../context/AuthContextProvider.tsx";
+import {useLogOut, useUpdatePassword} from "../../hooks/UseAuth.ts";
+import {UserAuth} from "../../context/AuthContextProvider.tsx";
 
 export function ResetPasswordPage() {
     const [password, setPassword] = useState("");

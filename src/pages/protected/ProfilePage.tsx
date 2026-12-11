@@ -1,4 +1,4 @@
-import {PageHeader} from "../components/PageHeader.tsx";
+import {PageHeader} from "../../components/PageHeader.tsx";
 import {
     Box,
     CardContent,
@@ -8,15 +8,15 @@ import {
     Skeleton,
     Divider,
 } from "@mui/material";
-import {UserAuth} from "../context/AuthContextProvider.tsx";
-import {ProfileCard} from "../components/profile/ProfileCard.tsx";
-import {PreferencesCard} from "../components/PreferencesCard.tsx";
-import {useUpdateUser} from "../hooks/UseUser.ts";
+import {UserAuth} from "../../context/AuthContextProvider.tsx";
+import {ProfileCard} from "../../components/profile/ProfileCard.tsx";
+import {PreferencesCard} from "../../components/profile/PreferencesCard.tsx";
+import {useUpdateUser} from "../../hooks/UseUser.ts";
 import {type SubmitEvent, useState, Fragment, type ReactNode} from "react";
-import type {UpdateUserDto} from "../model/User.ts";
-import {SwitchSetting} from "../components/SwitchSetting.tsx";
-import {PersonalInformationForm} from "../components/PersonalInformationForm.tsx";
-import {QueryBoundary} from "../components/QueryBoundary.tsx";
+import type {UpdateUserDto} from "../../model/User.ts";
+import {SwitchSetting} from "../../components/profile/SwitchSetting.tsx";
+import {PersonalInformationForm} from "../../components/profile/PersonalInformationForm.tsx";
+import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
 
 export function ProfilePage() {
     return (

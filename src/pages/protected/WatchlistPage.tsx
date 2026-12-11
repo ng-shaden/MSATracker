@@ -1,12 +1,12 @@
-import {PageHeader} from "../components/PageHeader.tsx";
+import {PageHeader} from "../../components/PageHeader.tsx";
 import {Box} from "@mui/material";
-import {useUserMediaList, useUserMediaDetails} from "../hooks/UseUserMedia.ts";
-import {MediaCollection} from "../components/media/MediaCollection.tsx";
+import {useUserMediaList, useUserMediaDetails} from "../../hooks/UseUserMedia.ts";
+import {MediaCollection} from "../../components/media/MediaCollection.tsx";
 import {useState} from "react";
 import {type MouseEvent} from "react";
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
-import {MediaListPageSkeleton} from "../components/MediaListPageSkeleton.tsx";
-import {QueryBoundary} from "../components/QueryBoundary.tsx";
+import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
+import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
 
 export function WatchlistPage() {
     return (

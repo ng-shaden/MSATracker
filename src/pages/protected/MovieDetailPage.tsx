@@ -1,9 +1,9 @@
     import {useParams} from "react-router";
-import {useGetMovie} from "../hooks/UseTMDBs.ts";
-import {MediaDetailLayout} from "../components/media/MediaDetailLayout.tsx";
-import {QueryBoundary} from "../components/QueryBoundary.tsx";
-import NotFoundPage from "./NotFoundPage.tsx";
-import {MediaDetailPageSkeleton} from "../components/MediaDetailPageSkeleton.tsx";
+import {useGetMovie} from "../../hooks/UseTMDBs.ts";
+import {MediaDetailLayout} from "../../components/media/MediaDetailLayout.tsx";
+import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
+import NotFoundPage from "../public/NotFoundPage.tsx";
+import {MediaDetailPageSkeleton} from "../../components/fallback-states/MediaDetailPageSkeleton.tsx";
 
 export function MovieDetailPage() {
     const {mediaId} = useParams();

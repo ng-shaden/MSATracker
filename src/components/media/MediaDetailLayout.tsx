@@ -6,7 +6,7 @@ import {type MovieDetails, type TVSeriesDetails} from "@lorenzopant/tmdb";
 import {MediaStats} from "./MediaStats.tsx";
 import {POSTER_BASE_URL} from "../../services/tmdbServices.ts";
 import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
-import {DetailRow} from "../DetailRow.tsx";
+import {DetailRow} from "./DetailRow.tsx";
 import {getLanguageName} from "../../utils/languageUtils.ts";
 import {getCountryName} from "../../utils/countryUtils.ts";
 import {formatToLocalDate} from "../../utils/dateUtils.ts";

@@ -1,9 +1,9 @@
 import {Box, Skeleton, Stack} from "@mui/material";
 import {useSearchParams} from "react-router";
-import {SearchResults} from "../components/SearchResults.tsx";
-import {QueryBoundary} from "../components/QueryBoundary.tsx";
-import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
-import {SearchEmptyState} from "../components/empty-states/SearchEmptyState.tsx";
+import {SearchResults} from "../../components/SearchResults.tsx";
+import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
+import {MediaGridSkeleton} from "../../components/fallback-states/MediaGridSkeleton.tsx";
+import {SearchEmptyState} from "../../components/fallback-states/SearchEmptyState.tsx";
 
 export function SearchPage() {
     return (
