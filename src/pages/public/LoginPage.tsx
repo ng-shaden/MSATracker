@@ -1,13 +1,13 @@
 import {useState} from "react";
 import {useLocation, useNavigate} from "react-router";
-import {useLogIn} from "../hooks/UseAuth.ts";
-import {AuthLayout} from "../components/auth/AuthLayout.tsx";
-import {AuthForm} from "../components/auth/AuthForm.tsx";
+import {useLogIn} from "../../hooks/UseAuth.ts";
+import {AuthLayout} from "../../components/auth/AuthLayout.tsx";
+import {AuthForm} from "../../components/auth/AuthForm.tsx";
 import type {AuthError} from "@supabase/supabase-js";
-import {NotificationPopUp} from "../components/NotificationPopUp.tsx";
+import {NotificationPopUp} from "../../components/NotificationPopUp.tsx";
 import {FormProvider, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {type LoginFormValues, loginSchema} from "../validation/loginSchema.ts";
+import {type LoginFormValues, loginSchema} from "../../validation/loginSchema.ts";
 
 export function LoginPage() {
     const {login, isLoggingIn} = useLogIn();

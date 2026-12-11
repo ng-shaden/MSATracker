@@ -1,11 +1,11 @@
 import {useNavigate} from "react-router";
-import {useSignUp} from "../hooks/UseAuth.ts";
-import {AuthLayout} from "../components/auth/AuthLayout.tsx";
-import {AuthForm} from "../components/auth/AuthForm.tsx";
-import {type SignUpFormValues, signUpSchema} from "../validation/signupSchema.ts";
+import {useSignUp} from "../../hooks/UseAuth.ts";
+import {AuthLayout} from "../../components/auth/AuthLayout.tsx";
+import {AuthForm} from "../../components/auth/AuthForm.tsx";
+import {type SignUpFormValues, signUpSchema} from "../../validation/signupSchema.ts";
 import {FormProvider, useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {UsernameTakenError} from "../errors/UsernameTakenError.ts";
+import {UsernameTakenError} from "../../errors/UsernameTakenError.ts";
 
 export function SignUpPage() {
     const {signUp, isSigningUp} = useSignUp();

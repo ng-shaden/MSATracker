@@ -4,7 +4,7 @@ import {useMultiSearch} from "../hooks/UseTMDBs.ts";
 import {MAX_UI_PAGE} from "./layoutConstants.ts";
 import {useClampPage, useUrlPagination} from "../hooks/UseUrlPagination.ts";
 import {useTitlesWithStatus} from "../hooks/UseTitlesWithStatus.ts";
-import {SearchEmptyState} from "./empty-states/SearchEmptyState.tsx";
+import {SearchEmptyState} from "./fallback-states/SearchEmptyState.tsx";
 
 interface SearchResultsProps {
     query: string;

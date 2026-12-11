@@ -1,15 +1,15 @@
 import {Box, Divider, Pagination, Skeleton, Stack, Typography, useMediaQuery, useTheme} from "@mui/material";
-import {PageHeader} from "../components/PageHeader.tsx";
-import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
-import {MediaCard} from "../components/media/MediaCard.tsx";
-import {UserAuth} from "../context/AuthContextProvider.tsx";
-import {usePersonalPreferences} from "../hooks/UsePersonalPreferences.ts";
-import {getFormattedDate, getGreeting} from "../utils/dateUtils.ts";
-import {MAX_UI_PAGE} from "../components/layoutConstants.ts";
-import {QueryBoundary} from "../components/QueryBoundary.tsx";
-import {MediaGridSkeleton} from "../components/MediaGridSkeleton.tsx";
-import {useClampPage, useUrlPagination} from "../hooks/UseUrlPagination.ts";
-import {useTitlesWithStatus} from "../hooks/UseTitlesWithStatus.ts";
+import {PageHeader} from "../../components/PageHeader.tsx";
+import {useGetTrendingMedia} from "../../hooks/UseTMDBs.ts";
+import {MediaCard} from "../../components/media/MediaCard.tsx";
+import {UserAuth} from "../../context/AuthContextProvider.tsx";
+import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
+import {getFormattedDate, getGreeting} from "../../utils/dateUtils.ts";
+import {MAX_UI_PAGE} from "../../components/layoutConstants.ts";
+import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
+import {MediaGridSkeleton} from "../../components/fallback-states/MediaGridSkeleton.tsx";
+import {useClampPage, useUrlPagination} from "../../hooks/UseUrlPagination.ts";
+import {useTitlesWithStatus} from "../../hooks/UseTitlesWithStatus.ts";
 
 export function HomePage() {
     return (

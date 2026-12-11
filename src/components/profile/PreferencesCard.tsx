@@ -2,7 +2,7 @@ import {Card, CardHeader, Divider, IconButton} from "@mui/material";
 import type {ReactNode} from "react";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
-import {ToolTip} from "./ToolTip.tsx";
+import {ToolTip} from "../ToolTip.tsx";
 
 interface PreferencesCardProps {
     title: string;

@@ -11,11 +11,11 @@ import {
 } from "@mui/material";
 import {LabeledTextField} from "./LabeledTextField.tsx";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
-import type {UpdateUserDto} from "../model/User.ts";
+import type {UpdateUserDto} from "../../model/User.ts";
 import {type SubmitEvent} from "react"
-import {UserAuth} from "../context/AuthContextProvider.tsx";
+import {UserAuth} from "../../context/AuthContextProvider.tsx";
 import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
-import {ToolTip} from "./ToolTip.tsx";
+import {ToolTip} from "../ToolTip.tsx";
 
 interface PersonalInformationFormProps {
     formValues: UpdateUserDto;

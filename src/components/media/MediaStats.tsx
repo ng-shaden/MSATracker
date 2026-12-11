@@ -5,7 +5,7 @@ import PaidOutlinedIcon from "@mui/icons-material/PaidOutlined";
 import EventRepeatOutlinedIcon from "@mui/icons-material/EventRepeatOutlined";
 import HowToVoteOutlinedIcon from "@mui/icons-material/HowToVoteOutlined";
 import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
-import {RatingIndicator} from "../RatingIndicator.tsx";
+import {RatingIndicator} from "./RatingIndicator.tsx";
 import {MediaStatItem} from "./MediaStatItem.tsx";
 
 const UNRELEASED_MOVIE_STATUSES = ["rumored", "planned", "in production", "post production", "canceled"];

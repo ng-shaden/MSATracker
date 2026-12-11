@@ -1,8 +1,8 @@
 import {Alert, Box, Button, Divider, Link as MuiLink, Stack, TextField, Typography} from "@mui/material";
-import {AuthLayout} from "../components/auth/AuthLayout.tsx";
+import {AuthLayout} from "../../components/auth/AuthLayout.tsx";
 import {type SubmitEvent, useState} from "react";
 import {Link as RouterLink, useNavigate} from "react-router";
-import {useResetPassword} from "../hooks/UseAuth.ts";
+import {useResetPassword} from "../../hooks/UseAuth.ts";
 
 export function ForgotPasswordPage() {
     const [email, setEmail] = useState("");

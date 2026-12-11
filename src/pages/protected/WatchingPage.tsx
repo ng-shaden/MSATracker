@@ -1,23 +1,24 @@
-import {useUserMediaList, useUserMediaDetails} from "../hooks/UseUserMedia.ts";
+import {useUserMediaDetails, useUserMediaList} from "../../hooks/UseUserMedia.ts";
 import {Box} from "@mui/material";
-import {PageHeader} from "../components/PageHeader.tsx";
-import {MediaCollection} from "../components/media/MediaCollection.tsx";
+import {PageHeader} from "../../components/PageHeader.tsx";
+import {MediaCollection} from "../../components/media/MediaCollection.tsx";
 import {type MouseEvent, useState} from "react";
-import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
-import {QueryBoundary} from "../components/QueryBoundary.tsx";
-import {MediaListPageSkeleton} from "../components/MediaListPageSkeleton.tsx";
+import OndemandVideoOutlinedIcon from "@mui/icons-material/OndemandVideoOutlined";
+import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
+import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
 
-export function CompletedPage() {
+export function WatchingPage() {
     return (
-        <QueryBoundary skeleton={<MediaListPageSkeleton/>}>
-            <CompletedPageContent/>
+        <QueryBoundary skeleton={<MediaListPageSkeleton enableRandomPick/>}>
+            <WatchingPageContent/>
         </QueryBoundary>
     );
 }
 
-export function CompletedPageContent() {
-    const {userMedia} = useUserMediaList("completed");
+export function WatchingPageContent() {
+    const {userMedia} = useUserMediaList("currently_watching");
     const {mediaDetails} = useUserMediaDetails(userMedia);
+
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
     const filteredMedia = mediaTypeFilter === "all" ? mediaDetails
@@ -39,12 +40,12 @@ export function CompletedPageContent() {
              flexDirection={"column"}
         >
             <PageHeader
-                overline="Already Watched"
-                title="Your"
-                titleSuffix="Collection."
-                subtitle="Look how far you've come."
+                overline={"Midway Through"}
+                title={"Currently"}
+                titleSuffix={"Watching."}
+                subtitle={"All the movies and series you're watching."}
                 trailingText={filteredMedia.length ? filteredMedia.length.toString() : ""}
-                trailingIcon={CheckOutlinedIcon}
+                trailingIcon={OndemandVideoOutlinedIcon}
             />
 
             <MediaCollection
@@ -53,13 +54,14 @@ export function CompletedPageContent() {
                 mediaTypeFilter={mediaTypeFilter}
                 onFilterChange={handleChange}
                 filteredMedia={filteredMedia}
-                icon={CheckOutlinedIcon}
+                icon={OndemandVideoOutlinedIcon}
                 emptyState={{
-                    overline: "Nothing completed yet",
-                    title: "You haven't watched anything so far.",
-                    text: "Mark movies or series as completed to keep track of everything you've watched.",
+                    overline: "Nothing in progress",
+                    title: "You're not watching anything",
+                    text: "Add movies or series to keep track of what you're currently watching.",
                 }}
+                enableRandomPick
             />
         </Box>
-    );
+    )
 }

@@ -6,7 +6,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import {type SubmitEvent, useState} from "react";
 import {useNavigate} from "react-router";
 import {useSearchPreview} from "../../hooks/UseTMDBs.ts";
-import {useDebouncedValue} from "../../hooks/UseDebouncedValue.tsx";
+import {useDebouncedValue} from "../../hooks/UseDebouncedValue.ts";
 import {
     MobileSearchOverlay,
     Search,

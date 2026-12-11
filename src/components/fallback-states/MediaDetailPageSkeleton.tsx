@@ -1,5 +1,5 @@
 import {Box, Divider, Skeleton, Stack} from "@mui/material";
-import {usePersonalPreferences} from "../hooks/UsePersonalPreferences.ts";
+import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
 
 export function MediaDetailPageSkeleton() {
     const {personalPreferences} = usePersonalPreferences();

@@ -2,7 +2,7 @@ import {Box, Button, Stack, Typography} from "@mui/material";
 import {Link as RouterLink} from "react-router";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
-import {topBarHeight} from "./layoutConstants.ts";
+import {topBarHeight} from "../layoutConstants.ts";
 
 interface ErrorFallbackProps {
     onRetry?: () => void;

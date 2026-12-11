@@ -1,6 +1,6 @@
 import {Box, Divider, Stack, Typography, Link as MuiLink} from "@mui/material";
-import {ContactForm} from "../components/ContactForm.tsx";
-import {GITHUB_URL, LINKEDIN_URL} from "../utils/utils.ts";
+import {ContactForm} from "../../components/ContactForm.tsx";
+import {GITHUB_URL, LINKEDIN_URL} from "../../utils/utils.ts";
 
 export function ContactPage() {
     return (

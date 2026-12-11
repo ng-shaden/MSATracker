@@ -3,8 +3,8 @@ import { FormControlLabel, Stack, Switch, Typography } from "@mui/material";
 import {
     usePersonalPreferences,
     useUpdatePersonalPreferences,
-} from "../hooks/UsePersonalPreferences.ts";
-import type { PersonalPreferences } from "../model/PersonalPreferences.ts";
+} from "../../hooks/UsePersonalPreferences.ts";
+import type { PersonalPreferences } from "../../model/PersonalPreferences.ts";
 
 type SwitchSettingProps = {
     title: string;
