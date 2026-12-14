@@ -1,5 +1,8 @@
 import {supabase} from "../lib/supabaseClient.ts";
-import type {MovieDetails, TVSeriesDetails, MultiSearchResultItem, PaginatedResponse, MovieVideos, TVVideos, TrendingAllResult} from "@lorenzopant/tmdb";
+import type {
+    MovieDetails, TVSeriesDetails, MultiSearchResultItem, PaginatedResponse, MovieVideos, TVVideos, TrendingAllResult,
+    TVSeason
+} from "@lorenzopant/tmdb";
 import {NotFoundError} from "../errors/NotFoundError.ts";
 import {FunctionsHttpError} from "@supabase/supabase-js";
 
@@ -28,6 +31,8 @@ export const getTrendingMedia = (page = 1) => tmdbRequest<PaginatedResponse<Tren
 export const getMovie = (movieId: number) => tmdbRequest<MovieDetails>("movie", {id: movieId});
 
 export const getSeries = (seriesId: number) => tmdbRequest<TVSeriesDetails>("series", {id: seriesId});
+
+export const getSeason = (seriesId: number, season: number) => tmdbRequest<TVSeason>("season", {id: seriesId, season: season});
 
 export const getMovieTrailer = async (movieId: number) => {
     const videos = await tmdbRequest<MovieVideos>("movieTrailer", {id: movieId});

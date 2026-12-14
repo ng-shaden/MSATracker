@@ -51,6 +51,7 @@ export interface TMDBSeries extends BaseTMDBMedia {
     original_name?: string;
     first_air_date?: string;
     origin_country?: CountryISO3166_1[];
+    number_of_seasons: number
 }
 
 export type TMDBMedia = TMDBMovie | TMDBSeries;

@@ -45,6 +45,7 @@ const ALLOWED_ACTIONS = [
     "series",
     "movieTrailer",
     "seriesTrailer",
+    "season"
 ] as const;
 type Action = typeof ALLOWED_ACTIONS[number];
 
@@ -53,6 +54,7 @@ const ID_ACTIONS: ReadonlySet<Action> = new Set([
     "series",
     "movieTrailer",
     "seriesTrailer",
+    "season"
 ]);
 
 const PAGE_ACTIONS: ReadonlySet<Action> = new Set([
@@ -64,9 +66,15 @@ const PUBLIC_ACTIONS: ReadonlySet<Action> = new Set([
     "trending"
 ]);
 
+const SEASON_ACTIONS: ReadonlySet<Action> = new Set([
+    "season"
+]); // put this next to the other sets
+
+
 const MAX_BODY_BYTES = 4 * 1024;
 const MAX_QUERY_LENGTH = 200;
 const MAX_PAGE = 500;
+const MAX_SEASON = 100;
 
 // ---------- Helpers ----------
 function corsHeaders(origin: string): HeadersInit {
@@ -187,7 +195,7 @@ Deno.serve(async (req) => {
         return jsonResponse({error: "Body must be a JSON object"}, 400, corsOrigin);
     }
 
-    const {action, query, id, page} = payload as Record<string, unknown>;
+    const {action, query, id, page, season} = payload as Record<string, unknown>;
 
     // 5. Validate action
     if (!isAction(action)) {
@@ -243,6 +251,23 @@ Deno.serve(async (req) => {
         pageNumber = page;
     }
 
+    let numericSeason = 0;
+    if (SEASON_ACTIONS.has(action)) {
+        if (
+            typeof season !== "number" ||
+            !Number.isSafeInteger(season) ||
+            season < 0 ||
+            season > MAX_SEASON
+        ) {
+            return jsonResponse(
+                {error: `seasonNumber must be an integer between 0 and ${MAX_SEASON}`},
+                400,
+                corsOrigin,
+            );
+        }
+        numericSeason = season;
+    }
+
     // 8. Call TMDB
     const extraHeaders: Record<string, string> = {};
     if (user) extraHeaders["Cache-Control"] = "private, no-store";
@@ -274,6 +299,9 @@ Deno.serve(async (req) => {
                 break;
             case "seriesTrailer":
                 result = await tmdb.tv_series.videos({series_id: numericId});
+                break;
+            case "season":
+                result = await tmdb.tv_seasons.details({series_id: numericId, season_number: numericSeason});
                 break;
         }
 
