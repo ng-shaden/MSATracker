@@ -74,7 +74,7 @@ export function useGetSeries(seriesId: number) {
 }
 
 export function useGetSeason(seriesId: number, seasonNumber: number, enabled = true) {
-    const {data: season, isLoading, error} = useQuery({
+    const {data: season,isFetching, error, refetch} = useQuery({
         queryKey: ["season", seriesId, seasonNumber],
         queryFn: () => getSeason(seriesId, seasonNumber),
         staleTime: staleTimes.oneHour,
@@ -84,8 +84,9 @@ export function useGetSeason(seriesId: number, seasonNumber: number, enabled = t
 
     return {
         season,
-        isLoadingSeason: isLoading,
-        error
+        isFetchingSeason: isFetching,
+        error,
+        refetchSeason: refetch
     };
 }
 

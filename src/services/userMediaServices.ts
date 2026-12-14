@@ -15,11 +15,10 @@ const SORT_COLUMN: Record<UserMediaStatus, "added_at" | "started_at" | "complete
     completed: "completed_at",
 };
 
-
 async function getUserMedia(userId: string, media_id: string): Promise<UserMedia | null> {
     const {data, error} = await supabase
         .from("user_media")
-        .select("user_id, media_id, status, added_at, started_at, completed_at")
+        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode")
         .eq("user_id", userId)
         .eq("media_id", media_id)
         .maybeSingle();
@@ -33,7 +32,9 @@ async function getUserMedia(userId: string, media_id: string): Promise<UserMedia
         status: data.status,
         addedAt: data.added_at,
         startedAt: data.started_at,
-        completedAt: data.completed_at
+        completedAt: data.completed_at,
+        currentSeason: data.current_season,
+        currentEpisode: data.current_episode
     };
 }
 
@@ -53,7 +54,7 @@ async function addUserMedia(userMedia: NewUserMediaDto): Promise<UserMedia> {
             started_at: startedAt,
             completed_at: completedAt,
         })
-        .select("user_id, media_id, status, added_at, started_at, completed_at")
+        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode")
         .single();
 
     if (error) throw error;
@@ -65,6 +66,8 @@ async function addUserMedia(userMedia: NewUserMediaDto): Promise<UserMedia> {
         addedAt: data.added_at,
         startedAt: data.started_at,
         completedAt: data.completed_at,
+        currentSeason: data.current_season,
+        currentEpisode: data.current_episode
     };
 }
 
@@ -84,7 +87,7 @@ async function updateUserMedia(userId: string, mediaId: string, status: UserMedi
         })
         .eq("user_id", userId)
         .eq("media_id", mediaId)
-        .select("user_id, media_id, status, added_at, started_at, completed_at")
+        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode")
         .single();
 
     if (error) throw error;
@@ -96,6 +99,8 @@ async function updateUserMedia(userId: string, mediaId: string, status: UserMedi
         addedAt: data.added_at,
         startedAt: data.started_at,
         completedAt: data.completed_at,
+        currentSeason: data.current_season,
+        currentEpisode: data.current_episode
     };
 }
 
@@ -148,6 +153,8 @@ export async function getUserMediaList(userId: string, status: UserMediaStatus):
             added_at,
             started_at,
             completed_at,
+            current_season,
+            current_episode,
             media (
                 media_id,
                 tmdb_id,
@@ -169,6 +176,8 @@ export async function getUserMediaList(userId: string, status: UserMediaStatus):
             addedAt: item.added_at,
             startedAt: item.started_at,
             completedAt: item.completed_at,
+            currentSeason: item.current_season,
+            currentEpisode: item.current_episode
         },
         media: {
             mediaId: item.media.media_id,
@@ -211,4 +220,41 @@ export async function deleteMediaFromList(userId: string, tmdbId: number, mediaT
         .eq("media_id", media.mediaId);
 
     if (deleteError) throw deleteError;
+}
+
+export async function getUserMediaByTmdbId(userId: string, tmdbId: number, mediaType: "movie" | "series",): Promise<UserMedia | null> {
+    const {data, error} = await supabase
+        .from("user_media")
+        .select(`
+            user_id,
+            media_id,
+            status,
+            added_at,
+            started_at,
+            completed_at,
+            current_season,
+            current_episode,
+            media!inner (
+                tmdb_id,
+                media_type
+            )
+        `)
+        .eq("user_id", userId)
+        .eq("media.tmdb_id", tmdbId)
+        .eq("media.media_type", mediaType)
+        .single()
+
+    if (error) throw error
+    if (!data) return null
+
+    return {
+        userId: data.user_id,
+        mediaId: data.media_id,
+        status: data.status,
+        addedAt: data.added_at,
+        startedAt: data.started_at,
+        completedAt: data.completed_at,
+        currentSeason: data.current_season,
+        currentEpisode: data.current_episode,
+    }
 }

@@ -14,9 +14,10 @@ import MovieOutlinedIcon from '@mui/icons-material/MovieOutlined';
 import LiveTvOutlinedIcon from '@mui/icons-material/LiveTvOutlined';
 import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
 import {Link as RouterLink} from "react-router";
+import type {TrendingMovieResult, TrendingTVResult} from "@lorenzopant/tmdb";
 
 interface MediaCardProps {
-    media: TMDBMedia
+    media: TMDBMedia | TrendingMovieResult | TrendingTVResult;
     userMediaStatus?: UserMediaStatus
 }
 
