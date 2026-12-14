@@ -1,6 +1,7 @@
 import {
+    Alert,
     Box,
-    Button, Checkbox,
+    Button, Checkbox, CircularProgress,
     Divider,
     FormControl, FormControlLabel, FormGroup,
     IconButton,
@@ -16,40 +17,84 @@ import {useState} from "react";
 import {useGetSeason, useGetSeries} from "../hooks/UseTMDBs.ts";
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
+import {useGetUserMediaByTmdbId} from "../hooks/UseUserMedia.ts";
 
 interface TrackEpisodeDrawerProps {
     seriesId: number
     open: boolean;
     onClose: () => void;
-    onSave: (progress: {season: number; episode: number}) => void;
+    onSave: (progress: { season: number; episode: number }) => void;
 }
 
 export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpisodeDrawerProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
     const {series} = useGetSeries(seriesId);
-    const [currentSeason, setCurrentSeason] = useState(1);
-    const [currentEpisode, setCurrentEpisode] = useState(1);
+    const {userMedia} = useGetUserMediaByTmdbId(seriesId, "series", open);
+
+    const savedProgress = {
+        season: userMedia?.currentSeason ?? 1,
+        episode: userMedia?.currentEpisode ?? 0, // 0 = nothing watched yet
+    };
+
+    const [viewSeason, setViewSeason] = useState<number | null>(null);
+    const [pendingProgress, setPendingProgress] = useState<{season: number; episode: number} | null>(null);
+
+    const selectedSeason = viewSeason ?? savedProgress.season; // season shown in the UI
+    const progress = pendingProgress ?? savedProgress;         // where the user is up to
+
+
+    // const [currentSeason, setCurrentSeason] = useState<number | null>(null);
+    // const [currentEpisode, setCurrentEpisode] = useState<number | null>(null);
+    // const selectedSeason = currentSeason ?? userMedia?.currentSeason ?? 1;
+    // const selectedEpisode = currentEpisode ?? userMedia?.currentEpisode ?? 0;
     const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
-    const {season, isLoadingSeason, error} = useGetSeason(seriesId, currentSeason, open);
+    const {season, isFetchingSeason, error, refetchSeason} = useGetSeason(seriesId, selectedSeason, open);
     const seasons = (series?.seasons ?? []);
 
     const handleSeasonChange = (event: SelectChangeEvent<number>) => {
-        setCurrentSeason(Number(event.target.value));
-        // setCurrentEpisode(1); // reset when the season changes
+        setViewSeason(Number(event.target.value));
     };
 
-    const handleEpisodeChange = (event: SelectChangeEvent<number>) => {
-        setCurrentEpisode(Number(event.target.value));
+    const episodeSelectValue =
+        progress.season === selectedSeason &&
+        season?.episodes.some((e) => e.episode_number === progress.episode)
+            ? progress.episode
+            : "";
+
+    const handleEpisodeChange = (event: SelectChangeEvent<number | "">) => {
+        const episode = Number(event.target.value);
+        if (!episode) return;
+        setPendingProgress({season: selectedSeason, episode});
     };
+
+    const handleEpisodeCheckboxChange = (episodeNumber: number) => {
+        const isLastWatched = progress.season === selectedSeason && progress.episode === episodeNumber;
+
+        setPendingProgress({
+            season: selectedSeason,
+            episode: isLastWatched ? episodeNumber - 1 : episodeNumber,
+        });
+    };
+
+    const isWatched = (episodeNumber: number) =>
+        selectedSeason < progress.season ||
+        (selectedSeason === progress.season && episodeNumber <= progress.episode);
+
 
     const seasonLabel = (n: number) => (n === 0 ? "Specials" : `${n}`);
+
+    const resetState = () => {
+        setViewSeason(null);
+        setPendingProgress(null);
+    };
 
     return (
         <SwipeableDrawer
             anchor={isMobile ? "bottom" : "right"}
             open={open}
-            onOpen={() => {}}
+            onOpen={() => {
+            }}
             onClose={onClose}
             disableSwipeToOpen
             slotProps={{
@@ -73,6 +118,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                             overflow: "hidden",
                         },
                 },
+                transition: {onExited: resetState},
             }}
         >
             {isMobile && (
@@ -97,7 +143,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     gap: 2,
                     flex: 1,
                     minHeight: 0 // lets flex children shrink so the inner box can scroll
-            }}
+                }}
             >
                 <Typography variant="h6">Track per episode</Typography>
 
@@ -105,9 +151,9 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     <FormControl fullWidth>
                         <InputLabel id="season-label">Season</InputLabel>
                         <Select
-                            labelId="season-label"
-                            value={currentSeason}
                             label="Season"
+                            labelId="season-label"
+                            value={selectedSeason}
                             onChange={handleSeasonChange}
                         >
                             {seasons.map((s) => (
@@ -121,9 +167,9 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     <FormControl fullWidth>
                         <InputLabel id="episode-label">Episode</InputLabel>
                         <Select
-                            labelId="episode-label"
-                            value={currentEpisode}
                             label="Episode"
+                            labelId="episode-label"
+                            value={episodeSelectValue}
                             onChange={handleEpisodeChange}
                         >
                             {season?.episodes.map((ep) => (
@@ -151,7 +197,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                         open={seasonMenuOpen}
                         onOpen={() => setSeasonMenuOpen(true)}
                         onClose={() => setSeasonMenuOpen(false)}
-                        value={currentSeason}
+                        value={selectedSeason}
                         onChange={handleSeasonChange}
                         inputProps={{"aria-label": "Select season"}}
                         sx={{
@@ -196,13 +242,34 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     </Select>
                 </Box>
 
-                {/* e.g. season/episode picker, notes, etc. */}
                 <Box sx={{flex: 1, minHeight: 0, overflowY: "auto"}}>
-                    {/*{isLoadingSeason ? (*/}
-                    {/*    <CircularProgress size={24}/>*/}
-                    {/*) : error ? (*/}
-                    {/*    <Typography color="error">Couldn't load episodes.</Typography>*/}
-                    {/*) : (*/}
+                    {isFetchingSeason ? (
+                        <Stack alignItems="center" justifyContent="center" spacing={2} py={5}>
+                            <CircularProgress size={28} color="secondary"/>
+                            <Typography color="text.secondary" variant="body2">
+                                Loading episodes...
+                            </Typography>
+                        </Stack>
+                    ) : error ? (
+                        <Alert
+                            severity="error"
+                            action={
+                                <Button
+                                    color="inherit"
+                                    size="small"
+                                    onClick={() => refetchSeason()}
+                                >
+                                    Retry
+                                </Button>
+                            }
+                        >
+                            Couldn't load episodes. Please try again.
+                        </Alert>
+                    ) : !season?.episodes.length ? (
+                        <Typography color="text.secondary" textAlign="center" py={4}>
+                            No episodes available for this season.
+                        </Typography>
+                    ) : (
                         <FormGroup row>
                             {season?.episodes.map((ep) => (
                                 <FormControlLabel
@@ -212,9 +279,9 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                                             icon={<CheckCircleOutlinedIcon/>}
                                             checkedIcon={<DoneOutlinedIcon color={"secondary"}/>}
                                             size={"medium"}
-                                            sx={{py: 0.5}}
-                                            // checked={watchedInSeason.includes(ep.episode_number)}
-                                            // onChange={() => toggleEpisode(ep.episode_number)}
+                                            checked={isWatched(ep.episode_number)}
+                                            onChange={() => handleEpisodeCheckboxChange(ep.episode_number)}
+                                            sx={{p: 1}}
                                         />
                                     }
                                     label={ep.episode_number}
@@ -224,14 +291,14 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                                             fontSize: "0.7rem",
                                             color: "text.secondary",
                                             pb: 1,
-                                            m:0
+                                            m: 0
                                         },
-                                            margin: isMobile ? undefined : 0.5,
+                                        margin: 0.5,
                                     }}
                                 />
                             ))}
                         </FormGroup>
-                    {/*)}*/}
+                    )}
                 </Box>
                 <Box
                     sx={{
@@ -245,7 +312,8 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     <Button
                         variant="contained"
                         color="secondary"
-                        onClick={() => onSave({season: currentSeason, episode: currentEpisode})}
+                        disabled={!pendingProgress}
+                        onClick={() => onSave(progress)}
                     >
                         Save
                     </Button>

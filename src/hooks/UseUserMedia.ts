@@ -1,21 +1,46 @@
-import {useMutation, useQueryClient, useSuspenseQueries, useSuspenseQuery} from "@tanstack/react-query";
+import {useMutation, useQuery, useQueryClient, useSuspenseQueries, useSuspenseQuery} from "@tanstack/react-query";
 import {
     addMediaToList,
     getUserMediaList,
     getUserMediaStatuses,
-    deleteMediaFromList
+    deleteMediaFromList,
+    getUserMediaByTmdbId
 } from "../services/userMediaServices.ts";
 import type {AddMediaToListDto, UserMediaStatus, UserMediaItem} from "../model/UserMedia.ts";
 import {UserAuth} from "../context/AuthContextProvider.tsx";
 import {getMovie, getSeries} from "../services/tmdbServices.ts";
 import type {TMDBMedia} from "../model/TMDBMedia.ts";
 import {staleTimes} from "../utils/utils.ts";
+import type {MediaType} from "../model/Media.ts";
+
+export function useGetUserMediaByTmdbId(tmdbId: number, mediaType: MediaType, enabled = true) {
+    const {user} = UserAuth();
+
+    const {data: userMedia, isLoading, error,} = useQuery({
+        queryKey: ["userMedia", user!.userId, tmdbId, mediaType],
+        queryFn: () => getUserMediaByTmdbId(user!.userId, tmdbId, mediaType),
+        enabled: enabled && !!user,
+        staleTime: staleTimes.oneHour,
+    })
+
+    return {
+        userMedia,
+        isLoadingUserMedia: isLoading,
+        error
+    }
+}
 
 export function useAddMediaToList() {
     const queryClient = useQueryClient()
     const {mutate, isPending, isError,} = useMutation({
         mutationFn: (addMediaToListDto: AddMediaToListDto) => addMediaToList(addMediaToListDto),
         onSuccess: (result, variables) => {
+            // keeps the drawer's progress correct on reopen
+            queryClient.setQueryData(
+                ["userMedia", variables.userId, variables.tmdbId, variables.mediaType],
+                result.userMedia,
+            );
+
             queryClient.invalidateQueries({
                 queryKey: [variables.status, variables.userId],
             });
@@ -44,10 +69,22 @@ export function useAddMediaToList() {
 
 export function useUserMediaList(status: UserMediaStatus) {
     const {user} = UserAuth();
+    const queryClient = useQueryClient();
 
     const {data: userMedia} = useSuspenseQuery<UserMediaItem[]>({
         queryKey: [status, user!.userId],
-        queryFn: () => getUserMediaList(user!.userId, status),
+        queryFn: async () => {
+            const items = await getUserMediaList(user!.userId, status);
+
+            items.forEach(({userMedia, media}) => {
+                queryClient.setQueryData(
+                    ["userMedia", user!.userId, media.tmdbId, media.mediaType],
+                    userMedia,
+                );
+            });
+
+            return items;
+        }
     })
 
     return {
@@ -57,18 +94,17 @@ export function useUserMediaList(status: UserMediaStatus) {
 
 export function useUserMediaDetails(items: UserMediaItem[] | undefined) {
     const results = useSuspenseQueries({
-        queries: (items ?? []).map(({media}) => ({
-            queryKey: [media.mediaType === "movie" ? "movie" : "series", media.tmdbId,],
-            queryFn: async (): Promise<TMDBMedia> => {
-                const details = media.mediaType === "movie" ? await getMovie(media.tmdbId) : await getSeries(media.tmdbId);
+        queries: (items ?? []).map(({media}) => {
+            const isMovie = media.mediaType === "movie";
 
-                return {
-                    ...details,
-                    media_type: media.mediaType === "movie" ? "movie" : "tv",
-                } as TMDBMedia;
-            },
-            staleTime: staleTimes.oneHour,
-        })),
+            return {
+                queryKey: [isMovie ? "movie" : "series", media.tmdbId],
+                queryFn: () => (isMovie ? getMovie(media.tmdbId) : getSeries(media.tmdbId)),
+                staleTime: staleTimes.oneHour,
+                select: (details: object): TMDBMedia =>
+                    ({...details, media_type: isMovie ? "movie" : "tv"}) as TMDBMedia,
+            };
+        }),
     });
 
     return {
@@ -96,17 +132,12 @@ export function useRemoveMediaFromList() {
             tmdbId: number;
             mediaType: "movie" | "series"
         }) => deleteMediaFromList(user!.userId, tmdbId, mediaType),
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: ["watchlist", user!.userId],
-            });
+        onSuccess: (_data, {tmdbId, mediaType}) => {
+            // the title is no longer tracked: the by-tmdb query returns null for those
+            queryClient.setQueryData(["userMedia", user!.userId, tmdbId, mediaType], null);
 
-            queryClient.invalidateQueries({
-                queryKey: ["currently_watching", user!.userId],
-            });
-
-            queryClient.invalidateQueries({
-                queryKey: ["completed", user!.userId],
+            (["watchlist", "currently_watching", "completed"] as const).forEach((status) => {
+                queryClient.invalidateQueries({queryKey: [status, user!.userId]});
             });
 
             queryClient.invalidateQueries({

@@ -9,6 +9,8 @@ export type UserMedia = {
     addedAt?: string | null
     completedAt?: string | null
     startedAt?: string | null
+    currentSeason?: number | null;
+    currentEpisode?: number | null;
 }
 
 export type NewUserMediaDto = Omit<UserMedia, "addedAt, completedAt">
