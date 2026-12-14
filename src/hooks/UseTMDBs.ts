@@ -1,7 +1,7 @@
 import {keepPreviousData, useQuery, useSuspenseQuery} from "@tanstack/react-query";
 import {
     getMovie,
-    getMovieTrailer,
+    getMovieTrailer, getSeason,
     getSeries,
     getSeriesTrailer,
     getTrendingMedia,
@@ -70,6 +70,22 @@ export function useGetSeries(seriesId: number) {
 
     return {
         series
+    };
+}
+
+export function useGetSeason(seriesId: number, seasonNumber: number, enabled = true) {
+    const {data: season, isLoading, error} = useQuery({
+        queryKey: ["season", seriesId, seasonNumber],
+        queryFn: () => getSeason(seriesId, seasonNumber),
+        staleTime: staleTimes.oneHour,
+        enabled,
+        placeholderData: keepPreviousData,
+    })
+
+    return {
+        season,
+        isLoadingSeason: isLoading,
+        error
     };
 }
 

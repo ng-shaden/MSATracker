@@ -23,7 +23,7 @@ const StyledAppBar = styled(MuiAppBar, {
     const sidebarWidth = open ? drawerWidth : collapsedDrawerWidth;
 
     return {
-        zIndex: theme.zIndex.drawer + 1,
+        zIndex: theme.zIndex.drawer - 1, //todo why was it plus 1
 
         // Mobile
         marginLeft: 0,

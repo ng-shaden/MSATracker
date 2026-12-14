@@ -17,6 +17,8 @@ import {useAddMediaToList} from "../../hooks/UseUserMedia.ts";
 import {UserAuth} from "../../context/AuthContextProvider.tsx";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import {useRemoveMediaFromList} from "../../hooks/UseUserMedia.ts";
+import {useLongPress} from "../../hooks/UseLongPress.ts";
+import {TrackEpisodeDrawer} from "../TrackEpisodeDrawer.tsx";
 
 interface MediaStatusMenuProps {
     tmdbId: number;
@@ -41,6 +43,12 @@ export function MediaStatusMenu({
     const {addMediaToList} = useAddMediaToList();
     const {removeMediaFromList} = useRemoveMediaFromList();
     const appMediaType = mediaType === "movie" ? "movie" : "series";
+    const [drawerOpen, setDrawerOpen] = useState(false);
+
+    const longPress = useLongPress(() => {
+        setAnchorEl(null);     // close the menu
+        setDrawerOpen(true);
+    });
 
     const handleRemove = () => {
         if (!user) return;
@@ -99,7 +107,7 @@ export function MediaStatusMenu({
                 sx={{
                     bgcolor: "background.paper",
                     border: "1px solid",
-                        borderColor: "text.secondary",
+                    borderColor: "text.secondary",
                     color: "text.secondary",
                     transition: "background-color 0.3s, color 0.3s",
                     "&:hover": {
@@ -137,45 +145,54 @@ export function MediaStatusMenu({
                     },
                 }}
             >
-                {menuItems.map((item) => (
-                    <MenuItem
-                        key={item.status}
-                        onClick={() => handleStatusChange(item.status)}
-                        sx={{
-                            px: personalPreferences.showExtraLabels ? 2 : 1,
-                            border: "1px solid transparent",
-                            transition:
-                                "background-color 250ms ease, color 250ms ease",
-                            "&:hover": {
-                                bgcolor: "#211819",
-                                color: "secondary.main",
-                                border: "1px solid",
-                                borderColor: "secondary.dark",
-                                borderRadius: 2,
-                            },
-                            "&:hover .MuiListItemIcon-root": {
-                                color: "secondary.main",
-                            },
-                        }}
-                    >
-                        <ListItemIcon
+                {menuItems.map((item) => {
+                    const isCurrentlyWatching = item.status === "currently_watching";
+
+                    return (
+                        <MenuItem
+                            key={item.status}
+                            {...(isCurrentlyWatching ? longPress.handlers : {})}
+                            // onClick={() => handleStatusChange(item.status)}
+                            onClick={() => {
+                                if (isCurrentlyWatching && longPress.wasLongPress()) return;
+                                handleStatusChange(item.status);
+                            }}
                             sx={{
-                                minWidth: personalPreferences.showExtraLabels
-                                    ? 40
-                                    : 0,
-                                justifyContent: personalPreferences.showExtraLabels
-                                    ? "flex-start"
-                                    : "center",
+                                px: personalPreferences.showExtraLabels ? 2 : 1,
+                                border: "1px solid transparent",
+                                transition:
+                                    "background-color 250ms ease, color 250ms ease",
+                                "&:hover": {
+                                    bgcolor: "#211819",
+                                    color: "secondary.main",
+                                    border: "1px solid",
+                                    borderColor: "secondary.dark",
+                                    borderRadius: 2,
+                                },
+                                "&:hover .MuiListItemIcon-root": {
+                                    color: "secondary.main",
+                                },
                             }}
                         >
-                            {item.icon}
-                        </ListItemIcon>
+                            <ListItemIcon
+                                sx={{
+                                    minWidth: personalPreferences.showExtraLabels
+                                        ? 40
+                                        : 0,
+                                    justifyContent: personalPreferences.showExtraLabels
+                                        ? "flex-start"
+                                        : "center",
+                                }}
+                            >
+                                {item.icon}
+                            </ListItemIcon>
 
-                        {personalPreferences.showExtraLabels && (
-                            <ListItemText primary={item.label}/>
-                        )}
-                    </MenuItem>
-                ))}
+                            {personalPreferences.showExtraLabels && (
+                                <ListItemText primary={item.label}/>
+                            )}
+                        </MenuItem>
+                    )
+                })}
                 {status && (
                     <MenuItem
                         onClick={handleRemove}
@@ -210,6 +227,18 @@ export function MediaStatusMenu({
                     </MenuItem>
                 )}
             </Menu>
+            {/*TODO get seasons with episodes*/}
+            {mediaType === "tv" && (
+                <TrackEpisodeDrawer
+                    seriesId={tmdbId}
+                    open={drawerOpen}
+                    onClose={() => setDrawerOpen(false)}
+                    onSave={({season, episode}) => {
+                        handleStatusChange("currently_watching"); // later: also send season and episode
+                        setDrawerOpen(false);
+                    }}
+                />
+            )}
         </>
     );
 }
