@@ -2,15 +2,74 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8"/>
-    <!-- Favicons -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>MSATracker | Never Lose Track of What to Watch Next</title>
+
+    <meta name="description"
+          content="Build your watchlist, keep track of what you've finished, and discover what to watch next."/>
+
+    <link rel="canonical" href="https://msatracker.com/"/>
+
+    <!-- Website Structured Data (Google Search) -->
+    <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebSite",
+                    "@id": "https://msatracker.com/#website",
+                    "name": "MSATracker",
+                    "alternateName": "msatracker",
+                    "url": "https://msatracker.com/",
+                    "publisher": {
+                        "@id": "https://msatracker.com/#organization"
+                    }
+                },
+                {
+                    "@type": "Organization",
+                    "@id": "https://msatracker.com/#organization",
+                    "name": "MSATracker",
+                    "url": "https://msatracker.com/",
+                    "logo": "https://msatracker.com/Logo.png"
+                },
+                {
+                    "@type": "SoftwareApplication",
+                    "@id": "https://msatracker.com/#software",
+                    "name": "MSATracker",
+                    "url": "https://msatracker.com/",
+                    "applicationCategory": "EntertainmentApplication",
+                    "operatingSystem": "Web",
+                    "description": "Build your watchlist, keep track of what you've finished, and discover what to watch next.",
+                    "provider": {
+                        "@id": "https://msatracker.com/#organization"
+                    }
+                },
+                {
+                    "@type": "WebPage",
+                    "@id": "https://msatracker.com/#webpage",
+                    "url": "https://msatracker.com/",
+                    "name": "MSATracker | Never Lose Track of What to Watch Next",
+                    "isPartOf": {
+                        "@id": "https://msatracker.com/#website"
+                    },
+                    "about": {
+                        "@id": "https://msatracker.com/#software"
+                    }
+                }
+            ]
+        }
+    </script>
+
+
+    <!-- Favicovns -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico"/>
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"/>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"/>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
     <link rel="manifest" href="/site.webmanifest"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>MSATracker | Never Lose Track of What to Watch Next</title>
     <!-- Open Graph -->
+    <meta property="og:site_name" content="MSATracker">
     <meta property="og:type" content="website"/>
     <meta property="og:title" content="MSATracker"/>
     <meta property="og:description"

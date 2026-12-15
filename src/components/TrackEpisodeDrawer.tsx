@@ -5,7 +5,7 @@ import {
     Divider,
     FormControl, FormControlLabel, FormGroup,
     IconButton,
-    InputLabel,
+    InputLabel, LinearProgress,
     MenuItem,
     Select, type SelectChangeEvent,
     Stack, SwipeableDrawer,
@@ -17,40 +17,52 @@ import {useState} from "react";
 import {useGetSeason, useGetSeries} from "../hooks/UseTMDBs.ts";
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
-import {useGetUserMediaByTmdbId} from "../hooks/UseUserMedia.ts";
+import {useAddMediaToList, useGetUserMediaByTmdbId, useUpdateUserMediaProgress} from "../hooks/UseUserMedia.ts";
+import {UserAuth} from "../context/AuthContextProvider.tsx";
 
 interface TrackEpisodeDrawerProps {
     seriesId: number
     open: boolean;
     onClose: () => void;
-    onSave: (progress: { season: number; episode: number }) => void;
+    onSave: () => void;
 }
 
 export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpisodeDrawerProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-    const {series} = useGetSeries(seriesId);
+    const {series} = useGetSeries(seriesId); //TODO create a lazy version so that it fetches only on drawer open not on mount
+    const {addMediaToList, isPending} = useAddMediaToList();
+    const {user} = UserAuth();
     const {userMedia} = useGetUserMediaByTmdbId(seriesId, "series", open);
+    const {updateProgress, isUpdatingProgress} = useUpdateUserMediaProgress();
+    const [viewSeason, setViewSeason] = useState<number | null>(null);
+    const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
+    const seasonLabel = (n: number) => (n === 0 ? "Specials" : `${n}`);
 
+    const seasons = (series?.seasons ?? []);
     const savedProgress = {
-        season: userMedia?.currentSeason ?? 1,
+        season: userMedia?.currentSeason ?? seasons[0]?.season_number,
         episode: userMedia?.currentEpisode ?? 0, // 0 = nothing watched yet
     };
 
-    const [viewSeason, setViewSeason] = useState<number | null>(null);
-    const [pendingProgress, setPendingProgress] = useState<{season: number; episode: number} | null>(null);
-
     const selectedSeason = viewSeason ?? savedProgress.season; // season shown in the UI
+    const {season, isFetchingSeason, error, refetchSeason} = useGetSeason(seriesId, selectedSeason, open);
+
+    const [pendingProgress, setPendingProgress] = useState<{ season: number; episode: number } | null>(null);
     const progress = pendingProgress ?? savedProgress;         // where the user is up to
 
 
-    // const [currentSeason, setCurrentSeason] = useState<number | null>(null);
-    // const [currentEpisode, setCurrentEpisode] = useState<number | null>(null);
-    // const selectedSeason = currentSeason ?? userMedia?.currentSeason ?? 1;
-    // const selectedEpisode = currentEpisode ?? userMedia?.currentEpisode ?? 0;
-    const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
-    const {season, isFetchingSeason, error, refetchSeason} = useGetSeason(seriesId, selectedSeason, open);
-    const seasons = (series?.seasons ?? []);
+    // specials (season 0) aren't part of the progress position, so leave them out
+    const trackedSeasons = seasons.filter((s) => s.season_number > 0);
+    const totalEpisodes = trackedSeasons.reduce((sum, s) => sum + s.episode_count, 0);
+
+    const watchedEpisodes = trackedSeasons.reduce((sum, s) => {
+        if (s.season_number < progress.season) return sum + s.episode_count;
+        if (s.season_number === progress.season) return sum + Math.min(progress.episode, s.episode_count);
+        return sum;
+    }, 0);
+
+    const percentage = totalEpisodes > 0 ? Math.round((watchedEpisodes / totalEpisodes) * 100) : 0;
 
     const handleSeasonChange = (event: SelectChangeEvent<number>) => {
         setViewSeason(Number(event.target.value));
@@ -81,12 +93,37 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
         selectedSeason < progress.season ||
         (selectedSeason === progress.season && episodeNumber <= progress.episode);
 
-
-    const seasonLabel = (n: number) => (n === 0 ? "Specials" : `${n}`);
-
     const resetState = () => {
         setViewSeason(null);
         setPendingProgress(null);
+    };
+
+    const handleSave = () => {
+        if (!user) return;
+
+        if (userMedia) {
+            updateProgress(
+                {
+                    mediaId: userMedia.mediaId,
+                    tmdbId: seriesId,
+                    currentSeason: progress.season,
+                    currentEpisode: progress.episode,
+                },
+                {onSuccess: onSave},
+            );
+        } else {
+            addMediaToList(
+                {
+                    userId: user.userId,
+                    tmdbId: seriesId,
+                    mediaType: "series",
+                    status: "currently_watching",
+                    currentSeason: progress.season,
+                    currentEpisode: progress.episode,
+                },
+                {onSuccess: onSave},
+            );
+        }
     };
 
     return (
@@ -107,7 +144,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                             borderTopRightRadius: 16,
                             width: "100%",
                             maxHeight: "85vh",
-                            height: "60vh",
+                            height: "75vh",
                             overflow: "hidden", // the paper itself never scrolls
                         }
                         : {
@@ -145,7 +182,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     minHeight: 0 // lets flex children shrink so the inner box can scroll
                 }}
             >
-                <Typography variant="h6">Track per episode</Typography>
+                <Typography variant="h6">Track Your Progress</Typography>
 
                 <Stack direction={"row"} spacing={2}>
                     <FormControl fullWidth>
@@ -180,7 +217,9 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                         </Select>
                     </FormControl>
                 </Stack>
+
                 <Divider/>
+
                 <Box sx={{display: "flex", alignItems: "center", gap: 0.5}}>
                     <IconButton
                         size="small"
@@ -300,6 +339,26 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                         </FormGroup>
                     )}
                 </Box>
+
+                {totalEpisodes > 0 && (
+                    <Box sx={{flexShrink: 0}}>
+                        <Box sx={{display: "flex", justifyContent: "space-between", mb: 0.5}}>
+                            <Typography variant="caption" color="text.secondary">
+                                {percentage}%
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary">
+                                {watchedEpisodes} / {totalEpisodes} episodes
+                            </Typography>
+                        </Box>
+                        <LinearProgress
+                            variant="determinate"
+                            value={percentage}
+                            color="secondary"
+                            sx={{height: 8, borderRadius: 4}}
+                        />
+                    </Box>
+                )}
+
                 <Box
                     sx={{
                         display: "flex",
@@ -312,10 +371,10 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     <Button
                         variant="contained"
                         color="secondary"
-                        disabled={!pendingProgress}
-                        onClick={() => onSave(progress)}
+                        disabled={!pendingProgress || isUpdatingProgress || isPending}
+                        onClick={handleSave}
                     >
-                        Save
+                        {isUpdatingProgress || isPending ? "Saving..." : "Save"}
                     </Button>
                 </Box>
             </Box>

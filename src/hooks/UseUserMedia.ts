@@ -4,7 +4,8 @@ import {
     getUserMediaList,
     getUserMediaStatuses,
     deleteMediaFromList,
-    getUserMediaByTmdbId
+    getUserMediaByTmdbId,
+    updateUserMediaProgress
 } from "../services/userMediaServices.ts";
 import type {AddMediaToListDto, UserMediaStatus, UserMediaItem} from "../model/UserMedia.ts";
 import {UserAuth} from "../context/AuthContextProvider.tsx";
@@ -148,5 +149,36 @@ export function useRemoveMediaFromList() {
 
     return {
         removeMediaFromList: mutate,
+    };
+}
+
+export function useUpdateUserMediaProgress() {
+    const queryClient = useQueryClient();
+    const {user} = UserAuth();
+
+    const {mutate: updateProgress, isPending, error} = useMutation({
+        mutationFn: ({mediaId, currentSeason, currentEpisode}: {
+            mediaId: string;
+            tmdbId: number;
+            currentSeason: number;
+            currentEpisode: number;
+        }) => updateUserMediaProgress(user!.userId, mediaId, currentSeason, currentEpisode),
+
+        onSuccess: (userMedia, variables) => {
+            queryClient.setQueryData(
+                ["userMedia", user!.userId, variables.tmdbId, "series"], //episode tracking will always be series
+                userMedia,
+            );
+
+            // queryClient.invalidateQueries({
+            //     queryKey: ["currently_watching", user!.userId],
+            // });
+        },
+    });
+
+    return {
+        updateProgress,
+        isUpdatingProgress: isPending,
+        updateProgressError: error,
     };
 }
