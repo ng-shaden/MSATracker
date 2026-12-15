@@ -17,7 +17,7 @@ import {useState} from "react";
 import {useGetSeason, useGetSeries} from "../hooks/UseTMDBs.ts";
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
-import {useAddMediaToList, useGetUserMediaByTmdbId, useUpdateUserMediaProgress} from "../hooks/UseUserMedia.ts";
+import {useAddMediaToList, useGetUserMediaByTmdbId} from "../hooks/UseUserMedia.ts";
 import {UserAuth} from "../context/AuthContextProvider.tsx";
 
 interface TrackEpisodeDrawerProps {
@@ -34,14 +34,13 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     const {addMediaToList, isPending} = useAddMediaToList();
     const {user} = UserAuth();
     const {userMedia} = useGetUserMediaByTmdbId(seriesId, "series", open);
-    const {updateProgress, isUpdatingProgress} = useUpdateUserMediaProgress();
+    // const {updateProgress, isUpdatingProgress} = useUpdateUserMediaProgress();
     const [viewSeason, setViewSeason] = useState<number | null>(null);
     const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
-    const seasonLabel = (n: number) => (n === 0 ? "Specials" : `${n}`);
 
-    const seasons = (series?.seasons ?? []);
+    const seasons = (series?.seasons ?? []); // with specials included
     const savedProgress = {
-        season: userMedia?.currentSeason ?? seasons[0]?.season_number,
+        season: userMedia?.currentSeason ?? seasons.find(season => season.season_number === 1)?.season_number ?? seasons[0]?.season_number ?? 1, // initial data = saved season from userMedia else look for season 1, fallback: First season returned by TMDB.
         episode: userMedia?.currentEpisode ?? 0, // 0 = nothing watched yet
     };
 
@@ -49,7 +48,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     const {season, isFetchingSeason, error, refetchSeason} = useGetSeason(seriesId, selectedSeason, open);
 
     const [pendingProgress, setPendingProgress] = useState<{ season: number; episode: number } | null>(null);
-    const progress = pendingProgress ?? savedProgress;         // where the user is up to
+    const progress = pendingProgress ?? savedProgress; // where the user is up to
 
 
     // specials (season 0) aren't part of the progress position, so leave them out
@@ -101,29 +100,17 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     const handleSave = () => {
         if (!user) return;
 
-        if (userMedia) {
-            updateProgress(
-                {
-                    mediaId: userMedia.mediaId,
-                    tmdbId: seriesId,
-                    currentSeason: progress.season,
-                    currentEpisode: progress.episode,
-                },
-                {onSuccess: onSave},
-            );
-        } else {
-            addMediaToList(
-                {
-                    userId: user.userId,
-                    tmdbId: seriesId,
-                    mediaType: "series",
-                    status: "currently_watching",
-                    currentSeason: progress.season,
-                    currentEpisode: progress.episode,
-                },
-                {onSuccess: onSave},
-            );
-        }
+        addMediaToList(
+            {
+                userId: user.userId,
+                tmdbId: seriesId,
+                mediaType: "series",
+                status: "currently_watching",
+                currentSeason: progress.season,
+                currentEpisode: progress.episode,
+            },
+            {onSuccess: onSave},
+        );
     };
 
     return (
@@ -143,8 +130,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                             borderTopLeftRadius: 16,
                             borderTopRightRadius: 16,
                             width: "100%",
-                            maxHeight: "85vh",
-                            height: "75vh",
+                            maxHeight: "75vh",
                             overflow: "hidden", // the paper itself never scrolls
                         }
                         : {
@@ -195,7 +181,8 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                         >
                             {seasons.map((s) => (
                                 <MenuItem key={s.season_number} value={s.season_number}>
-                                    {seasonLabel(s.season_number)}
+                                    {/*{seasonLabel(s.season_number)}*/}
+                                    {s.season_number === 0 ? "Specials" : `${s.season_number}`}
                                 </MenuItem>
                             ))}
                         </Select>
@@ -371,10 +358,10 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                     <Button
                         variant="contained"
                         color="secondary"
-                        disabled={!pendingProgress || isUpdatingProgress || isPending}
+                        disabled={!pendingProgress || isPending}
                         onClick={handleSave}
                     >
-                        {isUpdatingProgress || isPending ? "Saving..." : "Save"}
+                        {isPending ? "Saving..." : "Save"}
                     </Button>
                 </Box>
             </Box>
