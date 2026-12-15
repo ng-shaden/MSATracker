@@ -13,7 +13,7 @@ export type UserMedia = {
     currentEpisode?: number | null;
 }
 
-export type NewUserMediaDto = Omit<UserMedia, "addedAt, completedAt">
+export type NewUserMediaDto = Omit<UserMedia, "addedAt" | "completedAt">;
 
 export type AddMediaToListDto = {
     userId: string;
