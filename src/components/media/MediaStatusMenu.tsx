@@ -46,6 +46,7 @@ export function MediaStatusMenu({
     const [drawerOpen, setDrawerOpen] = useState(false);
 
     const longPress = useLongPress(() => {
+        if (appMediaType === "movie") return;
         setAnchorEl(null);     // close the menu
         setDrawerOpen(true);
     });
@@ -152,7 +153,6 @@ export function MediaStatusMenu({
                         <MenuItem
                             key={item.status}
                             {...(isCurrentlyWatching ? longPress.handlers : {})}
-                            // onClick={() => handleStatusChange(item.status)}
                             onClick={() => {
                                 if (isCurrentlyWatching && longPress.wasLongPress()) return;
                                 handleStatusChange(item.status);
@@ -227,16 +227,12 @@ export function MediaStatusMenu({
                     </MenuItem>
                 )}
             </Menu>
-            {/*TODO get seasons with episodes*/}
             {mediaType === "tv" && (
                 <TrackEpisodeDrawer
                     seriesId={tmdbId}
                     open={drawerOpen}
                     onClose={() => setDrawerOpen(false)}
-                    onSave={({season, episode}) => {
-                        handleStatusChange("currently_watching"); // later: also send season and episode
-                        setDrawerOpen(false);
-                    }}
+                    onSave={() => setDrawerOpen(false)}
                 />
             )}
         </>

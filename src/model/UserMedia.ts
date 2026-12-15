@@ -20,6 +20,8 @@ export type AddMediaToListDto = {
     tmdbId: number;
     mediaType: MediaType;
     status: UserMediaStatus;
+    currentSeason?: number | null;
+    currentEpisode?: number | null;
 };
 
 export type UserMediaItem  = {

@@ -104,6 +104,32 @@ async function updateUserMedia(userId: string, mediaId: string, status: UserMedi
     };
 }
 
+export async function updateUserMediaProgress(userId: string, mediaId: string, currentSeason: number, currentEpisode: number): Promise<UserMedia> {
+    const {data, error} = await supabase
+        .from("user_media")
+        .update({
+            current_season: currentSeason,
+            current_episode: currentEpisode,
+        })
+        .eq("user_id", userId)
+        .eq("media_id", mediaId)
+        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode")
+        .single();
+
+    if (error) throw error;
+
+    return {
+        userId: data.user_id,
+        mediaId: data.media_id,
+        status: data.status,
+        addedAt: data.added_at,
+        startedAt: data.started_at,
+        completedAt: data.completed_at,
+        currentSeason: data.current_season,
+        currentEpisode: data.current_episode,
+    };
+}
+
 export async function addMediaToList(addMediaToListDto: AddMediaToListDto): Promise<AddMediaToListResult> {
     const mediaRecord = await getOrAddMedia(addMediaToListDto.tmdbId, addMediaToListDto.mediaType);
 
