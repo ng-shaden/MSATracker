@@ -1,5 +1,6 @@
 import {Box, Stack, Typography} from "@mui/material";
 import type {ReactNode} from "react";
+import loginBackgroundImage from "../../assets/images/LoginBackgroundImage.jpg"
 
 interface AuthLayoutProps {
     children: ReactNode;
@@ -58,7 +59,7 @@ export function AuthLayout({children, my = 0}: AuthLayoutProps) {
                 {/* Image overlay*/}
                 <Box
                     component="img"
-                    src="/LoginBackgroundImage.jpg"
+                    src={loginBackgroundImage}
                     display={{xs: "none", md: "block"}}
                     position={"absolute"}
                     width={"100%"}

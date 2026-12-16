@@ -77,21 +77,21 @@ async function getUserData() {
 }
 
 async function createUserDataArchive(): Promise<Blob> {
-    const [data, response] = await Promise.all([
+    const [personalData, exportInfoResponse] = await Promise.all([
         getUserData(),
-        fetch("/README.md"),
+        fetch("/documents/Personal-Data-Export-Information.md")
     ]);
 
-    if (!response.ok) {
-        throw new Error("Unable to load the export README.");
+    if (!exportInfoResponse.ok) {
+        throw new Error("Unable to load the export Personal Data Export Information.");
     }
 
-    const readme = await response.text();
+    const exportInfoContent  = await exportInfoResponse.text();
 
     const zip = new JSZip();
 
-    zip.file("Personal-Data-Export-Information.md", readme);
-    zip.file("personal-data.json", JSON.stringify(data, null, 4));
+    zip.file("Personal-Data-Export-Information.md", exportInfoContent);
+    zip.file("personal-data.json", JSON.stringify(personalData, null, 4));
 
     return zip.generateAsync({type: "blob"});
 }

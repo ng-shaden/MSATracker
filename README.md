@@ -8,14 +8,14 @@ Discover what to watch next, track what you're watching now, and remember everyt
 [**Live App**](https://msatracker.com) - [**Features**](#features) -
 [**Tech Stack**](#tech-stack) - [**Getting Started**](#getting-started)
 
-![MSATracker Logo Banner](public/LogoBanner.png)
+![MSATracker Logo Banner](src/assets/images/LogoBanner.png)
 
-|       Page        |                                              Desktop                                              |                                             Mobile                                              |
-|:-----------------:|:-------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------------------:|
-|     **Home**      |         ![MSATracker Home Page Desktop Screenshot](public/HomePageDesktopScreenshot.png)          |         ![MSATracker Home Page Mobile Screenshot](public/HomePageMobileScreenshot.png)          |
-|   **Watchlist**   |    ![MSATracker Watchlist Page Desktop Screenshot](public/WatchlistPageDesktopScreenshot.png)     |    ![MSATracker Watchlist Page Mobile Screenshot](public/WatchlistPageMobileScreenshot.png)     |
-| **Media Details** | ![MSATracker Media Details Page Desktop Screenshot](public/MediaDetailsPageDesktopScreenshot.png) | ![MSATracker Media Details Page Mobile Screenshot](public/MediaDetailsPageMobileScreenshot.png) |
-|    **Profile**    |      ![MSATracker Profile Page Desktop Screenshot](public/ProfilePageDesktopScreenshot.png)       |      ![MSATracker Profile Page Mobile Screenshot](public/ProfilePageMobileScreenshot.png)       |
+|       Page        |                                                    Desktop                                                    |                                                   Mobile                                                    |
+|:-----------------:|:-------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------------------------------:|
+|     **Home**      |         ![MSATracker Home Page Desktop Screenshot](public/screenshots/HomePageDesktopScreenshot.png)          |         ![MSATracker Home Page Mobile Screenshot](public/screenshots/HomePageMobileScreenshot.png)          |
+|   **Watchlist**   |    ![MSATracker Watchlist Page Desktop Screenshot](public/screenshots/WatchlistPageDesktopScreenshot.png)     |    ![MSATracker Watchlist Page Mobile Screenshot](public/screenshots/WatchlistPageMobileScreenshot.png)     |
+| **Media Details** | ![MSATracker Media Details Page Desktop Screenshot](public/screenshots/MediaDetailsPageDesktopScreenshot.png) | ![MSATracker Media Details Page Mobile Screenshot](public/screenshots/MediaDetailsPageMobileScreenshot.png) |
+|    **Profile**    |      ![MSATracker Profile Page Desktop Screenshot](public/screenshots/ProfilePageDesktopScreenshot.png)       |      ![MSATracker Profile Page Mobile Screenshot](public/screenshots/ProfilePageMobileScreenshot.png)       |
 
 </div>
 
