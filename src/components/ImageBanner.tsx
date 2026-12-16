@@ -1,11 +1,12 @@
 import {Box, Stack, Typography} from "@mui/material";
+import aboutPageBanner from "../../src/assets/images/AboutPageBanner.png";
 
 export function ImageBanner() {
     return (
         <Box position={"relative"}>
             <Box
                 component={"img"}
-                src={"/AboutPageBanner.png"}
+                src={aboutPageBanner}
                 alt={"Banner"}
                 width={"100%"}
                 display={"block"}

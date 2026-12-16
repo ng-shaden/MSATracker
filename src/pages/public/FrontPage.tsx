@@ -17,10 +17,10 @@ export function FrontPage() {
     };
 
     const features = [
-        {title: "Discover what's trending", image: "/HomePageDesktopScreenshot.png", icon: <HomeOutlinedIcon/>},
-        {title: "Build and track your watchlist", image: "/WatchlistPageDesktopScreenshot.png", icon: <BookmarkBorderOutlinedIcon/>},
-        {title: "Save what you've finished", image: "/MediaDetailsPageDesktopScreenshot.png", icon: <CheckOutlinedIcon/>},
-        {title: 'Personalize your experience', image: "/ProfilePageDesktopScreenshot.png", icon: <PersonOutlineOutlinedIcon/>}
+        {title: "Discover what's trending", image: "/screenshots/HomePageDesktopScreenshot.png", icon: <HomeOutlinedIcon/>},
+        {title: "Build and track your watchlist", image: "/screenshots/WatchlistPageDesktopScreenshot.png", icon: <BookmarkBorderOutlinedIcon/>},
+        {title: "Save what you've finished", image: "/screenshots/MediaDetailsPageDesktopScreenshot.png", icon: <CheckOutlinedIcon/>},
+        {title: 'Personalize your experience', image: "/screenshots/ProfilePageDesktopScreenshot.png", icon: <PersonOutlineOutlinedIcon/>}
     ];
 
     const faqs = [

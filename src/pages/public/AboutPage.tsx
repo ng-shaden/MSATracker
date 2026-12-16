@@ -2,6 +2,9 @@ import {Box, Button, Divider, Link as MuiLink, Stack, Typography} from "@mui/mat
 import {ImageBanner} from "../../components/ImageBanner.tsx";
 import {BUYMEACOFFEE_LINK, GITHUB_URL, LINKEDIN_URL, PAYPAL_DONATE_LINK} from "../../utils/utils.ts";
 import {CallToActionSection} from "../../components/CallToActionSection.tsx";
+import tmdbLogo from "../../assets/logos/TMDBLogo.svg"
+import paypalLogo from "../../assets/logos/paypalLogo.png"
+import buymeacoffeeLogo from "../../assets/logos/buymeacoffeeLogo.svg"
 
 export function AboutPage() {
     return (
@@ -39,7 +42,8 @@ export function AboutPage() {
                 </Typography>
 
                 <Stack alignItems="center" spacing={4} py={6}>
-                    <Typography variant="h5" px={{xs: 4, sm: 8, md: 0}} textAlign={"center"} maxWidth={800} fontWeight={600}>
+                    <Typography variant="h5" px={{xs: 4, sm: 8, md: 0}} textAlign={"center"} maxWidth={800}
+                                fontWeight={600}>
                         The Story Behind MSATracker
                     </Typography>
 
@@ -216,7 +220,7 @@ export function AboutPage() {
                 >
                     <Box
                         component="img"
-                        src="/TMDBLogo.svg"
+                        src={tmdbLogo}
                         alt="The Movie Database (TMDB) logo"
                         width={{xs: 250, sm: 300}}
                     />
@@ -258,7 +262,7 @@ export function AboutPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         variant="outlined"
-                        startIcon={<Box component="img" src="/buymeacoffeeLogo.svg" alt="buy me a coffee logo"
+                        startIcon={<Box component="img" src={buymeacoffeeLogo} alt="buy me a coffee logo"
                                         sx={{width: 15}}/>}
                         sx={{
                             px: 3,
@@ -278,7 +282,7 @@ export function AboutPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                         variant="outlined"
-                        startIcon={<Box component="img" src="/paypalLogo.png" alt="paypal logo"
+                        startIcon={<Box component="img" src={paypalLogo} alt="paypal logo"
                                         sx={{width: 20}}/>}
                         sx={{
                             px: 3,
