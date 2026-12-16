@@ -34,7 +34,6 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     const {addMediaToList, isPending} = useAddMediaToList();
     const {user} = UserAuth();
     const {userMedia} = useGetUserMediaByTmdbId(seriesId, "series", open);
-    // const {updateProgress, isUpdatingProgress} = useUpdateUserMediaProgress();
     const [viewSeason, setViewSeason] = useState<number | null>(null);
     const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
 
@@ -80,6 +79,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     };
 
     const handleEpisodeCheckboxChange = (episodeNumber: number) => {
+        if (selectedSeason === 0) return;
         const isLastWatched = progress.season === selectedSeason && progress.episode === episodeNumber;
 
         setPendingProgress({
@@ -89,8 +89,9 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     };
 
     const isWatched = (episodeNumber: number) =>
-        selectedSeason < progress.season ||
-        (selectedSeason === progress.season && episodeNumber <= progress.episode);
+        selectedSeason !== 0 &&
+        (selectedSeason < progress.season ||
+            (selectedSeason === progress.season && episodeNumber <= progress.episode));
 
     const resetState = () => {
         setViewSeason(null);
@@ -301,6 +302,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                                 <FormControlLabel
                                     key={ep.id}
                                     control={
+                                        // TODO handle specials as something seperate (maybe another column current_specials)
                                         <Checkbox
                                             icon={<CheckCircleOutlinedIcon/>}
                                             checkedIcon={<DoneOutlinedIcon color={"secondary"}/>}
