@@ -6,19 +6,19 @@ import {
     MenuItem,
 } from "@mui/material";
 import type {SxProps, Theme} from "@mui/material";
-import {useState} from "react";
+import {useState, type MouseEvent} from "react";
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
 import OndemandVideoOutlinedIcon from "@mui/icons-material/OndemandVideoOutlined";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import AddIcon from "@mui/icons-material/Add";
 import type {UserMediaStatus} from "../../model/UserMedia.ts";
 import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
-import {useAddMediaToList} from "../../hooks/UseUserMedia.ts";
+import {useAddMediaToList, useRemoveMediaFromList} from "../../hooks/UseUserMedia.ts";
 import {UserAuth} from "../../context/AuthContextProvider.tsx";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import {useRemoveMediaFromList} from "../../hooks/UseUserMedia.ts";
 import {useLongPress} from "../../hooks/UseLongPress.ts";
 import {TrackEpisodeDrawer} from "../TrackEpisodeDrawer.tsx";
+import {usePrefetchSeries} from "../../hooks/UseTMDBs.ts";
 
 interface MediaStatusMenuProps {
     tmdbId: number;
@@ -37,7 +37,7 @@ export function MediaStatusMenu({
                                 }: MediaStatusMenuProps) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const isMenuOpen = Boolean(anchorEl);
-
+    const prefetchSeries = usePrefetchSeries();
     const {personalPreferences} = usePersonalPreferences();
     const {user} = UserAuth();
     const {addMediaToList} = useAddMediaToList();
@@ -68,6 +68,13 @@ export function MediaStatusMenu({
         });
 
         setAnchorEl(null);
+    };
+
+    const handleOpenMenu = (event: MouseEvent<HTMLElement>) => {
+        setAnchorEl(event.currentTarget);
+        if (mediaType === "tv") {
+            prefetchSeries(tmdbId, Boolean(status));
+        }
     };
 
     const menuItems = [
@@ -104,7 +111,7 @@ export function MediaStatusMenu({
                 aria-label={"Change media status"}
                 aria-haspopup="true"
                 aria-expanded={isMenuOpen ? "true" : undefined}
-                onClick={(event) => setAnchorEl(event.currentTarget)}
+                onClick={handleOpenMenu}
                 sx={{
                     bgcolor: "background.paper",
                     border: "1px solid",
@@ -230,6 +237,7 @@ export function MediaStatusMenu({
             {mediaType === "tv" && (
                 <TrackEpisodeDrawer
                     seriesId={tmdbId}
+                    isTracked={Boolean(status)}
                     open={drawerOpen}
                     onClose={() => setDrawerOpen(false)}
                     onSave={() => setDrawerOpen(false)}
