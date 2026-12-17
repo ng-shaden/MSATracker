@@ -37,7 +37,7 @@ export function MediaStatusMenu({
                                 }: MediaStatusMenuProps) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const isMenuOpen = Boolean(anchorEl);
-    const prefetchSeries = usePrefetchSeries();
+    const {prefetchSeries} = usePrefetchSeries();
     const {personalPreferences} = usePersonalPreferences();
     const {user} = UserAuth();
     const {addMediaToList} = useAddMediaToList();
