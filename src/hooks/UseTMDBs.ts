@@ -1,4 +1,4 @@
-import {keepPreviousData, useQuery, useSuspenseQuery} from "@tanstack/react-query";
+import {keepPreviousData, useQuery, useQueryClient, useSuspenseQuery} from "@tanstack/react-query";
 import {
     getMovie,
     getMovieTrailer, getSeason,
@@ -73,6 +73,41 @@ export function useGetSeries(seriesId: number) {
     };
 }
 
+export function useGetSeriesLazy(seriesId: number, enabled: boolean) {
+    const {data: series, error, refetch} = useQuery({
+        queryKey: ["series", seriesId],
+        queryFn: () => getSeries(seriesId),
+        staleTime: staleTimes.oneHour,
+        enabled,
+    });
+
+    return {
+        series,
+        seriesError: error,
+        refetchSeries: refetch
+    };
+}
+
+export function usePrefetchSeries() {
+    const queryClient = useQueryClient();
+
+    return (seriesId: number, isTracked: boolean) => {
+        void queryClient.prefetchQuery({
+            queryKey: ["series", seriesId],
+            queryFn: () => getSeries(seriesId),
+            staleTime: staleTimes.oneHour,
+        });
+
+        if (!isTracked) {
+            void queryClient.prefetchQuery({
+                queryKey: ["season", seriesId, 1],
+                queryFn: () => getSeason(seriesId, 1),
+                staleTime: staleTimes.oneHour,
+            });
+        }
+    }
+}
+
 export function useGetSeason(seriesId: number, seasonNumber: number, enabled = true) {
     const {data: season,isFetching, error, refetch} = useQuery({
         queryKey: ["season", seriesId, seasonNumber],
@@ -85,7 +120,7 @@ export function useGetSeason(seriesId: number, seasonNumber: number, enabled = t
     return {
         season,
         isFetchingSeason: isFetching,
-        error,
+        seasonError: error,
         refetchSeason: refetch
     };
 }

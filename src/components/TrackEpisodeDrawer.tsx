@@ -14,7 +14,7 @@ import {
 } from "@mui/material";
 import FormatListBulletedOutlinedIcon from "@mui/icons-material/FormatListBulletedOutlined";
 import {useState} from "react";
-import {useGetSeason, useGetSeries} from "../hooks/UseTMDBs.ts";
+import {useGetSeason, useGetSeriesLazy} from "../hooks/UseTMDBs.ts";
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
 import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
 import {useAddMediaToList, useGetUserMediaByTmdbId} from "../hooks/UseUserMedia.ts";
@@ -22,18 +22,19 @@ import {UserAuth} from "../context/AuthContextProvider.tsx";
 
 interface TrackEpisodeDrawerProps {
     seriesId: number
+    isTracked: boolean;
     open: boolean;
     onClose: () => void;
     onSave: () => void;
 }
 
-export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpisodeDrawerProps) {
+export function TrackEpisodeDrawer({seriesId, isTracked, open, onClose, onSave}: TrackEpisodeDrawerProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-    const {series} = useGetSeries(seriesId); //TODO create a lazy version so that it fetches only on drawer open not on mount
+    const {series, seriesError, refetchSeries} = useGetSeriesLazy(seriesId, open);
     const {addMediaToList, isPending} = useAddMediaToList();
     const {user} = UserAuth();
-    const {userMedia} = useGetUserMediaByTmdbId(seriesId, "series", open);
+    const {userMedia, isLoadingUserMedia} = useGetUserMediaByTmdbId(seriesId, "series", open && isTracked);
     const [viewSeason, setViewSeason] = useState<number | null>(null);
     const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
 
@@ -44,11 +45,10 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     };
 
     const selectedSeason = viewSeason ?? savedProgress.season; // season shown in the UI
-    const {season, isFetchingSeason, error, refetchSeason} = useGetSeason(seriesId, selectedSeason, open);
+    const {season, seasonError, refetchSeason} = useGetSeason(seriesId, selectedSeason, open && !isLoadingUserMedia);
 
     const [pendingProgress, setPendingProgress] = useState<{ season: number; episode: number } | null>(null);
     const progress = pendingProgress ?? savedProgress; // where the user is up to
-
 
     // specials (season 0) aren't part of the progress position, so leave them out
     const trackedSeasons = seasons.filter((s) => s.season_number > 0);
@@ -61,8 +61,9 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
     }, 0);
 
     const percentage = totalEpisodes > 0 ? Math.round((watchedEpisodes / totalEpisodes) * 100) : 0;
+    const seasonSelectValue: number | "" = seasons.length > 0 ? selectedSeason : "";
 
-    const handleSeasonChange = (event: SelectChangeEvent<number>) => {
+    const handleSeasonChange = (event: SelectChangeEvent<number | "">) => {
         setViewSeason(Number(event.target.value));
     };
 
@@ -114,12 +115,20 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
         );
     };
 
+    const handleRetry = () => {
+        if (seriesError) {
+            void refetchSeries();
+        }
+        if (seasonError) {
+            void refetchSeason();
+        }
+    };
+
     return (
         <SwipeableDrawer
             anchor={isMobile ? "bottom" : "right"}
             open={open}
-            onOpen={() => {
-            }}
+            onOpen={() => {}}
             onClose={onClose}
             disableSwipeToOpen
             slotProps={{
@@ -177,12 +186,11 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                         <Select
                             label="Season"
                             labelId="season-label"
-                            value={selectedSeason}
+                            value={seasonSelectValue}
                             onChange={handleSeasonChange}
                         >
                             {seasons.map((s) => (
                                 <MenuItem key={s.season_number} value={s.season_number}>
-                                    {/*{seasonLabel(s.season_number)}*/}
                                     {s.season_number === 0 ? "Specials" : `${s.season_number}`}
                                 </MenuItem>
                             ))}
@@ -224,7 +232,7 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                         open={seasonMenuOpen}
                         onOpen={() => setSeasonMenuOpen(true)}
                         onClose={() => setSeasonMenuOpen(false)}
-                        value={selectedSeason}
+                        value={seasonSelectValue}
                         onChange={handleSeasonChange}
                         inputProps={{"aria-label": "Select season"}}
                         sx={{
@@ -270,21 +278,21 @@ export function TrackEpisodeDrawer({seriesId, open, onClose, onSave}: TrackEpiso
                 </Box>
 
                 <Box sx={{flex: 1, minHeight: 0, overflowY: "auto"}}>
-                    {isFetchingSeason ? (
+                    {isLoadingUserMedia || (open && !season && !seasonError && !seriesError) ? (
                         <Stack alignItems="center" justifyContent="center" spacing={2} py={5}>
                             <CircularProgress size={28} color="secondary"/>
                             <Typography color="text.secondary" variant="body2">
                                 Loading episodes...
                             </Typography>
                         </Stack>
-                    ) : error ? (
+                    ) : seriesError || seasonError ? (
                         <Alert
                             severity="error"
                             action={
                                 <Button
                                     color="inherit"
                                     size="small"
-                                    onClick={() => refetchSeason()}
+                                    onClick={handleRetry}
                                 >
                                     Retry
                                 </Button>
