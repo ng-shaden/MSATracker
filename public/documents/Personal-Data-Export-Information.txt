@@ -9,7 +9,7 @@ The archive may contain the following categories of personal data:
 - Account information: Your account identifier, email address, username, name and profile picture.
 - Personal preferences: Your account-specific display and interface preferences.
 - Favorites: Media titles you have added to your favorites.
-- Media tracking information: Your watchlist, currently watching and completed lists, including relevant dates and status information.
+- Media tracking information: Your watchlist, currently watching and completed lists, including relevant dates, status information and your current season and episode progress, where provided.
 
 2. PURPOSES OF PROCESSING
 
@@ -19,7 +19,7 @@ Your personal data is processed to provide and maintain MSATracker's services, i
 
 Account and profile information is primarily provided by you.
 
-Personal preferences, favorites and media tracking information are generated through your use of MSATracker.
+Personal preferences, favorites and media tracking information, including any episode-level viewing progress you provide, are generated through your use of MSATracker.
 
 Media catalogue identifiers and related catalogue information are obtained from The Movie Database (TMDB).
 
