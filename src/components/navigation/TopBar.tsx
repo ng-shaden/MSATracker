@@ -28,6 +28,7 @@ const StyledAppBar = styled(MuiAppBar, {
         // Mobile
         marginLeft: 0,
         width: "100%",
+        paddingRight: "0", // MUI scroll lock adds inline padding-right to .mui-fixed, might need to add !important
 
         transition: theme.transitions.create(["width", "margin"], {
             easing: theme.transitions.easing.sharp,

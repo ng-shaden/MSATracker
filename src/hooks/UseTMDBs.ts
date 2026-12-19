@@ -91,26 +91,24 @@ export function useGetSeriesLazy(seriesId: number, enabled: boolean) {
 export function usePrefetchSeries() {
     const queryClient = useQueryClient();
 
-    const prefetchSeries = (seriesId: number, isTracked: boolean) => {
+    const prefetchSeriesAndSeason = (seriesId: number, isTracked: boolean) => {
         void queryClient.query({
             queryKey: ["series", seriesId],
             queryFn: () => getSeries(seriesId),
             staleTime: staleTimes.oneHour,
-        }).catch(() => {
-        });
+        }).catch(() => {});
 
         if (!isTracked) {
             void queryClient.query({
                 queryKey: ["season", seriesId, 1],
                 queryFn: () => getSeason(seriesId, 1),
                 staleTime: staleTimes.oneHour,
-            }).catch(() => {
-            });
+            }).catch(() => {});
         }
     };
 
     return {
-        prefetchSeries
+        prefetchSeriesAndSeason
     }
 }
 
