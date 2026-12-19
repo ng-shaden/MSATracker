@@ -37,7 +37,7 @@ export function MediaStatusMenu({
                                 }: MediaStatusMenuProps) {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const isMenuOpen = Boolean(anchorEl);
-    const {prefetchSeries} = usePrefetchSeries();
+    const {prefetchSeriesAndSeason} = usePrefetchSeries();
     const {personalPreferences} = usePersonalPreferences();
     const {user} = UserAuth();
     const {addMediaToList} = useAddMediaToList();
@@ -73,7 +73,7 @@ export function MediaStatusMenu({
     const handleOpenMenu = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
         if (mediaType === "tv") {
-            prefetchSeries(tmdbId, Boolean(status));
+            prefetchSeriesAndSeason(tmdbId, Boolean(status));
         }
     };
 
