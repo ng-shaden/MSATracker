@@ -14,7 +14,7 @@ export function TermsAndConditionsPage() {
                 </Typography>
 
                 <Typography variant="body2" color="text.secondary">
-                    Last updated: 26 November 2026
+                    Last updated: 19 December 2026
                 </Typography>
 
                 <Typography variant="body1" color="text.secondary" maxWidth={850}>
@@ -59,7 +59,7 @@ export function TermsAndConditionsPage() {
                         </Typography>
 
                         <Typography variant="body1" color="text.secondary">
-                            - Track viewing progress and completed titles.
+                            - Track viewing progress, including individual episodes of series, and mark titles as completed.
                         </Typography>
 
                         <Typography variant="body1" color="text.secondary">

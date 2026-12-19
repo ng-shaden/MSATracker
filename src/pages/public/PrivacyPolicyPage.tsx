@@ -14,7 +14,7 @@ export function PrivacyPolicyPage() {
                 </Typography>
 
                 <Typography variant="body2" color="text.secondary">
-                    Last updated: 30 November 2026
+                    Last updated: 19 December 2026
                 </Typography>
 
                 <Typography variant="body1" color="text.secondary" maxWidth={850}>
@@ -96,13 +96,17 @@ export function PrivacyPolicyPage() {
                             - Dates associated with adding, starting, or completing a title
                         </Typography>
                         <Typography variant="body1" color="text.secondary">
+                            - Your current season and episode progress for series
+                        </Typography>
+                        <Typography variant="body1" color="text.secondary">
                             - Other media-related preferences and information you provide
                         </Typography>
                     </Box>
 
                     <Typography variant="body1" color="text.secondary">
                         This information allows MSATracker to maintain your
-                        personal media collection and display your viewing progress.
+                        personal media collection and display your viewing progress,
+                        including episode-level progress where provided.
                     </Typography>
 
                     <Typography variant="subtitle1" fontWeight={600}>

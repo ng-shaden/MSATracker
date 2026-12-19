@@ -118,7 +118,8 @@ Deno.serve(async (req) => {
                 first_name,
                 last_name,
                 email,
-                profile_picture
+                profile_picture,
+                deleted_at
             `).eq("user_id", userId).single();
         if (profileError) throw profileError;
 
@@ -155,10 +156,12 @@ Deno.serve(async (req) => {
                     started_at,
                     completed_at,
                     status,
-                        media (
+                    current_season,
+                    current_episode,
+                    media (
                         tmdb_id,
                         media_type
-                        )
+                    )
                 `)
                 .eq("user_id", userId)
                 .order("added_at", {ascending: true})
@@ -176,7 +179,9 @@ Deno.serve(async (req) => {
                 ...item.media,
                 addedAt: item.added_at,
                 startedAt: item.started_at,
-                completedAt: item.completed_at
+                completedAt: item.completed_at,
+                currentSeason: item.current_season,
+                currentEpisode: item.current_episode
             };
             switch (item.status) {
                 case "watchlist":
@@ -202,7 +207,8 @@ Deno.serve(async (req) => {
                 firstName: profile.first_name,
                 lastName: profile.last_name,
                 profilePicture: profile.profile_picture,
-                createdAt: user.created_at
+                createdAt: user.created_at,
+                deletedAt: profile.deleted_at
             },
             preferences,
             favorites: favorites.map((item) => ({

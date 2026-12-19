@@ -27,11 +27,9 @@ export function AboutPage() {
                 </Typography>
 
                 <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign={"justify"}>
-                    Whether you're building a watchlist of titles you want to see, keeping track of what you're
-                    currently
-                    watching, or looking back at everything you've completed, MSATracker brings your media
-                    collection
-                    together in one place.
+                    Whether you're building a watchlist of titles you want to see, tracking your viewing progress down
+                    to individual episodes, or looking back at everything you've completed, MSATracker brings your media
+                    collection together in one place.
                 </Typography>
 
                 <Typography variant="body1" px={{xs: 4, sm: 8, md: 0}} maxWidth={800} textAlign={"justify"}>
