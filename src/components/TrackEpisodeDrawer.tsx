@@ -32,6 +32,8 @@ const desktopPaperSx = {
     maxWidth: "100%",
     overflow: "hidden",
     backgroundImage: "none",
+    borderTopLeftRadius: 32,
+    borderBottomLeftRadius: 32
 } as const;
 
 export function TrackEpisodeDrawer({seriesId, isTracked, open, onClose, onSave}: TrackEpisodeDrawerProps) {
@@ -43,7 +45,8 @@ export function TrackEpisodeDrawer({seriesId, isTracked, open, onClose, onSave}:
         <SwipeableDrawer
             anchor={isMobile ? "bottom" : "right"}
             open={open}
-            onOpen={() => {}}
+            onOpen={() => {
+            }}
             onClose={onClose}
             disableSwipeToOpen
             slotProps={{

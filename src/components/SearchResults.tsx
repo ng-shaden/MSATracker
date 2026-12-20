@@ -26,14 +26,13 @@ export function SearchResults({query}: SearchResultsProps) {
 
     return (
         <>
-            <Stack direction={{xs: "column-reverse", sm: "row"}} alignItems={{xs: "start", sm: "center"}}
-                   spacing={{xs: -1, sm: 2}}>
-                <Typography fontSize={{xs: "2rem", sm: "3rem"}}>
-                    Search Results
-                </Typography>
+            <Stack alignItems="start" spacing={{xs: -1, sm: -2}}>
                 <Typography color="text.secondary" fontSize={{xs: "0.9rem", sm: "1.4rem"}}
                             sx={{position: "relative", top: {xs: 0, sm: 3}}}>
                     '{query}'
+                </Typography>
+                <Typography fontSize={{xs: "2rem", sm: "3rem"}}>
+                    Search Results
                 </Typography>
             </Stack>
 
@@ -43,7 +42,7 @@ export function SearchResults({query}: SearchResultsProps) {
                     borderColor: "secondary.dark",
                     borderWidth: 1,
                     borderRadius: 4,
-                    width: {xs: 180, sm: 280, md: 380}
+                    width: {xs: 180, sm: 280}
                 }}
             />
 
