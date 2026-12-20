@@ -8,6 +8,7 @@ import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
+import TaskAltOutlinedIcon from '@mui/icons-material/TaskAltOutlined';
 
 export function FrontPage() {
     const [expanded, setExpanded] = useState<string | false>();
@@ -18,7 +19,8 @@ export function FrontPage() {
 
     const features = [
         {title: "Discover what's trending", image: "/screenshots/HomePageDesktopScreenshot.png", icon: <HomeOutlinedIcon/>},
-        {title: "Build and track your watchlist", image: "/screenshots/WatchlistPageDesktopScreenshot.png", icon: <BookmarkBorderOutlinedIcon/>},
+        {title: "Build your watchlist", image: "/screenshots/WatchlistPageDesktopScreenshot.png", icon: <BookmarkBorderOutlinedIcon/>},
+        {title: "Track your viewing progress", image: "/screenshots/WatchlistPageDesktopScreenshot.png", icon: <TaskAltOutlinedIcon/>},
         {title: "Save what you've finished", image: "/screenshots/MediaDetailsPageDesktopScreenshot.png", icon: <CheckOutlinedIcon/>},
         {title: 'Personalize your experience', image: "/screenshots/ProfilePageDesktopScreenshot.png", icon: <PersonOutlineOutlinedIcon/>}
     ];
