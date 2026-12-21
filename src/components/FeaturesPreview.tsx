@@ -51,7 +51,7 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
              bgcolor={"background.paper"}>
             <Box sx={{
                 flex: '0 0 auto',
-                width: {xs: '90%', lg: 400, xl: 700},
+                width: {xs: '90%', lg: 400, xl: 600},
                 minHeight: {md: 96},
                 ml: {xs: 0, md: 10, lg: 10},
                 mr: {xs: 0},
@@ -86,7 +86,7 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
                         />
                     </span>
                 </Typography>
-                <Typography variant={"subtitle2"} mt={3} color={"textSecondary"}
+                <Typography variant={"subtitle2"} mt={6} color={"textSecondary"}
                             fontSize={{xs: "0.8rem", sm: "1rem", md: "0.9rem"}}>
                     And more on the way.
                 </Typography>
