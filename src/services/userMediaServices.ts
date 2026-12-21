@@ -18,7 +18,7 @@ const SORT_COLUMN: Record<UserMediaStatus, "added_at" | "started_at" | "complete
 async function getUserMedia(userId: string, media_id: string): Promise<UserMedia | null> {
     const {data, error} = await supabase
         .from("user_media")
-        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode")
+        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode, current_special")
         .eq("user_id", userId)
         .eq("media_id", media_id)
         .maybeSingle();
@@ -34,7 +34,8 @@ async function getUserMedia(userId: string, media_id: string): Promise<UserMedia
         startedAt: data.started_at,
         completedAt: data.completed_at,
         currentSeason: data.current_season,
-        currentEpisode: data.current_episode
+        currentEpisode: data.current_episode,
+        currentSpecial: data.current_special
     };
 }
 
@@ -55,8 +56,9 @@ async function addUserMedia(userMedia: NewUserMediaDto): Promise<UserMedia> {
             completed_at: completedAt,
             current_season: userMedia.currentSeason ?? undefined,
             current_episode: userMedia.currentEpisode ?? undefined,
+            current_special: userMedia.currentSpecial ?? undefined,
         })
-        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode")
+        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode, current_special")
         .single();
 
     if (error) throw error;
@@ -69,11 +71,12 @@ async function addUserMedia(userMedia: NewUserMediaDto): Promise<UserMedia> {
         startedAt: data.started_at,
         completedAt: data.completed_at,
         currentSeason: data.current_season,
-        currentEpisode: data.current_episode
+        currentEpisode: data.current_episode,
+        currentSpecial: data.current_special
     };
 }
 
-async function updateUserMedia(userId: string, mediaId: string, status: UserMediaStatus, currentSeason: number | null | undefined, currentEpisode: number | null | undefined, previous: UserMedia): Promise<UserMedia> {
+async function updateUserMedia(userId: string, mediaId: string, status: UserMediaStatus, currentSeason: number | null | undefined, currentEpisode: number | null | undefined, currentSpecial: number | null | undefined, previous: UserMedia): Promise<UserMedia> {
     const now = new Date().toISOString();
 
     // only keep the first time a media is started and completed
@@ -87,11 +90,12 @@ async function updateUserMedia(userId: string, mediaId: string, status: UserMedi
             started_at: startedAt,
             completed_at: completedAt,
             current_season: currentSeason,
-            current_episode: currentEpisode
+            current_episode: currentEpisode,
+            current_special: currentSpecial
         })
         .eq("user_id", userId)
         .eq("media_id", mediaId)
-        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode")
+        .select("user_id, media_id, status, added_at, started_at, completed_at, current_season, current_episode, current_special")
         .single();
 
     if (error) throw error;
@@ -104,7 +108,8 @@ async function updateUserMedia(userId: string, mediaId: string, status: UserMedi
         startedAt: data.started_at,
         completedAt: data.completed_at,
         currentSeason: data.current_season,
-        currentEpisode: data.current_episode
+        currentEpisode: data.current_episode,
+        currentSpecial: data.current_special
     };
 }
 
@@ -144,8 +149,8 @@ export async function addMediaToList(dto: AddMediaToListDto): Promise<AddMediaTo
     if (userMediaRecord) {
         const progressChanged =
             (dto.currentSeason !== undefined && dto.currentSeason !== userMediaRecord.currentSeason) ||
-            (dto.currentEpisode !== undefined && dto.currentEpisode !== userMediaRecord.currentEpisode);
-
+            (dto.currentEpisode !== undefined && dto.currentEpisode !== userMediaRecord.currentEpisode) ||
+            (dto.currentSpecial !== undefined && dto.currentSpecial !== userMediaRecord.currentSpecial);
 
         // nothing to write: same status and no new progress
         if (userMediaRecord.status === dto.status && !progressChanged) {
@@ -159,6 +164,7 @@ export async function addMediaToList(dto: AddMediaToListDto): Promise<AddMediaTo
             dto.status,
             dto.currentSeason,
             dto.currentEpisode,
+            dto.currentSpecial,
             userMediaRecord
         );
 
@@ -175,6 +181,7 @@ export async function addMediaToList(dto: AddMediaToListDto): Promise<AddMediaTo
         status: dto.status,
         currentSeason: dto.currentSeason,
         currentEpisode: dto.currentEpisode,
+        currentSpecial: dto.currentSpecial
     });
 
     return {
@@ -195,6 +202,7 @@ export async function getUserMediaList(userId: string, status: UserMediaStatus):
             completed_at,
             current_season,
             current_episode,
+            current_special,
             media (
                 media_id,
                 tmdb_id,
@@ -217,7 +225,8 @@ export async function getUserMediaList(userId: string, status: UserMediaStatus):
             startedAt: item.started_at,
             completedAt: item.completed_at,
             currentSeason: item.current_season,
-            currentEpisode: item.current_episode
+            currentEpisode: item.current_episode,
+            currentSpecial: item.current_special
         },
         media: {
             mediaId: item.media.media_id,
@@ -274,6 +283,7 @@ export async function getUserMediaByTmdbId(userId: string, tmdbId: number, media
             completed_at,
             current_season,
             current_episode,
+            current_special,
             media!inner (
                 tmdb_id,
                 media_type
@@ -296,5 +306,6 @@ export async function getUserMediaByTmdbId(userId: string, tmdbId: number, media
         completedAt: data.completed_at,
         currentSeason: data.current_season,
         currentEpisode: data.current_episode,
+        currentSpecial: data.current_special
     }
 }
