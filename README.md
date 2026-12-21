@@ -10,12 +10,14 @@ Discover what to watch next, track what you're watching now, and remember everyt
 
 ![MSATracker Logo Banner](src/assets/images/LogoBanner.png)
 
-|       Page        |                                                    Desktop                                                    |                                                   Mobile                                                    |
-|:-----------------:|:-------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------------------------------:|
-|     **Home**      |         ![MSATracker Home Page Desktop Screenshot](public/screenshots/HomePageDesktopScreenshot.png)          |         ![MSATracker Home Page Mobile Screenshot](public/screenshots/HomePageMobileScreenshot.png)          |
-|   **Watchlist**   |    ![MSATracker Watchlist Page Desktop Screenshot](public/screenshots/WatchlistPageDesktopScreenshot.png)     |    ![MSATracker Watchlist Page Mobile Screenshot](public/screenshots/WatchlistPageMobileScreenshot.png)     |
-| **Media Details** | ![MSATracker Media Details Page Desktop Screenshot](public/screenshots/MediaDetailsPageDesktopScreenshot.png) | ![MSATracker Media Details Page Mobile Screenshot](public/screenshots/MediaDetailsPageMobileScreenshot.png) |
-|    **Profile**    |      ![MSATracker Profile Page Desktop Screenshot](public/screenshots/ProfilePageDesktopScreenshot.png)       |      ![MSATracker Profile Page Mobile Screenshot](public/screenshots/ProfilePageMobileScreenshot.png)       |
+|         Page         |                                                    Desktop                                                    |                                                   Mobile                                                    |
+|:--------------------:|:-------------------------------------------------------------------------------------------------------------:|:-----------------------------------------------------------------------------------------------------------:|
+|       **Home**       |         ![MSATracker Home Page Desktop Screenshot](public/screenshots/HomePageDesktopScreenshot.png)          |         ![MSATracker Home Page Mobile Screenshot](public/screenshots/HomePageMobileScreenshot.png)          |
+|    **Watchlist**     |    ![MSATracker Watchlist Page Desktop Screenshot](public/screenshots/WatchlistPageDesktopScreenshot.png)     |    ![MSATracker Watchlist Page Mobile Screenshot](public/screenshots/WatchlistPageMobileScreenshot.png)     |
+| **Episode Tracking** |     ![MSATracker Track Episode Desktop Screenshot](public/screenshots/TrackEpisodeDesktopScreenshot.png)      |     ![MSATracker Track Episode Mobile Screenshot](public/screenshots/TrackEpisodeMobileScreenshot.png)      |
+|    **Completed**     |    ![MSATracker Completed Page Desktop Screenshot](public/screenshots/CompletedPageDesktopScreenshot.png)     |    ![MSATracker Completed Page Mobile Screenshot](public/screenshots/CompletedPageMobileScreenshot.png)     |
+|  **Media Details**   | ![MSATracker Media Details Page Desktop Screenshot](public/screenshots/MediaDetailsPageDesktopScreenshot.png) | ![MSATracker Media Details Page Mobile Screenshot](public/screenshots/MediaDetailsPageMobileScreenshot.png) |
+|     **Profile**      |      ![MSATracker Profile Page Desktop Screenshot](public/screenshots/ProfilePageDesktopScreenshot.png)       |      ![MSATracker Profile Page Mobile Screenshot](public/screenshots/ProfilePageMobileScreenshot.png)       |
 
 </div>
 
@@ -38,6 +40,7 @@ technologies and turn an idea into a fully functional application.
 | **Currently Watching**          | Manage everything you're in the middle of.         |
 | **Completed**                   | Keep a record of what you've finished.             |
 | **Media Details**               | Descriptions, ratings, release dates and more.     |
+| **Episode Tracking**            | Keep track of your viewing progress for series.    |
 | **Profile and Personalization** | Manage your account and tweak display preferences. |
 
 ## Tech Stack
@@ -52,6 +55,10 @@ technologies and turn an idea into a fully functional application.
 ![TMDB](https://img.shields.io/badge/TMDB-01B4E4?style=for-the-badge&logo=themoviedatabase&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![Upstash](https://img.shields.io/badge/Upstash-black?style=for-the-badge&logo=upstash)
+![Cloudflare](https://img.shields.io/badge/Resend-white?style=for-the-badge&logo=resend&logoColor=black)
+![Docker](https://img.shields.io/badge/docker-5E6EF6?style=for-the-badge&logo=docker&logoColor=black)
 
 ## Getting Started
 

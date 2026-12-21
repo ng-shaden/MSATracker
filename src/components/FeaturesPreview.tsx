@@ -14,8 +14,12 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
 
     // The wheel handler is attached once, so it reads the latest values from refs
     const activeRef = useRef(0);
-    activeRef.current = active;
+
     const lastIndex = features.length - 1;
+
+    useEffect(() => {
+        activeRef.current = active;
+    }, [active]);
 
     // Wheel => next/prev (native listener so preventDefault works).
     // At the first/last card we let the page scroll normally, so the section isn't a scroll trap.
@@ -43,6 +47,7 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
     return (
         <Box ref={wrap} display={"flex"} flexDirection={{xs: 'column', lg: 'row'}}
              alignItems={"center"} height={{sm: 1000, lg: 600}} justifyContent="space-around" gap={{xs: 5, lg: 0}}
+             py={{xs: 6, sm: 0}}
              bgcolor={"background.paper"}>
             <Box sx={{
                 flex: '0 0 auto',
@@ -54,18 +59,32 @@ export default function FeaturesPreview({features}: FeaturesPreviewProps) {
             }}>
                 <Typography variant={"h4"} fontSize={{xs: "1.5rem", sm: "2.1rem", md: "2.1rem"}}>Features</Typography>
                 <Typography variant={"h3"} fontSize={{xs: "2rem", sm: "3rem", md: "3rem"}}
-                            style={{fontWeight: 600, minHeight: 48}}>
-                    <TextType
-                        key={active} // remount => types the new title
-                        text={features[active]?.title ?? ''}
-                        loop={false}
-                        typingSpeed={75}
-                        typeEffect="fade"
-                        mistakes={0}
-                        cursorStyle="bar"
-                        cursorGlide
-                        showCursor
-                    />
+                            style={{fontWeight: 600, display: 'grid'}}
+                >
+                    {/* Ghost titles: invisible, but they reserve the tallest possible height */}
+                    {features.map((f, i) => (
+                        <span
+                            key={i}
+                            aria-hidden="true"
+                            style={{gridArea: '1 / 1', visibility: 'hidden', pointerEvents: 'none'}}
+                        >
+                        {f.title}
+                        </span>
+                    ))}
+
+                    <span style={{gridArea: '1 / 1'}}>
+                        <TextType
+                            key={active} // remount => types the new title
+                            text={features[active]?.title ?? ''}
+                            loop={false}
+                            typingSpeed={75}
+                            typeEffect="fade"
+                            mistakes={0}
+                            cursorStyle="bar"
+                            cursorGlide
+                            showCursor
+                        />
+                    </span>
                 </Typography>
                 <Typography variant={"subtitle2"} mt={3} color={"textSecondary"}
                             fontSize={{xs: "0.8rem", sm: "1rem", md: "0.9rem"}}>

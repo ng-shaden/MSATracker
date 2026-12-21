@@ -9,6 +9,7 @@ import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlin
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 import TaskAltOutlinedIcon from '@mui/icons-material/TaskAltOutlined';
+import ThumbsUpDownOutlinedIcon from '@mui/icons-material/ThumbsUpDownOutlined';
 
 export function FrontPage() {
     const [expanded, setExpanded] = useState<string | false>();
@@ -20,8 +21,9 @@ export function FrontPage() {
     const features = [
         {title: "Discover what's trending", image: "/screenshots/HomePageDesktopScreenshot.png", icon: <HomeOutlinedIcon/>},
         {title: "Build your watchlist", image: "/screenshots/WatchlistPageDesktopScreenshot.png", icon: <BookmarkBorderOutlinedIcon/>},
-        {title: "Track your viewing progress", image: "/screenshots/WatchlistPageDesktopScreenshot.png", icon: <TaskAltOutlinedIcon/>},
-        {title: "Save what you've finished", image: "/screenshots/MediaDetailsPageDesktopScreenshot.png", icon: <CheckOutlinedIcon/>},
+        {title: "Track your viewing progress", image: "/screenshots/TrackEpisodeDesktopScreenshot.png", icon: <TaskAltOutlinedIcon/>},
+        {title: "Save what you've finished", image: "/screenshots/CompletedPageDesktopScreenshot.png", icon: <CheckOutlinedIcon/>},
+        {title: "View media details", image: "/screenshots/MediaDetailsPageDesktopScreenshot.png", icon: <ThumbsUpDownOutlinedIcon/>},
         {title: 'Personalize your experience', image: "/screenshots/ProfilePageDesktopScreenshot.png", icon: <PersonOutlineOutlinedIcon/>}
     ];
 

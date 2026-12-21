@@ -15,8 +15,8 @@ import {
     type ReactElement,
     type ReactNode
 } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { BeachIcon, BridgeIcon, CloudIcon, SunsetIcon } from '@hugeicons/core-free-icons';
+import {HugeiconsIcon} from '@hugeicons/react';
+import {BeachIcon, BridgeIcon, CloudIcon, SunsetIcon} from '@hugeicons/core-free-icons';
 import './CardSwap.css';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -197,22 +197,22 @@ const DEFAULT_ITEMS: CardSwapItem[] = [
     {
         title: 'Golden hour',
         image: 'https://images.unsplash.com/photo-1514519334989-3d5c8b1a9f91?w=900&q=80&auto=format&fit=crop',
-        icon: <HugeiconsIcon icon={SunsetIcon} size={14} strokeWidth={1.8} />
+        icon: <HugeiconsIcon icon={SunsetIcon} size={14} strokeWidth={1.8}/>
     },
     {
         title: 'Black beach',
         image: 'https://images.unsplash.com/photo-1511300636408-a63a89df3482?w=900&q=80&auto=format&fit=crop',
-        icon: <HugeiconsIcon icon={BeachIcon} size={14} strokeWidth={1.8} />
+        icon: <HugeiconsIcon icon={BeachIcon} size={14} strokeWidth={1.8}/>
     },
     {
         title: 'Steel arches',
         image: 'https://images.unsplash.com/photo-1520930528075-4ea5ead759f5?w=900&q=80&auto=format&fit=crop',
-        icon: <HugeiconsIcon icon={BridgeIcon} size={14} strokeWidth={1.8} />
+        icon: <HugeiconsIcon icon={BridgeIcon} size={14} strokeWidth={1.8}/>
     },
     {
         title: 'Pink drift',
         image: 'https://images.unsplash.com/photo-1778849097774-0ab2a873a858?w=900&q=80&auto=format&fit=crop',
-        icon: <HugeiconsIcon icon={CloudIcon} size={14} strokeWidth={1.8} />
+        icon: <HugeiconsIcon icon={CloudIcon} size={14} strokeWidth={1.8}/>
     }
 ];
 
@@ -221,7 +221,7 @@ const TAU = Math.PI * 2;
 const STEP = 1 / 240;
 const PAD = 32;
 const AXES: Axis[] = ['x', 'y', 'z', 'r', 'p'];
-const DOWN: Vec = { x: 0, y: 1 };
+const DOWN: Vec = {x: 0, y: 1};
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -262,15 +262,15 @@ const stackBounds = ({
     };
 };
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(({ customClass, className, children, ...rest }, ref) => (
+export const Card = forwardRef<HTMLDivElement, CardProps>(({customClass, className, children, ...rest}, ref) => (
     <div ref={ref} {...rest} className={['card-swap-card', customClass, className].filter(Boolean).join(' ')}>
         {children}
-        <span className="card-swap-card-rim" aria-hidden="true" />
+        <span className="card-swap-card-rim" aria-hidden="true"/>
     </div>
 ));
 Card.displayName = 'Card';
 
-const ItemCard = ({ item }: { item: CardSwapItem }) => (
+const ItemCard = ({item}: { item: CardSwapItem }) => (
     <Card>
         <div className="card-swap-item">
             {(item.icon || item.title) && (
@@ -281,7 +281,7 @@ const ItemCard = ({ item }: { item: CardSwapItem }) => (
             )}
             {item.image && (
                 <div className="card-swap-media">
-                    <img src={item.image} alt={item.alt ?? item.title ?? ''} draggable={false} />
+                    <img src={item.image} alt={item.alt ?? item.title ?? ''} draggable={false}/>
                 </div>
             )}
         </div>
@@ -329,7 +329,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
             const custom = Children.toArray(children).filter(isValidElement);
             if (custom.length) return custom;
             return (items?.length ? items : DEFAULT_ITEMS).map((item, index) => (
-                <ItemCard key={`${item.title ?? 'card'}-${index}`} item={item} />
+                <ItemCard key={`${item.title ?? 'card'}-${index}`} item={item}/>
             ));
         }, [children, items]);
         const count = cards.length;
@@ -392,7 +392,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
             const s0 = settingsRef.current;
 
             const deck = Array.from(
-                { length: count },
+                {length: count},
                 (_, index): DeckCard => ({
                     el: slotRefs.current[index],
                     shade: shadeRefs.current[index],
@@ -402,7 +402,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                     hold: 0,
                     nudge: 0,
                     phase: 'rest',
-                    dir: { x: 0, y: 1 },
+                    dir: {x: 0, y: 1},
                     tilt: 0,
                     top: 0,
                     under: false,
@@ -411,7 +411,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                     z: 0,
                     r: 0,
                     p: 0,
-                    v: { x: 0, y: 0, z: 0, r: 0, p: 0 }
+                    v: {x: 0, y: 0, z: 0, r: 0, p: 0}
                 })
             );
             const state: EngineState = {
@@ -442,7 +442,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
             const slot = (position: number, s: Settings): Pose => {
                 const q = Math.min(position, s.visible);
                 const spread = 1 + state.spread;
-                return { x: q * s.dx * spread, y: -q * s.dy * spread, z: -q * s.dz, r: 0, p: q };
+                return {x: q * s.dx * spread, y: -q * s.dy * spread, z: -q * s.dz, r: 0, p: q};
             };
 
             const clearance = (s: Settings, dir: Vec) => Math.abs(dir.x) * s.width + Math.abs(dir.y) * s.height + 12;
@@ -451,11 +451,17 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                 if (card.phase === 'exit') {
                     const base = slot(0, s);
                     const reach = clearance(s, card.dir) * 1.3;
-                    return { x: base.x + card.dir.x * reach, y: base.y + card.dir.y * reach, z: base.z, r: card.tilt, p: 0 };
+                    return {
+                        x: base.x + card.dir.x * reach,
+                        y: base.y + card.dir.y * reach,
+                        z: base.z,
+                        r: card.tilt,
+                        p: 0
+                    };
                 }
                 if (card.phase === 'enter') {
                     const base = slot(0, s);
-                    return { x: base.x, y: base.y + clearance(s, DOWN) * 1.3, z: base.z, r: 0, p: card.p };
+                    return {x: base.x, y: base.y + clearance(s, DOWN) * 1.3, z: base.z, r: 0, p: card.p};
                 }
                 const position = (time < card.hold ? card.from : card.pos) + card.nudge;
                 return slot(Math.max(0, position), s);
@@ -468,7 +474,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
             };
 
             const write = (card: DeckCard, s: Settings) => {
-                const { el, shade } = card;
+                const {el, shade} = card;
                 if (!el) return;
                 el.style.transform = `translate3d(${card.x.toFixed(2)}px, ${card.y.toFixed(2)}px, ${card.z.toFixed(2)}px) rotate(${card.r.toFixed(3)}deg) skewY(${s.skew}deg)`;
                 el.style.zIndex = String(layerOf(card));
@@ -691,7 +697,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
 
             const local = (event: PointerEvent) => {
                 const box = root.getBoundingClientRect();
-                return { x: event.clientX - box.left, y: event.clientY - box.top, w: box.width, h: box.height };
+                return {x: event.clientX - box.left, y: event.clientY - box.top, w: box.width, h: box.height};
             };
 
             const onMove = (event: PointerEvent) => {
@@ -720,7 +726,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                     state.dragged = true;
                     const card = deck[drag.index];
                     card.phase = 'drag';
-                    card.v = { x: 0, y: 0, z: 0, r: 0, p: 0 };
+                    card.v = {x: 0, y: 0, z: 0, r: 0, p: 0};
                     root.setPointerCapture?.(event.pointerId);
                     root.style.cursor = 'grabbing';
                 }
@@ -732,7 +738,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                 card.r = clamp(dx * 0.035, -9, 9);
                 card.p = 0;
                 const time = performance.now();
-                drag.samples.push({ x: card.x, y: card.y, t: time });
+                drag.samples.push({x: card.x, y: card.y, t: time});
                 while (drag.samples.length > 2 && time - drag.samples[0].t > 90) drag.samples.shift();
                 const progress = clamp(Math.hypot(dx, dy) / (Math.min(s.width, s.height) * 0.3), 0, 1);
                 const next = deck[state.order[1]];
@@ -788,19 +794,19 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                 const span = first && lastSample ? Math.max(0.016, (lastSample.t - first.t) / 1000) : 1;
                 const velocity =
                     first && lastSample && lastSample !== first
-                        ? { x: (lastSample.x - first.x) / span, y: (lastSample.y - first.y) / span }
-                        : { x: 0, y: 0 };
-                const offset = { x: card.x - base.x, y: card.y - base.y };
+                        ? {x: (lastSample.x - first.x) / span, y: (lastSample.y - first.y) / span}
+                        : {x: 0, y: 0};
+                const offset = {x: card.x - base.x, y: card.y - base.y};
                 const distance = Math.hypot(offset.x, offset.y);
                 const fling = Math.hypot(velocity.x, velocity.y);
                 const next = deck[state.order[1]];
                 if (next) next.nudge = 0;
                 if (event.type !== 'pointercancel' && (distance > Math.min(s.width, s.height) * 0.3 || fling > 700)) {
-                    const aim = { x: offset.x + velocity.x * 0.12, y: offset.y + velocity.y * 0.12 };
+                    const aim = {x: offset.x + velocity.x * 0.12, y: offset.y + velocity.y * 0.12};
                     const length = Math.hypot(aim.x, aim.y) || 1;
                     card.phase = 'rest';
                     shift(1, {
-                        dir: { x: aim.x / length, y: aim.y / length },
+                        dir: {x: aim.x / length, y: aim.y / length},
                         tilt: card.r,
                         velocity
                     });
@@ -856,7 +862,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                     card.from = 0;
                     card.hold = now + (card.pos * 70) / s0.speed;
                 });
-                stage.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+                stage.animate?.([{opacity: 0}, {opacity: 1}], {duration: 420, easing: 'ease-out'});
             } else {
                 deck.forEach(card => {
                     Object.assign(card, slot(card.pos, s0));
@@ -938,7 +944,7 @@ const CardSwap = forwardRef<CardSwapHandle, CardSwapProps>(
                 onKeyDown={onKeyDown}
             >
                 <div className="card-swap-sizer" aria-hidden="true">
-                    <span />
+                    <span/>
                 </div>
                 <div ref={stageRef} className="card-swap-stage">
                     {cards.map((card, index) => (
