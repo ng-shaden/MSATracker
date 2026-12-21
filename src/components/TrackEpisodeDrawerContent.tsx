@@ -39,18 +39,28 @@ export function TrackEpisodeDrawerContent({
     const {user} = UserAuth();
     const {userMedia, isLoadingUserMedia} = useGetUserMediaByTmdbId(seriesId, "series", open && isTracked);
     const [viewSeason, setViewSeason] = useState<number | null>(null);
-    const [pendingProgress, setPendingProgress] = useState<{ season: number; episode: number } | null>(null);
+
+    const [pendingProgress, setPendingProgress] = useState<{
+        season: number;
+        episode: number;
+        special: number
+    } | null>(null);
 
     const seasons = (series?.seasons ?? []); // with specials included
     const savedProgress = {
         season: userMedia?.currentSeason ?? seasons.find(season => season.season_number === 1)?.season_number ?? seasons[0]?.season_number ?? 1, // initial data = saved season from userMedia else look for season 1, fallback: First season returned by TMDB.
         episode: userMedia?.currentEpisode ?? 0, // 0 = nothing watched yet
+        special: userMedia?.currentSpecial ?? 0,
     };
 
     const selectedSeason = viewSeason ?? savedProgress.season; // season shown in the UI
     const {season, seasonError, refetchSeason} = useGetSeason(seriesId, selectedSeason, open && !isLoadingUserMedia);
 
     const progress = pendingProgress ?? savedProgress; // where the user is up to
+    const mainChanged = progress.season !== savedProgress.season || progress.episode !== savedProgress.episode;
+
+    const isSpecials = selectedSeason === 0;
+    const lastWatchedHere = isSpecials ? progress.special : progress.season === selectedSeason ? progress.episode : 0;     // last watched episode within the season on screen
 
     // specials (season 0) aren't part of the progress position, so leave them out
     const trackedSeasons = seasons.filter((s) => s.season_number > 0);
@@ -65,10 +75,15 @@ export function TrackEpisodeDrawerContent({
     const seasonSelectValue: number | "" = seasons.length > 0 ? selectedSeason : "";
 
     const episodeSelectValue =
-        progress.season === selectedSeason &&
-        season?.episodes.some((e) => e.episode_number === progress.episode)
-            ? progress.episode
-            : "";
+        season?.episodes.some((e) => e.episode_number === lastWatchedHere) ? lastWatchedHere : "";
+
+    const setWatchedUpTo = (episode: number) => {
+        setPendingProgress(
+            isSpecials
+                ? {...progress, special: episode}
+                : {...progress, season: selectedSeason, episode},
+        );
+    };
 
     const handleSeasonChange = (event: SelectChangeEvent<number | "">) => {
         setViewSeason(Number(event.target.value));
@@ -76,24 +91,16 @@ export function TrackEpisodeDrawerContent({
 
     const handleEpisodeChange = (event: SelectChangeEvent<number | "">) => {
         const episode = Number(event.target.value);
-        if (!episode) return;
-        setPendingProgress({season: selectedSeason, episode});
+        if (episode) setWatchedUpTo(episode);
     };
 
     const handleEpisodeCheckboxChange = (episodeNumber: number) => {
-        if (selectedSeason === 0) return;
-        const isLastWatched = progress.season === selectedSeason && progress.episode === episodeNumber;
-
-        setPendingProgress({
-            season: selectedSeason,
-            episode: isLastWatched ? episodeNumber - 1 : episodeNumber,
-        });
+        setWatchedUpTo(lastWatchedHere === episodeNumber ? episodeNumber - 1 : episodeNumber);
     };
 
     const isWatched = (episodeNumber: number) =>
-        selectedSeason !== 0 &&
-        (selectedSeason < progress.season ||
-            (selectedSeason === progress.season && episodeNumber <= progress.episode));
+        episodeNumber <= lastWatchedHere ||
+        (!isSpecials && selectedSeason < progress.season);
 
     const handleSave = () => {
         if (!user) return;
@@ -103,9 +110,11 @@ export function TrackEpisodeDrawerContent({
                 userId: user.userId,
                 tmdbId: seriesId,
                 mediaType: "series",
-                status: "currently_watching",
+                // ticking off only a special shouldn't move a completed show back
+                status: !mainChanged && userMedia ? userMedia.status : "currently_watching",
                 currentSeason: progress.season,
                 currentEpisode: progress.episode,
+                currentSpecial: progress.special,
             },
             {onSuccess: onSave},
         );
@@ -177,7 +186,6 @@ export function TrackEpisodeDrawerContent({
                     onToggle={handleEpisodeCheckboxChange}
                 />
             </Box>
-
 
             <EpisodeProgressBar watched={watchedEpisodes} total={totalEpisodes}/>
 

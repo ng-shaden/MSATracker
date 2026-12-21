@@ -11,6 +11,7 @@ export type UserMedia = {
     startedAt?: string | null
     currentSeason?: number | null;
     currentEpisode?: number | null;
+    currentSpecial?: number | null;
 }
 
 export type NewUserMediaDto = Omit<UserMedia, "addedAt" | "completedAt">;
@@ -22,9 +23,10 @@ export type AddMediaToListDto = {
     status: UserMediaStatus;
     currentSeason?: number | null;
     currentEpisode?: number | null;
+    currentSpecial?: number | null;
 };
 
-export type UserMediaItem  = {
+export type UserMediaItem = {
     userMedia: UserMedia;
     media: Media;
 };
