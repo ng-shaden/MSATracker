@@ -60,7 +60,6 @@ export function EpisodeGrid({episodes, isLoading, hasError, onRetry, isWatched, 
                 <FormControlLabel
                     key={ep.id}
                     control={
-                        // TODO handle specials as something separate (maybe another column current_specials)
                         <Checkbox
                             icon={<CheckCircleOutlinedIcon/>}
                             checkedIcon={<DoneOutlinedIcon color="secondary"/>}
