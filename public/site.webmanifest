@@ -53,6 +53,12 @@
         "src": "/icons/web-app-manifest-512x512.png",
         "sizes": "512x512",
         "type": "image/png"
+      },
+      {
+        "src": "/icons/android-chrome-512x512-maskable.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
       }
     ],
     "theme_color":"#0D0E0E",
