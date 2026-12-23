@@ -44,7 +44,7 @@ export function MediaStatusMenu({
     const {removeMediaFromList} = useRemoveMediaFromList();
     const appMediaType = mediaType === "movie" ? "movie" : "series";
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const {showHint, dismissHint, snoozeHint} = useOneTimeHint("track-episodes")
+    const {showHint, dismissHint/*, snoozeHint*/} = useOneTimeHint("track-episodes")
     const [menuSettled, setMenuSettled] = useState(false);
 
     const longPress = useLongPress(() => {
