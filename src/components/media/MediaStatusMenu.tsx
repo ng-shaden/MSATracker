@@ -1,9 +1,6 @@
 import {
     IconButton,
-    ListItemIcon,
-    ListItemText,
     Menu,
-    MenuItem,
 } from "@mui/material";
 import type {SxProps, Theme} from "@mui/material";
 import {useState, type MouseEvent} from "react";
@@ -19,6 +16,9 @@ import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined
 import {useLongPress} from "../../hooks/UseLongPress.ts";
 import {TrackEpisodeDrawer} from "../TrackEpisodeDrawer.tsx";
 import {usePrefetchSeries} from "../../hooks/UseTMDBs.ts";
+import {useOneTimeHint} from "../../hooks/UseOneTimeHint.tsx";
+import {MediaStatusMenuItem} from "./MediaStatusMenuItem.tsx";
+import {Hint} from "../Hint.tsx";
 
 interface MediaStatusMenuProps {
     tmdbId: number;
@@ -44,30 +44,31 @@ export function MediaStatusMenu({
     const {removeMediaFromList} = useRemoveMediaFromList();
     const appMediaType = mediaType === "movie" ? "movie" : "series";
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const {showHint, dismissHint, snoozeHint} = useOneTimeHint("track-episodes")
+    const [menuSettled, setMenuSettled] = useState(false);
 
     const longPress = useLongPress(() => {
         if (appMediaType === "movie") return;
         setAnchorEl(null);     // close the menu
         setDrawerOpen(true);
+        dismissHint();
     });
+
+    const closeMenu = () => {
+        setAnchorEl(null);
+        // snoozeHint(); // TODO uncomment closed without "Got it": hide until this tab closes
+    };
 
     const handleRemove = () => {
         if (!user) return;
         removeMediaFromList({tmdbId, mediaType: appMediaType});
-        setAnchorEl(null);
+        closeMenu();
     };
 
     const handleStatusChange = (newStatus: UserMediaStatus) => {
         if (!user) return;
-
-        addMediaToList({
-            userId: user.userId,
-            tmdbId,
-            mediaType: appMediaType,
-            status: newStatus,
-        });
-
-        setAnchorEl(null);
+        addMediaToList({userId: user.userId, tmdbId, mediaType: appMediaType, status: newStatus,});
+        closeMenu();
     };
 
     const handleOpenMenu = (event: MouseEvent<HTMLElement>) => {
@@ -77,24 +78,6 @@ export function MediaStatusMenu({
         }
     };
 
-    const menuItems = [
-        {
-            status: "watchlist" as const,
-            label: "Add to Watchlist",
-            icon: <BookmarkBorderOutlinedIcon fontSize="small"/>,
-        },
-        {
-            status: "currently_watching" as const,
-            label: "Set as Currently Watching",
-            icon: <OndemandVideoOutlinedIcon fontSize="small"/>,
-        },
-        {
-            status: "completed" as const,
-            label: "Mark as Completed",
-            icon: <CheckOutlinedIcon fontSize="small"/>,
-        },
-    ];
-
     const StatusIcon =
         status === "watchlist"
             ? BookmarkBorderOutlinedIcon
@@ -103,6 +86,12 @@ export function MediaStatusMenu({
                 : status === "completed"
                     ? CheckOutlinedIcon
                     : AddIcon;
+
+    const STATUS_ITEMS = [
+        {status: "watchlist" as const, label: "Add to Watchlist", icon: <BookmarkBorderOutlinedIcon fontSize="small"/>},
+        {status: "currently_watching" as const, label: "Set as Watching", icon: <OndemandVideoOutlinedIcon fontSize="small"/>},
+        {status: "completed" as const, label: "Mark as Completed", icon: <CheckOutlinedIcon fontSize="small"/>},
+    ];
 
     return (
         <>
@@ -130,110 +119,70 @@ export function MediaStatusMenu({
             </IconButton>
 
             <Menu
+                transitionDuration={0}
                 anchorEl={anchorEl}
                 open={isMenuOpen}
-                onClose={() => setAnchorEl(null)}
+                onClose={closeMenu}
                 slotProps={{
+                    transition: {
+                        onEntered: () => setMenuSettled(true),   // animation finished
+                        onExited: () => setMenuSettled(false),   // reset for next open
+                    },
                     paper: {
                         elevation: 3,
-                        sx: {
-                            border: 1,
-                            borderColor: "divider",
-                            borderRadius: 2,
-                        },
+                        sx: {border: 1, borderColor: "divider", borderRadius: 2,},
                     },
                     list: {
                         sx: {
                             p: 0.5,
                             display: "flex",
-                            flexDirection: personalPreferences.showExtraLabels
-                                ? "column"
-                                : "row",
+                            flexDirection: personalPreferences.showExtraLabels ? "column" : "row",
                         },
                     },
                 }}
             >
-                {menuItems.map((item) => {
-                    const isCurrentlyWatching = item.status === "currently_watching";
+                {STATUS_ITEMS.map((item) => {
+                    const isWatching = item.status === "currently_watching";
 
-                    return (
-                        <MenuItem
+                    const menuItem = (
+                        <MediaStatusMenuItem
                             key={item.status}
-                            {...(isCurrentlyWatching ? longPress.handlers : {})}
+                            icon={item.icon}
+                            label={item.label}
+                            showLabel={personalPreferences.showExtraLabels}
+                            {...(isWatching ? longPress.handlers : {})}
                             onClick={() => {
-                                if (isCurrentlyWatching && longPress.wasLongPress()) return;
+                                if (isWatching && longPress.wasLongPress()) return;
                                 handleStatusChange(item.status);
                             }}
-                            sx={{
-                                px: personalPreferences.showExtraLabels ? 2 : 1,
-                                border: "1px solid transparent",
-                                transition:
-                                    "background-color 250ms ease, color 250ms ease",
-                                "&:hover": {
-                                    bgcolor: "#211819",
-                                    color: "secondary.main",
-                                    border: "1px solid",
-                                    borderColor: "secondary.dark",
-                                    borderRadius: 2,
-                                },
-                                "&:hover .MuiListItemIcon-root": {
-                                    color: "secondary.main",
-                                },
-                            }}
-                        >
-                            <ListItemIcon
-                                sx={{
-                                    minWidth: personalPreferences.showExtraLabels
-                                        ? 40
-                                        : 0,
-                                    justifyContent: personalPreferences.showExtraLabels
-                                        ? "flex-start"
-                                        : "center",
-                                }}
-                            >
-                                {item.icon}
-                            </ListItemIcon>
+                        />
+                    );
 
-                            {personalPreferences.showExtraLabels && (
-                                <ListItemText primary={item.label}/>
-                            )}
-                        </MenuItem>
-                    )
+                    if (!isWatching) return menuItem;
+
+                    return (
+                        <Hint
+                            key={item.status}
+                            open={isMenuOpen && menuSettled && showHint && appMediaType === "series"}
+                            onDismiss={dismissHint}
+                            placement={personalPreferences.showExtraLabels ? "left" : "top"}
+                        >
+                            {menuItem}
+                        </Hint>
+                    );
                 })}
-                {status && (
-                    <MenuItem
-                        onClick={handleRemove}
-                        sx={{
-                            px: personalPreferences.showExtraLabels ? 2 : 1,
-                            border: "1px solid transparent",
-                            color: "error.main",
-                            "&:hover": {
-                                bgcolor: "error.dark",
-                                color: "common.white",
-                                border: "1px solid",
-                                borderColor: "error.main",
-                                borderRadius: 2,
-                            },
-                        }}
-                    >
-                        <ListItemIcon
-                            sx={{
-                                minWidth: personalPreferences.showExtraLabels ? 40 : 0,
-                                justifyContent: personalPreferences.showExtraLabels
-                                    ? "flex-start"
-                                    : "center",
-                                color: "inherit",
-                            }}
-                        >
-                            <DeleteOutlineOutlinedIcon fontSize="small"/>
-                        </ListItemIcon>
 
-                        {personalPreferences.showExtraLabels && (
-                            <ListItemText primary="Remove from List"/>
-                        )}
-                    </MenuItem>
+                {status && (
+                    <MediaStatusMenuItem
+                        icon={<DeleteOutlineOutlinedIcon fontSize="small"/>}
+                        label="Remove from List"
+                        showLabel={personalPreferences.showExtraLabels}
+                        onClick={handleRemove}
+                        danger
+                    />
                 )}
             </Menu>
+
             {mediaType === "tv" && (
                 <TrackEpisodeDrawer
                     seriesId={tmdbId}
