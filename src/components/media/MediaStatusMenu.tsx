@@ -44,7 +44,7 @@ export function MediaStatusMenu({
     const {removeMediaFromList} = useRemoveMediaFromList();
     const appMediaType = mediaType === "movie" ? "movie" : "series";
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const {showHint, dismissHint/*, snoozeHint*/} = useOneTimeHint("track-episodes")
+    const {showHint, dismissHint, snoozeHint} = useOneTimeHint("track-episodes")
     const [menuSettled, setMenuSettled] = useState(false);
 
     const longPress = useLongPress(() => {
@@ -56,7 +56,7 @@ export function MediaStatusMenu({
 
     const closeMenu = () => {
         setAnchorEl(null);
-        // snoozeHint(); // TODO uncomment closed without "Got it": hide until this tab closes
+        snoozeHint(); // closed without "Got it": hide until this tab closes
     };
 
     const handleRemove = () => {
@@ -165,7 +165,6 @@ export function MediaStatusMenu({
                             key={item.status}
                             open={isMenuOpen && menuSettled && showHint && appMediaType === "series"}
                             onDismiss={dismissHint}
-                            placement={personalPreferences.showExtraLabels ? "left" : "top"}
                         >
                             {menuItem}
                         </Hint>

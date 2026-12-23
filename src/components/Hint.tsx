@@ -1,16 +1,20 @@
-import {Box, Button, Typography} from "@mui/material";
+import {Box, Button, Typography, useMediaQuery, useTheme} from "@mui/material";
 import Tooltip from "@mui/material/Tooltip";
 import type {ReactElement} from "react";
-import {type PopperProps} from "@mui/material/Popper";
+import {usePersonalPreferences} from "../hooks/UsePersonalPreferences.ts";
 
 interface HintProps {
     open: boolean;
     onDismiss: () => void;
-    placement: PopperProps['placement']
     children: ReactElement;
 }
 
-export function Hint({open, onDismiss, placement, children}: HintProps) {
+export function Hint({open, onDismiss, children}: HintProps) {
+    const {personalPreferences} = usePersonalPreferences()
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+    const placement = isMobile || !personalPreferences.showExtraLabels ? "top" : "left"
     return (
         <Tooltip
             open={open}
@@ -45,25 +49,6 @@ export function Hint({open, onDismiss, placement, children}: HintProps) {
                     },
                 },
                 arrow: {sx: {color: "secondary.dark", fontSize: 20}},
-                // popper: { TODO check if needed
-                //     modifiers: [
-                //         {
-                //             name: "flip",
-                //             options: {
-                //                 boundary: "viewport",
-                //                 padding: 8,
-                //             },
-                //         },
-                //         {
-                //             name: "preventOverflow",
-                //             options: {
-                //                 boundary: "viewport",
-                //                 padding: 8,
-                //                 altAxis: true,
-                //             },
-                //         },
-                //     ],
-                // },
             }}
         >
             {children}

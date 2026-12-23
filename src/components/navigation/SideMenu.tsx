@@ -37,7 +37,6 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
                     open={open}
                     onClose={() => setOpen(false)}
                     sx={{
-                        // display: {xs: "block", md: "none"}, TODO check if still needed
                         "& .MuiDrawer-paper": {
                             width: drawerWidth,
                             boxSizing: "border-box",
@@ -57,7 +56,6 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
                     variant="permanent"
                     open={open}
                     sx={{
-                        // display: {xs: "none", md: "block"},
                         width: open ? drawerWidth : collapsedDrawerWidth,
                         flexShrink: 0,
                         '& .MuiDrawer-paper': {
