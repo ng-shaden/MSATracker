@@ -41,7 +41,7 @@ export default function PublicLayout() {
                 </Stack>
             </Box>
             <Outlet/>
-            <Footer brandName={"msatracker"}/>
+            <Footer brandName={"MSATracker"}/>
         </Box>
     );
 }

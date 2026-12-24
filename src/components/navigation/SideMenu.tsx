@@ -1,5 +1,5 @@
 import {
-    Box, Drawer,
+    Box, Drawer, useMediaQuery, useTheme,
 } from "@mui/material";
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import BookmarkBorderOutlinedIcon from '@mui/icons-material/BookmarkBorderOutlined';
@@ -14,6 +14,9 @@ interface SideMenuProps {
 }
 
 export default function SideMenu({open, setOpen}: SideMenuProps) {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
     const handleDrawerClick = () => {
         setOpen(!open);
     };
@@ -27,31 +30,32 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
 
     return (
         <Box display={"flex"}>
-            {/*Mobile Drawer*/}
-            <Drawer
-                variant="temporary"
-                open={open}
-                onClose={() => setOpen(false)}
-                // ModalProps={{
-                //     disableScrollLock: true,
-                // }}
-                sx={{
-                    display: {xs: "block", md: "none"},
-                    "& .MuiDrawer-paper": {
-                        width: drawerWidth,
-                        boxSizing: "border-box",
-                        backgroundImage: "none",
-                    },
-                }}
-            >
-                <SideMenuContent open={open} items={items} handleDrawerClick={handleDrawerClick}
-                                 onNavigate={() => setOpen(false)}/>
-            </Drawer>
-
-            {/*Desktop Drawer*/}
-            <Drawer variant="permanent" open={open}
+            {isMobile ? (
+                // Mobile Drawer
+                <Drawer
+                    variant="temporary"
+                    open={open}
+                    onClose={() => setOpen(false)}
                     sx={{
-                        display: {xs: "none", md: "block"},
+                        "& .MuiDrawer-paper": {
+                            width: drawerWidth,
+                            boxSizing: "border-box",
+                            backgroundImage: "none",
+                        },
+                    }}
+                >
+                    <SideMenuContent open={open} items={items} handleDrawerClick={handleDrawerClick}
+                                     onNavigate={() => setOpen(false)}/>
+                </Drawer>
+            ) : (
+                // Desktop Drawer
+                <Drawer
+                    ModalProps={{
+                        disableScrollLock: true,
+                    }}
+                    variant="permanent"
+                    open={open}
+                    sx={{
                         width: open ? drawerWidth : collapsedDrawerWidth,
                         flexShrink: 0,
                         '& .MuiDrawer-paper': {
@@ -61,9 +65,10 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
                             overflowX: 'hidden',
                         },
                     }}
-            >
-                <SideMenuContent open={open} items={items} handleDrawerClick={handleDrawerClick}/>
-            </Drawer>
+                >
+                    <SideMenuContent open={open} items={items} handleDrawerClick={handleDrawerClick}/>
+                </Drawer>
+            )}
         </Box>
     );
 }
