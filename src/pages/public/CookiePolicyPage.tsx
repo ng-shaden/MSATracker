@@ -13,7 +13,7 @@ export function CookiePolicyPage() {
                 </Typography>
 
                 <Typography variant="body2" color="text.secondary">
-                    Last updated: 27 November 2026
+                    Last updated: 24 December 2026
                 </Typography>
 
                 <Typography variant="body1" color="text.secondary" maxWidth={850}>
@@ -56,8 +56,8 @@ export function CookiePolicyPage() {
                     <Typography variant="body1" color="text.secondary">
                         MSATracker does not intentionally use browser cookies
                         for its own advertising or analytics purposes.
-                        However, it uses browser storage technologies to
-                        support its core functionality.
+                        However, it uses browser storage technologies, including local storage and session storage, to
+                        support essential application functionality, authentication, and user-interface preferences.
                     </Typography>
 
                     <Typography variant="body1" color="text.secondary">
@@ -72,6 +72,12 @@ export function CookiePolicyPage() {
                         to maintain your authentication session, including
                         information needed to keep you signed in and access
                         your account.
+                    </Typography>
+
+                    <Typography variant="body1" color="text.secondary">
+                        MSATracker also uses browser local storage and session storage to remember whether certain
+                        in-app hints have been dismissed or displayed. This helps avoid repeatedly showing the same
+                        guidance while you use the application.
                     </Typography>
                 </Stack>
 
