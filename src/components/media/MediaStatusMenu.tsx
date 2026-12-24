@@ -56,7 +56,7 @@ export function MediaStatusMenu({
 
     const closeMenu = () => {
         setAnchorEl(null);
-        snoozeHint(); // closed without "Got it": hide until this tab closes
+        if (appMediaType === "series") snoozeHint(); // closed without "Got it": hide until this tab closes
     };
 
     const handleRemove = () => {
@@ -89,7 +89,11 @@ export function MediaStatusMenu({
 
     const STATUS_ITEMS = [
         {status: "watchlist" as const, label: "Add to Watchlist", icon: <BookmarkBorderOutlinedIcon fontSize="small"/>},
-        {status: "currently_watching" as const, label: "Set as Watching", icon: <OndemandVideoOutlinedIcon fontSize="small"/>},
+        {
+            status: "currently_watching" as const,
+            label: "Set as Watching",
+            icon: <OndemandVideoOutlinedIcon fontSize="small"/>
+        },
         {status: "completed" as const, label: "Mark as Completed", icon: <CheckOutlinedIcon fontSize="small"/>},
     ];
 
