@@ -71,27 +71,29 @@ export function AuthForm({
                             {...register("userName")}
                         />
 
-                        <TextField
-                            fullWidth
-                            label="First name"
-                            autoComplete="given-name"
-                            disabled={isLoading}
-                            error={!!errors.firstName}
-                            helperText={errors.firstName?.message}
-                            slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
-                            {...register("firstName")}
-                        />
+                        <Stack direction={"row"} spacing={1}>
+                            <TextField
+                                fullWidth
+                                label="First name"
+                                autoComplete="given-name"
+                                disabled={isLoading}
+                                error={!!errors.firstName}
+                                helperText={errors.firstName?.message}
+                                slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
+                                {...register("firstName")}
+                            />
 
-                        <TextField
-                            label="Last name"
-                            fullWidth
-                            autoComplete="family-name"
-                            disabled={isLoading}
-                            error={!!errors.lastName}
-                            helperText={errors.lastName?.message}
-                            slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
-                            {...register("lastName")}
-                        />
+                            <TextField
+                                label="Last name"
+                                fullWidth
+                                autoComplete="family-name"
+                                disabled={isLoading}
+                                error={!!errors.lastName}
+                                helperText={errors.lastName?.message}
+                                slotProps={{input: {inputProps: {maxLength: NAME_MAX_LENGTH}}}}
+                                {...register("lastName")}
+                            />
+                        </Stack>
                     </>
                 )}
 
