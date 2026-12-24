@@ -4,12 +4,12 @@ import loginBackgroundImage from "../../assets/images/LoginBackgroundImage.jpg"
 
 interface AuthLayoutProps {
     children: ReactNode;
-    my?: number | {xs?: number; sm?: number; md?: number; lg?: number; xl?: number};
+    py?: number | {xs?: number; sm?: number; md?: number; lg?: number; xl?: number};
 }
 
-export function AuthLayout({children, my = 0}: AuthLayoutProps) {
+export function AuthLayout({children, py = 0}: AuthLayoutProps) {
     return (
-        <Stack direction={{xs: "column", md: "row"}} sx={{minHeight: "100dvh"}} my={my}>
+        <Stack direction={{xs: "column", md: "row"}} sx={{minHeight: "100dvh"}} py={py}>
             <Box
                 sx={{
                     display: {xs: "none", md: "flex"},
