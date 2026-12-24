@@ -46,7 +46,7 @@ export function SignUpPage() {
     }
 
     return (
-        <AuthLayout my={{xs: 8, md: 0}}>
+        <AuthLayout py={{xs: 8, md: 0}}>
             <FormProvider {...methods}>
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
                     <AuthForm

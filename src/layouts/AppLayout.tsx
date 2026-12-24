@@ -41,7 +41,7 @@ export default function AppLayout() {
                 <Outlet/>
             </Box>
 
-            <Footer brandName={"msatracker"} sideMenuOpen={open}/>
+            <Footer brandName={"MSATracker"} sideMenuOpen={open}/>
         </>
     );
 }
