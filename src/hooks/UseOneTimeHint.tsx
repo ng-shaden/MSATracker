@@ -31,7 +31,7 @@ export function useOneTimeHint(key: string) {
     const seen = useSyncExternalStore(subscribe, () => read(localStorage, seenKey));
     const isSnoozed = useSyncExternalStore(subscribe, () => read(sessionStorage, snoozeKey));
 
-    // click away: hide until the next reload
+    // click away: hide for this tab
     const snoozeHint = () => {
         write(sessionStorage, snoozeKey);
         notify();
