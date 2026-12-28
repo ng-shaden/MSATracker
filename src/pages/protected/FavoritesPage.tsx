@@ -7,7 +7,7 @@ import {type MouseEvent} from "react";
 import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
 import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
 import FavoriteOutlinedIcon from '@mui/icons-material/FavoriteOutlined';
-import {useFavorites} from "../../hooks/useFavorites.ts";
+import {useFavorites} from "../../hooks/UseFavorites.ts";
 import {useTitlesWithStatus} from "../../hooks/UseTitlesWithStatus.ts";
 import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 
@@ -24,6 +24,7 @@ export function FavoritesPageContent() {
     const {mediaDetails} = useUserMediaDetails(favorites);
     const {statusMap} = useTitlesWithStatus(mediaDetails);
 
+    // TODO shouldnt show skeletons after adding or removing favorites
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
     const filteredMedia = mediaTypeFilter === "all" ? mediaDetails

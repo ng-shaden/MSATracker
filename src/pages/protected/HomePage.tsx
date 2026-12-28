@@ -10,7 +10,7 @@ import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx"
 import {MediaGridSkeleton} from "../../components/fallback-states/MediaGridSkeleton.tsx";
 import {useClampPage, useUrlPagination} from "../../hooks/UseUrlPagination.ts";
 import {useTitlesWithStatus} from "../../hooks/UseTitlesWithStatus.ts";
-import {useFavoriteKeys} from "../../hooks/useFavorites.ts";
+import {useFavoriteKeys} from "../../hooks/UseFavorites.ts";
 import {keyOf} from "../../utils/utils.ts";
 
 export function HomePage() {
@@ -34,7 +34,7 @@ export function HomePageContent() {
     const displayName = personalPreferences?.usernameAsDisplayName ? user?.username : user?.firstName;
     const titleSuffix = displayName ? `${displayName}.` : ""; //don't show the dot when no first name
     const {titles, statusMap} = useTitlesWithStatus(media.results);
-    const favoriteKeys = useFavoriteKeys();
+    const favoriteKeys = useFavoriteKeys(titles);
 
     useClampPage(rawPage, page, totalPages);
 
@@ -80,9 +80,8 @@ export function HomePageContent() {
                          }}>
                         <MediaCard
                             media={item}
-                            userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}
+                            userMediaStatus={statusMap.get(keyOf(item))}
                             isFavorite={favoriteKeys.has(keyOf(item))}
-                            setIsFavorite={() => {}}
                         />
                     </Box>
                 ))}

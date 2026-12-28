@@ -20,7 +20,7 @@ import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
 
 interface SideMenuContentProps {
     open: boolean;
-    items: { text: string; icon: JSX.Element; url: string }[]
+    items: { text: string; icon: JSX.Element; activeIcon?: JSX.Element; url: string }[]
     handleDrawerClick: () => void;
     onNavigate?: () => void;
 }
@@ -82,51 +82,53 @@ export function SideMenuContent({open, items, handleDrawerClick, onNavigate}: Si
                 )}
 
                 <List>
-                    {items.map(({text, icon, url}) => (
-                        <ListItem key={text} disablePadding sx={{py: 1}}>
-                            <ListItemButton
-                                onClick={() => handleClick(url)}
-                                sx={{
-                                    minHeight: 48,
-                                    justifyContent: open ? "initial" : "center",
-                                    "&:hover": {
-                                        backgroundColor: "transparent",
-                                    },
-                                    "&:hover .menu-icon": {
-                                        backgroundColor: "action.hover",
-                                    },
-                                }}
-                            >
-                                <ListItemIcon
-                                    className="menu-icon"
-                                    sx={{
-                                        width: 40,
-                                        height: 40,
-                                        display: "flex",
-                                        alignItems: "center",
-                                        minWidth: 0,
-                                        justifyContent: 'center',
-                                        mr: open ? 3 : 'auto',
-                                        borderRadius: "50%",
-                                        transition: "background-color 0.2s ease",
+                    {items.map(({text, icon, activeIcon, url}) => {
+                        const isActive = location.pathname === `/${url}`;
 
-                                        ...(location.pathname === `/${url}` && {
+                        return (
+                            <ListItem key={text} disablePadding sx={{py: 1}}>
+                                <ListItemButton
+                                    onClick={() => handleClick(url)}
+                                    sx={{
+                                        minHeight: 48,
+                                        justifyContent: open ? "initial" : "center",
+                                        "&:hover": {
+                                            backgroundColor: "transparent",
+                                        },
+                                        "&:hover .menu-icon": {
+                                            backgroundColor: "action.hover",
+                                        },
+                                    }}
+                                >
+                                    <ListItemIcon
+                                        className="menu-icon"
+                                        sx={{
+                                            width: 40,
+                                            height: 40,
+                                            display: "flex",
+                                            alignItems: "center",
+                                            minWidth: 0,
+                                            justifyContent: 'center',
+                                            mr: open ? 3 : 'auto',
+                                            borderRadius: "50%",
+                                            transition: "background-color 0.2s ease",
+
+                                            ...(isActive && (open || activeIcon) && {
+                                                color: "secondary.main",
+                                            }),
+                                        }}>
+                                        {isActive && activeIcon ? activeIcon : icon}
+                                    </ListItemIcon>
+                                    <ListItemText primary={text} sx={{
+                                        display: open ? "block" : "none",
+                                        ...(isActive && {
                                             color: open ? "secondary.main" : "none",
                                         }),
-                                    }}>
-                                    {icon}
-                                </ListItemIcon>
-                                <ListItemText primary={text} sx={{
-                                    display: open ? "block" : "none",
-
-                                    ...(location.pathname === `/${url}` && {
-                                        color: open ? "secondary.main" : "none",
-                                    }),
-
-                                }}/>
-                            </ListItemButton>
-                        </ListItem>
-                    ))}
+                                    }}/>
+                                </ListItemButton>
+                            </ListItem>
+                        );
+                    })}
                 </List>
             </Box>
 

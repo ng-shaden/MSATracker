@@ -262,13 +262,13 @@ export async function deleteMediaFromList(userId: string, tmdbId: number, mediaT
     const media = await getMedia(tmdbId, mediaType);
     if (!media) return; // media doesnt exist in the db (same as user hasnt added it in lists) = nothing to remove
 
-    const {error: deleteError} = await supabase
+    const {error} = await supabase
         .from("user_media")
         .delete()
         .eq("user_id", userId)
         .eq("media_id", media.mediaId);
 
-    if (deleteError) throw deleteError;
+    if (error) throw error;
 }
 
 export async function getUserMediaByTmdbId(userId: string, tmdbId: number, mediaType: "movie" | "series",): Promise<UserMedia | null> {

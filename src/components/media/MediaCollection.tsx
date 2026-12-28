@@ -15,7 +15,7 @@ import {UserMediaListEmptyState} from "../fallback-states/UserMediaListEmptyStat
 import {VirtuosoGrid, type VirtuosoGridHandle} from "react-virtuoso";
 import CasinoOutlinedIcon from '@mui/icons-material/CasinoOutlined';
 import {ToolTip} from "../ToolTip.tsx"
-import {useFavoriteKeys} from "../../hooks/useFavorites.ts";
+import {useFavoriteKeys} from "../../hooks/UseFavorites.ts";
 import {keyOf} from "../../utils/utils.ts";
 
 interface EmptyStateContent {
@@ -90,7 +90,7 @@ export function MediaCollection({
     //     return map;
     // }, [media, userMedia, statusMap]);
 
-    const favoriteKeys = useFavoriteKeys();
+    const favoriteKeys = useFavoriteKeys(filteredMedia);
 
     const gridRef = useRef<VirtuosoGridHandle>(null);
     const [pickedKey, setPickedKey] = useState<string | null>(null);
@@ -250,7 +250,6 @@ export function MediaCollection({
                                             // userMediaStatus={statusByKey.get(`${item.media_type}-${item.id}`)}
                                             userMediaStatus={statusMap.get(key)}
                                             isFavorite={favoriteKeys.has(keyOf(item))}
-                                            setIsFavorite={() => {}}
                                         />
                                     </Box>
                                 );

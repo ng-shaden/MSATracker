@@ -17,21 +17,24 @@ import {Link as RouterLink} from "react-router";
 import type {TrendingMovieResult, TrendingTVResult} from "@lorenzopant/tmdb";
 import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 import FavoriteOutlinedIcon from '@mui/icons-material/FavoriteOutlined';
+import {useToggleFavorite} from "../../hooks/UseFavorites.ts";
+import {UserAuth} from "../../context/AuthContextProvider.tsx";
 
 interface MediaCardProps {
     media: TMDBMedia | TrendingMovieResult | TrendingTVResult;
     userMediaStatus?: UserMediaStatus
     isFavorite: boolean
-    setIsFavorite: (isFavorite: boolean) => void;
 }
 
-export const MediaCard = memo(function MediaCard({media, userMediaStatus, isFavorite, setIsFavorite}: MediaCardProps) {
+export const MediaCard = memo(function MediaCard({media, userMediaStatus, isFavorite}: MediaCardProps) {
     const isMovie = media.media_type === "movie";
     const title = isMovie ? media.title : media.name;
     const releaseDate = isMovie ? media.release_date : media.first_air_date;
     const poster = media.poster_path ? `${POSTER_BASE_URL}${media.poster_path}` : NO_POSTER_URL;
     const year = releaseDate?.slice(0, 4);
     const {personalPreferences} = usePersonalPreferences();
+    const {user} = UserAuth();
+    const {toggleFavorite, isPending} = useToggleFavorite();
 
     return (
         <Card
@@ -109,7 +112,13 @@ export const MediaCard = memo(function MediaCard({media, userMediaStatus, isFavo
             <IconButton
                 size="medium"
                 color={isFavorite ? "secondary" : "primary"}
-                onClick={() => setIsFavorite(!isFavorite)}
+                disabled={isPending}
+                aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                onClick={() => toggleFavorite({
+                    userId: user!.userId,
+                    tmdbId: media.id,
+                    mediaType: isMovie ? "movie" : "series",
+                })}
                 sx={{
                     position: "absolute",
                     bottom: {xs: "4.1rem", sm: "4.7rem"},
