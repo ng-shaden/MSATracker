@@ -5,6 +5,8 @@ import {MAX_UI_PAGE} from "./layoutConstants.ts";
 import {useClampPage, useUrlPagination} from "../hooks/UseUrlPagination.ts";
 import {useTitlesWithStatus} from "../hooks/UseTitlesWithStatus.ts";
 import {SearchEmptyState} from "./fallback-states/SearchEmptyState.tsx";
+import {keyOf} from "../utils/utils.ts";
+import {useFavoriteKeys} from "../hooks/useFavorites.ts";
 
 interface SearchResultsProps {
     query: string;
@@ -17,6 +19,7 @@ export function SearchResults({query}: SearchResultsProps) {
     const {media} = useMultiSearch(query, page);
     const totalPages = Math.max(1, Math.min(media.total_pages, MAX_UI_PAGE));
     const {titles, statusMap} = useTitlesWithStatus(media.results);
+    const favoriteKeys = useFavoriteKeys();
 
     useClampPage(rawPage, page, totalPages);
 
@@ -63,6 +66,8 @@ export function SearchResults({query}: SearchResultsProps) {
                         <MediaCard
                             media={item}
                             userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}
+                            isFavorite={favoriteKeys.has(keyOf(item))}
+                            setIsFavorite={() => {}}
                         />
                     </Box>
                 ))}

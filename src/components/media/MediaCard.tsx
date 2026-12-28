@@ -2,7 +2,7 @@ import {
     Card, CardActionArea,
     CardHeader,
     CardMedia,
-    Chip,
+    Chip, IconButton,
 } from "@mui/material";
 import type {TMDBMedia} from "../../model/TMDBMedia.ts";
 import {POSTER_BASE_URL} from "../../services/tmdbServices.ts";
@@ -15,13 +15,17 @@ import LiveTvOutlinedIcon from '@mui/icons-material/LiveTvOutlined';
 import {usePersonalPreferences} from "../../hooks/UsePersonalPreferences.ts";
 import {Link as RouterLink} from "react-router";
 import type {TrendingMovieResult, TrendingTVResult} from "@lorenzopant/tmdb";
+import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
+import FavoriteOutlinedIcon from '@mui/icons-material/FavoriteOutlined';
 
 interface MediaCardProps {
     media: TMDBMedia | TrendingMovieResult | TrendingTVResult;
     userMediaStatus?: UserMediaStatus
+    isFavorite: boolean
+    setIsFavorite: (isFavorite: boolean) => void;
 }
 
-export const MediaCard = memo(function MediaCard({media, userMediaStatus}: MediaCardProps) {
+export const MediaCard = memo(function MediaCard({media, userMediaStatus, isFavorite, setIsFavorite}: MediaCardProps) {
     const isMovie = media.media_type === "movie";
     const title = isMovie ? media.title : media.name;
     const releaseDate = isMovie ? media.release_date : media.first_air_date;
@@ -101,6 +105,21 @@ export const MediaCard = memo(function MediaCard({media, userMediaStatus}: Media
                     }}
                 />
             </CardActionArea>
+
+            <IconButton
+                size="medium"
+                color={isFavorite ? "secondary" : "primary"}
+                onClick={() => setIsFavorite(!isFavorite)}
+                sx={{
+                    position: "absolute",
+                    bottom: {xs: "4.1rem", sm: "4.7rem"},
+                    left: {xs: "0.2rem", sm: "0.3rem"},
+                    borderRadius: 2,
+                }}
+            >
+                {isFavorite ? <FavoriteOutlinedIcon fontSize={"medium"}/> :
+                    <FavoriteBorderOutlinedIcon fontSize={"medium"}/>}
+            </IconButton>
 
             <MediaStatusMenu
                 tmdbId={media.id}

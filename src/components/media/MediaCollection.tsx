@@ -4,18 +4,19 @@ import {
     forwardRef,
     type HTMLProps,
     type MouseEvent,
-    useMemo,
     useState,
     useRef,
     useEffect
 } from "react";
 import type {TMDBMedia} from "../../model/TMDBMedia.ts";
-import type {UserMediaItem, UserMediaStatus} from "../../model/UserMedia.ts";
+import type {UserMediaStatus} from "../../model/UserMedia.ts";
 import {MediaCard} from "./MediaCard.tsx";
 import {UserMediaListEmptyState} from "../fallback-states/UserMediaListEmptyState.tsx";
 import {VirtuosoGrid, type VirtuosoGridHandle} from "react-virtuoso";
 import CasinoOutlinedIcon from '@mui/icons-material/CasinoOutlined';
 import {ToolTip} from "../ToolTip.tsx"
+import {useFavoriteKeys} from "../../hooks/useFavorites.ts";
+import {keyOf} from "../../utils/utils.ts";
 
 interface EmptyStateContent {
     overline: string;
@@ -24,8 +25,10 @@ interface EmptyStateContent {
 }
 
 interface MediaCollectionProps {
-    media: TMDBMedia[];
-    userMedia: UserMediaItem[];
+    // media: TMDBMedia[];
+    // userMedia: UserMediaItem[];
+    // userMedia?: UserMediaItem[];
+    statusMap: Map<string, UserMediaStatus>;
     mediaTypeFilter: string;
     filteredMedia: TMDBMedia[]
     onFilterChange: (event: MouseEvent<HTMLElement>, value: string | null) => void;
@@ -63,8 +66,10 @@ const GridItem = forwardRef<HTMLDivElement, HTMLProps<HTMLDivElement>>(
 );
 
 export function MediaCollection({
-                                    media,
-                                    userMedia,
+                                    // media,
+                                    // userMedia,
+                                    // userMedia = [],
+                                    statusMap,
                                     mediaTypeFilter,
                                     onFilterChange,
                                     filteredMedia,
@@ -73,20 +78,25 @@ export function MediaCollection({
                                     enableRandomPick = false
                                 }: MediaCollectionProps) {
 
-    const statusByKey = useMemo(() => {
-        const map = new Map<string, UserMediaStatus>();
-        media.forEach((m, i) => {
-            const status = userMedia[i]?.userMedia.status;
-            if (status) map.set(`${m.media_type}-${m.id}`, status);
-        });
-        return map;
-    }, [media, userMedia]);
+    // // for when showing a usermedia list/page the status is already in usermedia
+    // const statusByKey = useMemo(() => {
+    //     if (statusMap) return statusMap;
+    //
+    //     const map = new Map<string, UserMediaStatus>();
+    //     media.forEach((m, i) => {
+    //         const status = userMedia[i]?.userMedia.status;
+    //         if (status) map.set(`${m.media_type}-${m.id}`, status);
+    //     });
+    //     return map;
+    // }, [media, userMedia, statusMap]);
+
+    const favoriteKeys = useFavoriteKeys();
 
     const gridRef = useRef<VirtuosoGridHandle>(null);
     const [pickedKey, setPickedKey] = useState<string | null>(null);
     const lastPickRef = useRef<string | null>(null);
 
-    const keyOf = (m: TMDBMedia) => `${m.media_type}-${m.id}`;
+    // const keyOf = (m: TMDBMedia) => `${m.media_type}-${m.id}`;
 
     const pickRandom = () => {
         // avoid repeating the same title (when there's more than one to choose from)
@@ -204,7 +214,7 @@ export function MediaCollection({
 
                 )}
             </Stack>
-            {userMedia.length === 0 ? (
+            {filteredMedia.length === 0 ? (
                 <UserMediaListEmptyState icon={Icon} {...emptyState}/>
             ) : (
                 <Fade key={mediaTypeFilter} in timeout={500}>
@@ -220,7 +230,7 @@ export function MediaCollection({
                             data={filteredMedia}
                             overscan={600}
                             components={{List: GridList, Item: GridItem}}
-                            computeItemKey={(_, item) => `${item.media_type}-${item.id}`}
+                            computeItemKey={(_, item) => keyOf(item)}
                             initialItemCount={Math.min(filteredMedia.length, 5)}
                             itemContent={(_, item) => {
                                 const key = keyOf(item);
@@ -237,7 +247,10 @@ export function MediaCollection({
                                     >
                                         <MediaCard
                                             media={item}
-                                            userMediaStatus={statusByKey.get(`${item.media_type}-${item.id}`)}
+                                            // userMediaStatus={statusByKey.get(`${item.media_type}-${item.id}`)}
+                                            userMediaStatus={statusMap.get(key)}
+                                            isFavorite={favoriteKeys.has(keyOf(item))}
+                                            setIsFavorite={() => {}}
                                         />
                                     </Box>
                                 );

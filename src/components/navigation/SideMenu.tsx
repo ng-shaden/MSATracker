@@ -7,6 +7,7 @@ import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
 import {collapsedDrawerWidth, drawerWidth} from "../layoutConstants.ts";
 import {SideMenuContent} from "./SideMenuContent.tsx";
 import OndemandVideoOutlinedIcon from '@mui/icons-material/OndemandVideoOutlined';
+import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 
 interface SideMenuProps {
     open: boolean;
@@ -26,6 +27,7 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
         {text: 'Watching', icon: <OndemandVideoOutlinedIcon/>, url: 'watching'},
         {text: 'Watchlist', icon: <BookmarkBorderOutlinedIcon/>, url: 'watchlist'},
         {text: 'Completed', icon: <CheckOutlinedIcon/>, url: 'completed'},
+        {text: 'Favorites', icon: <FavoriteBorderOutlinedIcon/>, url: 'favorites'},
     ];
 
     return (

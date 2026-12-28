@@ -29,6 +29,7 @@ import {ScrollToTopLayout} from "./layouts/ScrollToTopLayout.tsx";
 import {FrontPage} from "./pages/public/FrontPage.tsx";
 import PublicRoute from "./components/auth/PublicRoute.tsx";
 import {queryClient} from "./lib/queryClient.ts";
+import {FavoritesPage} from "./pages/protected/FavoritesPage.tsx";
 
 function App() {
     return (
@@ -74,6 +75,7 @@ function AppContent() {
                 {/* Authenticated pages */}
                 <Route element={<ProtectedRoute/>}>
                     <Route element={<AppLayout/>}>
+                        <Route path="/favorites" element={<FavoritesPage/>}/>
                         <Route path="/completed" element={<CompletedPage/>}/>
                         <Route path="/watching" element={<WatchingPage/>}/>
                         <Route path="/watchlist" element={<WatchlistPage/>}/>

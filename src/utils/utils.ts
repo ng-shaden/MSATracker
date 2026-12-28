@@ -1,6 +1,9 @@
 /*
  CONSTANTS
  */
+import type {UserMediaItem} from "../model/UserMedia.ts";
+import type {MediaType} from "../model/Media.ts";
+
 export const NO_POSTER_URL = "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg";
 export const CONTACT_EMAIL = "contact@msatracker.com";
 export const OPERATOR_NAME = "Shaden Ng";
@@ -24,3 +27,14 @@ export const staleTimes = {
     oneQuarter: 15 * MINUTE,
     oneHour: 60 * MINUTE,
 };
+
+export const keyOf = (m: {id: number; media_type: string}) => `${m.media_type}-${m.id}`;
+export const dbKeyOf = (tmdbId: number, mediaType: MediaType) =>
+    keyOf({id: tmdbId, media_type: mediaType === "series" ? "tv" : mediaType});
+
+export function toStatusMap(items: UserMediaItem[] | undefined) {
+    return new Map(items?.map(({media, userMedia}) => [
+        dbKeyOf(media.tmdbId, media.mediaType),
+        userMedia.status,
+    ]));
+}

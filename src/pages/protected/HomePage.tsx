@@ -10,6 +10,8 @@ import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx"
 import {MediaGridSkeleton} from "../../components/fallback-states/MediaGridSkeleton.tsx";
 import {useClampPage, useUrlPagination} from "../../hooks/UseUrlPagination.ts";
 import {useTitlesWithStatus} from "../../hooks/UseTitlesWithStatus.ts";
+import {useFavoriteKeys} from "../../hooks/useFavorites.ts";
+import {keyOf} from "../../utils/utils.ts";
 
 export function HomePage() {
     return (
@@ -32,11 +34,13 @@ export function HomePageContent() {
     const displayName = personalPreferences?.usernameAsDisplayName ? user?.username : user?.firstName;
     const titleSuffix = displayName ? `${displayName}.` : ""; //don't show the dot when no first name
     const {titles, statusMap} = useTitlesWithStatus(media.results);
+    const favoriteKeys = useFavoriteKeys();
 
     useClampPage(rawPage, page, totalPages);
 
     return (
-        <Box my={{xs: 10}} ml={{xs: 0, md: 8}} mr={{xs: 0, md: 8, lg: 0, xl: 8}}> {/*mr: for when opening side menu the rightest card drops down a row*/}
+        <Box my={{xs: 10}} ml={{xs: 0, md: 8}}
+             mr={{xs: 0, md: 8, lg: 0, xl: 8}}> {/*mr: for when opening side menu the rightest card drops down a row*/}
             <PageHeader overline={formattedDate} title={greeting}
                         titleSuffix={titleSuffix}
                         subtitle={"Pick up where you left off or discover something new."}/>
@@ -74,7 +78,12 @@ export function HomePageContent() {
                              },
                              minWidth: 0
                          }}>
-                        <MediaCard media={item} userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}/>
+                        <MediaCard
+                            media={item}
+                            userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}
+                            isFavorite={favoriteKeys.has(keyOf(item))}
+                            setIsFavorite={() => {}}
+                        />
                     </Box>
                 ))}
             </Stack>

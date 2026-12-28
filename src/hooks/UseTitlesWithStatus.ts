@@ -1,4 +1,5 @@
 import {useUserMediaStatuses} from "./UseUserMedia.ts";
+import {dbKeyOf} from "../utils/utils.ts";
 
 export function useTitlesWithStatus<T extends { id: number; media_type: string }>(results: T[]) {
     const titles = results.filter(
@@ -9,10 +10,7 @@ export function useTitlesWithStatus<T extends { id: number; media_type: string }
     const {data: statuses = []} = useUserMediaStatuses(titles);
 
     const statusMap = new Map(
-        statuses.map((item) => [
-            `${item.media.media_type === "series" ? "tv" : item.media.media_type}-${item.media.tmdb_id}`,
-            item.status,
-        ])
+        statuses.map((item) => [dbKeyOf(item.media.tmdb_id, item.media.media_type), item.status])
     );
 
     return {titles, statusMap};

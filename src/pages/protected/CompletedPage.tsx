@@ -6,6 +6,7 @@ import {type MouseEvent, useState} from "react";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
 import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
+import {toStatusMap} from "../../utils/utils.ts";
 
 export function CompletedPage() {
     return (
@@ -19,6 +20,8 @@ export function CompletedPageContent() {
     const {userMedia} = useUserMediaList("completed");
     const {mediaDetails} = useUserMediaDetails(userMedia);
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
+
+    const statusMap = toStatusMap(userMedia);
 
     const filteredMedia = mediaTypeFilter === "all" ? mediaDetails
         : mediaDetails.filter((item) => mediaTypeFilter === "movie" ? item.media_type === "movie" : item.media_type === "tv");
@@ -48,15 +51,16 @@ export function CompletedPageContent() {
             />
 
             <MediaCollection
-                media={mediaDetails}
-                userMedia={userMedia}
+                // media={mediaDetails}
+                // userMedia={userMedia}
+                statusMap={statusMap}
                 mediaTypeFilter={mediaTypeFilter}
                 onFilterChange={handleChange}
                 filteredMedia={filteredMedia}
                 icon={CheckOutlinedIcon}
                 emptyState={{
                     overline: "Nothing completed yet",
-                    title: "You haven't watched anything so far.",
+                    title: `You haven't watched any${{all: "thing", movie: " movies", series: " series"}[mediaTypeFilter]} so far.`,
                     text: "Mark movies or series as completed to keep track of everything you've watched.",
                 }}
             />

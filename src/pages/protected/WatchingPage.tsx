@@ -6,6 +6,7 @@ import {type MouseEvent, useState} from "react";
 import OndemandVideoOutlinedIcon from "@mui/icons-material/OndemandVideoOutlined";
 import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
 import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
+import {toStatusMap} from "../../utils/utils.ts";
 
 export function WatchingPage() {
     return (
@@ -18,8 +19,9 @@ export function WatchingPage() {
 export function WatchingPageContent() {
     const {userMedia} = useUserMediaList("currently_watching");
     const {mediaDetails} = useUserMediaDetails(userMedia);
-
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
+
+    const statusMap = toStatusMap(userMedia);
 
     const filteredMedia = mediaTypeFilter === "all" ? mediaDetails
         : mediaDetails.filter((item) => mediaTypeFilter === "movie" ? item.media_type === "movie" : item.media_type === "tv");
@@ -49,15 +51,16 @@ export function WatchingPageContent() {
             />
 
             <MediaCollection
-                media={mediaDetails}
-                userMedia={userMedia}
+                // media={mediaDetails}
+                // userMedia={userMedia}
+                statusMap={statusMap}
                 mediaTypeFilter={mediaTypeFilter}
                 onFilterChange={handleChange}
                 filteredMedia={filteredMedia}
                 icon={OndemandVideoOutlinedIcon}
                 emptyState={{
                     overline: "Nothing in progress",
-                    title: "You're not watching anything",
+                    title: `You're not watching any${{all: "thing", movie: " movies", series: " series"}[mediaTypeFilter]}`,
                     text: "Add movies or series to keep track of what you're currently watching.",
                 }}
                 enableRandomPick

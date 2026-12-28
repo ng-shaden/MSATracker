@@ -7,6 +7,7 @@ import {type MouseEvent} from "react";
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
 import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
 import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
+import {toStatusMap} from "../../utils/utils.ts";
 
 export function WatchlistPage() {
     return (
@@ -20,6 +21,8 @@ export function WatchlistPageContent() {
     const {userMedia} = useUserMediaList("watchlist");
     const {mediaDetails} = useUserMediaDetails(userMedia);
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
+
+    const statusMap = toStatusMap(userMedia);
 
     const filteredMedia = mediaTypeFilter === "all" ? mediaDetails
         : mediaDetails.filter((item) => mediaTypeFilter === "movie" ? item.media_type === "movie" : item.media_type === "tv");
@@ -49,8 +52,9 @@ export function WatchlistPageContent() {
             />
 
             <MediaCollection
-                media={mediaDetails}
-                userMedia={userMedia}
+                // media={mediaDetails}
+                // userMedia={userMedia}
+                statusMap={statusMap}
                 mediaTypeFilter={mediaTypeFilter}
                 onFilterChange={handleChange}
                 filteredMedia={filteredMedia}

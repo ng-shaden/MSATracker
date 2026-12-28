@@ -92,8 +92,8 @@ export function useUserMediaList(status: UserMediaStatus) {
     };
 }
 
-export function useUserMediaDetails(items: UserMediaItem[] | undefined) {
-    const results = useSuspenseQueries({
+export function useUserMediaDetails(items: Pick<UserMediaItem, "media">[] | undefined) { //TODO why "media" (favorites page)
+        const results = useSuspenseQueries({
         queries: (items ?? []).map(({media}) => {
             const isMovie = media.mediaType === "movie";
 
