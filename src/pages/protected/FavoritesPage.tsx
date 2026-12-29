@@ -9,6 +9,7 @@ import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx"
 import FavoriteOutlinedIcon from '@mui/icons-material/FavoriteOutlined';
 import {useFavorites} from "../../hooks/UseFavorites.ts";
 import {useTitlesWithStatus} from "../../hooks/UseTitlesWithStatus.ts";
+import {toAppMediaType} from "../../utils/utils.ts";
 
 export function FavoritesPage() {
     return (
@@ -21,11 +22,10 @@ export function FavoritesPage() {
 export function FavoritesPageContent() {
     const {favorites} = useFavorites();
     const {mediaDetails} = useUserMediaDetails(favorites.map((f) => f.media)); // ook only needs media
-    const {statusMap} = useTitlesWithStatus(mediaDetails);
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
-    const filteredMedia = mediaTypeFilter === "all" ? mediaDetails
-        : mediaDetails.filter((item) => mediaTypeFilter === "movie" ? item.media_type === "movie" : item.media_type === "tv");
+    const {statusMap} = useTitlesWithStatus(mediaDetails);
+    const filteredMedia = mediaTypeFilter === "all" ? mediaDetails : mediaDetails.filter(item => toAppMediaType(item.media_type) === mediaTypeFilter);
 
     const handleChange = (
         _event: MouseEvent<HTMLElement>,

@@ -103,14 +103,18 @@ export function useUserMediaList(status: UserMediaStatus) {
 export function useUserMediaDetails(items: Media[] | undefined) {
     const results = useSuspenseQueries({
         queries: (items ?? []).map((media) => {
-            const isMovie = media.mediaType === "movie";
-
             return {
                 queryKey: [media.mediaType, media.tmdbId],
-                queryFn: () => (isMovie ? getMovie(media.tmdbId) : getSeries(media.tmdbId)),
+                queryFn: async (): Promise<TMDBMedia> => {
+                    if (media.mediaType === "movie") {
+                        const details = await getMovie(media.tmdbId);
+                        return {...details, media_type: "movie"};
+                    }
+
+                    const details = await getSeries(media.tmdbId);
+                    return {...details, media_type: "tv"};
+                },
                 staleTime: staleTimes.oneHour,
-                select: (details: object): TMDBMedia =>
-                    ({...details, media_type: isMovie ? "movie" : "tv"}) as TMDBMedia, //TODO what does this mean
             };
         }),
     });

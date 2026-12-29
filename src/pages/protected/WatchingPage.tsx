@@ -6,7 +6,7 @@ import {type MouseEvent, useState} from "react";
 import OndemandVideoOutlinedIcon from "@mui/icons-material/OndemandVideoOutlined";
 import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
 import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
-import {toStatusMap} from "../../utils/utils.ts";
+import {toAppMediaType, toStatusMap} from "../../utils/utils.ts";
 
 export function WatchingPage() {
     return (
@@ -22,9 +22,7 @@ export function WatchingPageContent() {
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
     const statusMap = toStatusMap(userMedia);
-
-    const filteredMedia = mediaTypeFilter === "all" ? mediaDetails
-        : mediaDetails.filter((item) => mediaTypeFilter === "movie" ? item.media_type === "movie" : item.media_type === "tv");
+    const filteredMedia = mediaTypeFilter === "all" ? mediaDetails : mediaDetails.filter(item => toAppMediaType(item.media_type) === mediaTypeFilter);
 
     const handleChange = (
         _event: MouseEvent<HTMLElement>,
