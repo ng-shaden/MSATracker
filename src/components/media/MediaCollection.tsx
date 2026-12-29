@@ -16,7 +16,7 @@ import {VirtuosoGrid, type VirtuosoGridHandle} from "react-virtuoso";
 import CasinoOutlinedIcon from '@mui/icons-material/CasinoOutlined';
 import {ToolTip} from "../ToolTip.tsx"
 import {useFavoriteKeys} from "../../hooks/UseFavorites.ts";
-import {keyOf} from "../../utils/utils.ts";
+import {tmdbKeyOf} from "../../utils/utils.ts";
 
 interface EmptyStateContent {
     overline: string;
@@ -79,17 +79,17 @@ export function MediaCollection({
     const pickRandom = () => {
         // avoid repeating the same title (when there's more than one to choose from)
         const pool = filteredMedia.length > 1
-            ? filteredMedia.filter(m => keyOf(m) !== lastPickRef.current)
+            ? filteredMedia.filter(m => tmdbKeyOf(m) !== lastPickRef.current)
             : filteredMedia;
         if (pool.length === 0) return;
 
         const pick = pool[Math.floor(Math.random() * pool.length)];
-        const key = keyOf(pick);
+        const key = tmdbKeyOf(pick);
 
         lastPickRef.current = key;
         setPickedKey(key);
 
-        const index = filteredMedia.findIndex(m => keyOf(m) === key);
+        const index = filteredMedia.findIndex(m => tmdbKeyOf(m) === key);
         gridRef.current?.scrollToIndex({
             index, align: "center", offset: -200, behavior: "smooth"
         });
@@ -208,10 +208,10 @@ export function MediaCollection({
                             data={filteredMedia}
                             overscan={600}
                             components={{List: GridList, Item: GridItem}}
-                            computeItemKey={(_, item) => keyOf(item)}
-                            initialItemCount={Math.min(filteredMedia.length, 5)}
+                            computeItemKey={(_, item) => tmdbKeyOf(item)}
+                            initialItemCount={Math.min(filteredMedia.length, 10)} //maybe 6? was initially 5
                             itemContent={(_, item) => {
-                                const key = keyOf(item);
+                                const key = tmdbKeyOf(item);
                                 const isPicked = key === pickedKey;
                                 return (
                                     <Box
@@ -226,7 +226,7 @@ export function MediaCollection({
                                         <MediaCard
                                             media={item}
                                             userMediaStatus={statusMap.get(key)}
-                                            isFavorite={favoriteKeys.has(keyOf(item))}
+                                            isFavorite={favoriteKeys.has(tmdbKeyOf(item))}
                                         />
                                     </Box>
                                 );

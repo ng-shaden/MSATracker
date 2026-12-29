@@ -1,7 +1,7 @@
 import {Avatar, Box, List, ListItemAvatar, ListItemButton, ListItemText} from "@mui/material";
 import NavigateNextOutlinedIcon from "@mui/icons-material/NavigateNextOutlined";
 import {LQ_POSTER_BASE_URL} from "../services/tmdbServices.ts";
-import {keyOf, NO_POSTER_URL} from "../utils/utils.ts";
+import {NO_POSTER_URL, tmdbKeyOf} from "../utils/utils.ts";
 import type {useSearchPreview} from "../hooks/UseTMDBs.ts";
 
 export type SearchPreviewItem = ReturnType<typeof useSearchPreview>["results"][number];
@@ -23,7 +23,7 @@ export function SearchPopUp({results, isLoading, onSelect, onSeeAll}: SearchResu
             {results.map((item) => {
                 const isMovie = item.media_type === "movie";
                 return (
-                    <ListItemButton key={keyOf(item)} onClick={() => onSelect(item)}>
+                    <ListItemButton key={tmdbKeyOf(item)} onClick={() => onSelect(item)}>
                         <ListItemAvatar>
                             <Avatar variant="rounded"
                                     src={item.poster_path ? `${LQ_POSTER_BASE_URL}${item.poster_path}` : NO_POSTER_URL}/>

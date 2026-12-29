@@ -5,7 +5,7 @@ import {MAX_UI_PAGE} from "./layoutConstants.ts";
 import {useClampPage, useUrlPagination} from "../hooks/UseUrlPagination.ts";
 import {useTitlesWithStatus} from "../hooks/UseTitlesWithStatus.ts";
 import {SearchEmptyState} from "./fallback-states/SearchEmptyState.tsx";
-import {keyOf} from "../utils/utils.ts";
+import {tmdbKeyOf} from "../utils/utils.ts";
 import {useFavoriteKeys} from "../hooks/UseFavorites.ts";
 
 interface SearchResultsProps {
@@ -52,7 +52,7 @@ export function SearchResults({query}: SearchResultsProps) {
             <Stack direction="row" flexWrap="wrap" gap={{xs: 1, sm: 2, md: 3}}>
                 {titles.map(item => (
                     <Box
-                        key={keyOf(item)}
+                        key={tmdbKeyOf(item)}
                         sx={{
                             width: {
                                 xs: "calc(50% - 4px)",
@@ -65,8 +65,8 @@ export function SearchResults({query}: SearchResultsProps) {
                     >
                         <MediaCard
                             media={item}
-                            userMediaStatus={statusMap.get(keyOf(item))}
-                            isFavorite={favoriteKeys.has(keyOf(item))}
+                            userMediaStatus={statusMap.get(tmdbKeyOf(item))}
+                            isFavorite={favoriteKeys.has(tmdbKeyOf(item))}
                         />
                     </Box>
                 ))}

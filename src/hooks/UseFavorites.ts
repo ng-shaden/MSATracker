@@ -1,7 +1,7 @@
 import {UserAuth} from "../context/AuthContextProvider.tsx";
 import {keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery} from "@tanstack/react-query";
 import {getAllFavorites, getFavorites, toggleFavorite} from "../services/favoritesServices.ts";
-import {dbKeyOf} from "../utils/utils.ts";
+import {keyOf} from "../utils/utils.ts";
 
 export function useFavorites() {
     const {user} = UserAuth();
@@ -26,7 +26,9 @@ export function useFavoriteKeys(media: { id: number }[]) {
         placeholderData: keepPreviousData,
     });
 
-    return new Set(data.map(({media}) => dbKeyOf(media.tmdb_id, media.media_type)));
+    return new Set(
+        data.map(({media}) => keyOf({id: media.tmdb_id, media_type: media.media_type}))
+    );
 }
 
 export function useToggleFavorite() {

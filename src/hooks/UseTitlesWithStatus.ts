@@ -1,5 +1,5 @@
 import {useUserMediaStatuses} from "./UseUserMedia.ts";
-import {dbKeyOf} from "../utils/utils.ts";
+import {keyOf} from "../utils/utils.ts";
 import type {MediaType as TMDBMediaType} from "@lorenzopant/tmdb";
 
 // uses TMDB objects so must be id, and media_type (from their api)
@@ -13,7 +13,9 @@ export function useTitlesWithStatus<T extends { id: number; media_type: string }
     const {statuses = []} = useUserMediaStatuses(titles);
 
     const statusMap = new Map(
-        statuses.map((item) => [dbKeyOf(item.media.tmdb_id, item.media.media_type), item.status])
+        statuses.map((item) => [
+            keyOf({id: item.media.tmdb_id, media_type: item.media.media_type}), item.status
+        ])
     );
 
     return {

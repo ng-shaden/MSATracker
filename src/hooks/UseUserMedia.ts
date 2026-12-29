@@ -17,7 +17,7 @@ import type {AddMediaToListDto, UserMediaStatus, UserMediaItem} from "../model/U
 import {UserAuth} from "../context/AuthContextProvider.tsx";
 import {getMovie, getSeries} from "../services/tmdbServices.ts";
 import type {TMDBMedia} from "../model/TMDBMedia.ts";
-import {dbKeyOf, keyOf, staleTimes, toAppMediaType} from "../utils/utils.ts";
+import {keyOf, staleTimes, tmdbKeyOf, toAppMediaType} from "../utils/utils.ts";
 import type {Media, MediaType} from "../model/Media.ts";
 import type {MediaType as TMDBMediaType} from "@lorenzopant/tmdb";
 
@@ -123,10 +123,13 @@ export function useUserMediaDetails(items: Media[] | undefined) {
 export function useUserMediaStatuses(media: { id: number; media_type: TMDBMediaType }[]) {
     const {user} = UserAuth();
 
+    //converts the tmdb fields to supabase fields first for both query key and service request
     const {data: statuses} = useQuery({
-        queryKey: ["user-media-statuses", user?.userId, media.map(keyOf)],
+        queryKey: ["user-media-statuses", user?.userId, media.map((item) => keyOf({
+            id: item.id,
+            media_type: toAppMediaType(item.media_type),
+        }))],
         queryFn: () => getUserMediaStatuses(user!.userId,
-            //converts the tmdb fields to supabase fields first
             media.map((item) => ({tmdbId: item.id, mediaType: toAppMediaType(item.media_type)}))
         ),
         placeholderData: keepPreviousData, // keep old statuses while the new ones load
@@ -140,10 +143,10 @@ export function useUserMediaStatuses(media: { id: number; media_type: TMDBMediaT
 //reuses useUserMediaStatuses so we dont need a seperate service function for 1 status (but can be refactored to have one instead if maybe useful in the future)
 export function useUserMediaStatus(id: number, mediaType: TMDBMediaType) {
     const {statuses = []} = useUserMediaStatuses([{id, media_type: mediaType}]);
-    const key = keyOf({id, media_type: mediaType});
+    const key = tmdbKeyOf({id, media_type: mediaType}); // example series-24324 or movies-2323
 
     return statuses.find(
-        (item) => dbKeyOf(item.media.tmdb_id, item.media.media_type) === key
+        (item) => keyOf({id: item.media.tmdb_id, media_type: item.media.media_type}) === key
     )?.status;
 }
 

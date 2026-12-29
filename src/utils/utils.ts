@@ -29,13 +29,13 @@ export const staleTimes = {
     oneHour: 60 * MINUTE,
 };
 
-export const keyOf = (m: { id: number; media_type: TMDBMediaType }) => `${m.media_type}-${m.id}`;
-export const dbKeyOf = (tmdbId: number, mediaType: MediaType) =>
-    keyOf({id: tmdbId, media_type: mediaType === "series" ? "tv" : mediaType});
+export const keyOf = (m: { id: number; media_type: MediaType }) => `${m.media_type}-${m.id}`;
+export const tmdbKeyOf = (m: { id: number; media_type: TMDBMediaType }) =>
+    keyOf({id: m.id, media_type: toAppMediaType(m.media_type)});
 
 export function toStatusMap(items: UserMediaItem[] | undefined) {
     return new Map(items?.map(({media, userMedia}) => [
-        dbKeyOf(media.tmdbId, media.mediaType),
+        keyOf({id: media.tmdbId, media_type: media.mediaType}),
         userMedia.status,
     ]));
 }

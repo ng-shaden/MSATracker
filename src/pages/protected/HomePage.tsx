@@ -11,7 +11,7 @@ import {MediaGridSkeleton} from "../../components/fallback-states/MediaGridSkele
 import {useClampPage, useUrlPagination} from "../../hooks/UseUrlPagination.ts";
 import {useTitlesWithStatus} from "../../hooks/UseTitlesWithStatus.ts";
 import {useFavoriteKeys} from "../../hooks/UseFavorites.ts";
-import {keyOf} from "../../utils/utils.ts";
+import {tmdbKeyOf} from "../../utils/utils.ts";
 
 export function HomePage() {
     return (
@@ -68,7 +68,7 @@ export function HomePageContent() {
                 {titles.map(item => (
                     // Parent owns the width, not MediaCard: react-virtuoso wraps items in a content-sized div,
                     // so a width inside the card lets long titles stretch it. Same rule as GridItem.
-                    <Box key={keyOf(item)}
+                    <Box key={tmdbKeyOf(item)}
                          sx={{
                              width: {
                                  xs: "calc(50% - 4px)",
@@ -80,8 +80,8 @@ export function HomePageContent() {
                          }}>
                         <MediaCard
                             media={item}
-                            userMediaStatus={statusMap.get(keyOf(item))}
-                            isFavorite={favoriteKeys.has(keyOf(item))}
+                            userMediaStatus={statusMap.get(tmdbKeyOf(item))}
+                            isFavorite={favoriteKeys.has(tmdbKeyOf(item))}
                         />
                     </Box>
                 ))}
