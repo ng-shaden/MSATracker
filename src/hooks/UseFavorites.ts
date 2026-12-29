@@ -29,11 +29,6 @@ export function useFavoriteKeys(media: { id: number }[]) {
     return new Set(data.map(({media}) => dbKeyOf(media.tmdb_id, media.media_type)));
 }
 
-// export function useFavoriteKeys() {
-//     const {favorites} = useFavorites();
-//     return new Set(favorites.map(({media}) => dbKeyOf(media.tmdbId, media.mediaType)));
-// }
-
 export function useToggleFavorite() {
     const queryClient = useQueryClient()
     const {mutate, isPending, isError} = useMutation({

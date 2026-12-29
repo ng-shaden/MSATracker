@@ -8,7 +8,7 @@ import type {TMDBMedia} from "../../model/TMDBMedia.ts";
 import {POSTER_BASE_URL} from "../../services/tmdbServices.ts";
 import type {UserMediaStatus} from "../../model/UserMedia.ts";
 import {MediaStatusMenu} from "./MediaStatusMenu.tsx";
-import {NO_POSTER_URL} from "../../utils/utils.ts";
+import {NO_POSTER_URL, toAppMediaType} from "../../utils/utils.ts";
 import {memo} from "react";
 import MovieOutlinedIcon from '@mui/icons-material/MovieOutlined';
 import LiveTvOutlinedIcon from '@mui/icons-material/LiveTvOutlined';
@@ -132,7 +132,7 @@ export const MediaCard = memo(function MediaCard({media, userMediaStatus, isFavo
 
             <MediaStatusMenu
                 tmdbId={media.id}
-                mediaType={media.media_type}
+                mediaType={toAppMediaType(media.media_type)}
                 status={userMediaStatus}
                 sx={{
                     position: "absolute",

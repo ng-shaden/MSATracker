@@ -52,7 +52,7 @@ export function SearchResults({query}: SearchResultsProps) {
             <Stack direction="row" flexWrap="wrap" gap={{xs: 1, sm: 2, md: 3}}>
                 {titles.map(item => (
                     <Box
-                        key={`${item.media_type}-${item.id}`}
+                        key={keyOf(item)}
                         sx={{
                             width: {
                                 xs: "calc(50% - 4px)",
@@ -65,7 +65,7 @@ export function SearchResults({query}: SearchResultsProps) {
                     >
                         <MediaCard
                             media={item}
-                            userMediaStatus={statusMap.get(`${item.media_type}-${item.id}`)}
+                            userMediaStatus={statusMap.get(keyOf(item))}
                             isFavorite={favoriteKeys.has(keyOf(item))}
                         />
                     </Box>

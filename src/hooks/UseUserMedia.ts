@@ -19,6 +19,7 @@ import {getMovie, getSeries} from "../services/tmdbServices.ts";
 import type {TMDBMedia} from "../model/TMDBMedia.ts";
 import {dbKeyOf, keyOf, staleTimes, toAppMediaType} from "../utils/utils.ts";
 import type {Media, MediaType} from "../model/Media.ts";
+import type {MediaType as TMDBMediaType} from "@lorenzopant/tmdb";
 
 export function useGetUserMediaByTmdbId(tmdbId: number, mediaType: MediaType, enabled = true) {
     const {user} = UserAuth();
@@ -119,7 +120,7 @@ export function useUserMediaDetails(items: Media[] | undefined) {
     };
 }
 
-export function useUserMediaStatuses(media: { id: number; media_type: "movie" | "tv" }[]) {
+export function useUserMediaStatuses(media: { id: number; media_type: TMDBMediaType }[]) {
     const {user} = UserAuth();
 
     const {data: statuses} = useQuery({
@@ -137,7 +138,7 @@ export function useUserMediaStatuses(media: { id: number; media_type: "movie" | 
 }
 
 //reuses useUserMediaStatuses so we dont need a seperate service function for 1 status (but can be refactored to have one instead if maybe useful in the future)
-export function useUserMediaStatus(id: number, mediaType: "movie" | "tv") {
+export function useUserMediaStatus(id: number, mediaType: TMDBMediaType) {
     const {statuses = []} = useUserMediaStatuses([{id, media_type: mediaType}]);
     const key = keyOf({id, media_type: mediaType});
 

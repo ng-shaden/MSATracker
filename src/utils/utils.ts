@@ -3,6 +3,7 @@
  */
 import type {UserMediaItem} from "../model/UserMedia.ts";
 import type {MediaType} from "../model/Media.ts";
+import type {MediaType as TMDBMediaType} from "@lorenzopant/tmdb";
 
 export const NO_POSTER_URL = "https://upload.wikimedia.org/wikipedia/commons/6/65/No-Image-Placeholder.svg";
 export const CONTACT_EMAIL = "contact@msatracker.com";
@@ -28,7 +29,7 @@ export const staleTimes = {
     oneHour: 60 * MINUTE,
 };
 
-export const keyOf = (m: { id: number; media_type: string }) => `${m.media_type}-${m.id}`;
+export const keyOf = (m: { id: number; media_type: TMDBMediaType }) => `${m.media_type}-${m.id}`;
 export const dbKeyOf = (tmdbId: number, mediaType: MediaType) =>
     keyOf({id: tmdbId, media_type: mediaType === "series" ? "tv" : mediaType});
 
@@ -39,4 +40,4 @@ export function toStatusMap(items: UserMediaItem[] | undefined) {
     ]));
 }
 
-export const toAppMediaType = (type: "movie" | "tv"): MediaType => type === "tv" ? "series" : "movie";
+export const toAppMediaType = (type: TMDBMediaType): MediaType => type === "tv" ? "series" : "movie";

@@ -25,9 +25,6 @@ interface EmptyStateContent {
 }
 
 interface MediaCollectionProps {
-    // media: TMDBMedia[];
-    // userMedia: UserMediaItem[];
-    // userMedia?: UserMediaItem[];
     statusMap: Map<string, UserMediaStatus>;
     mediaTypeFilter: string;
     filteredMedia: TMDBMedia[]
@@ -66,9 +63,6 @@ const GridItem = forwardRef<HTMLDivElement, HTMLProps<HTMLDivElement>>(
 );
 
 export function MediaCollection({
-                                    // media,
-                                    // userMedia,
-                                    // userMedia = [],
                                     statusMap,
                                     mediaTypeFilter,
                                     onFilterChange,
@@ -77,26 +71,10 @@ export function MediaCollection({
                                     emptyState,
                                     enableRandomPick = false
                                 }: MediaCollectionProps) {
-
-    // // for when showing a usermedia list/page the status is already in usermedia
-    // const statusByKey = useMemo(() => {
-    //     if (statusMap) return statusMap;
-    //
-    //     const map = new Map<string, UserMediaStatus>();
-    //     media.forEach((m, i) => {
-    //         const status = userMedia[i]?.userMedia.status;
-    //         if (status) map.set(`${m.media_type}-${m.id}`, status);
-    //     });
-    //     return map;
-    // }, [media, userMedia, statusMap]);
-
     const favoriteKeys = useFavoriteKeys(filteredMedia);
-
     const gridRef = useRef<VirtuosoGridHandle>(null);
     const [pickedKey, setPickedKey] = useState<string | null>(null);
     const lastPickRef = useRef<string | null>(null);
-
-    // const keyOf = (m: TMDBMedia) => `${m.media_type}-${m.id}`;
 
     const pickRandom = () => {
         // avoid repeating the same title (when there's more than one to choose from)
@@ -247,7 +225,6 @@ export function MediaCollection({
                                     >
                                         <MediaCard
                                             media={item}
-                                            // userMediaStatus={statusByKey.get(`${item.media_type}-${item.id}`)}
                                             userMediaStatus={statusMap.get(key)}
                                             isFavorite={favoriteKeys.has(keyOf(item))}
                                         />

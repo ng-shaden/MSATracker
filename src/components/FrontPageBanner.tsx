@@ -5,13 +5,14 @@ import ArrowRightAltOutlinedIcon from "@mui/icons-material/ArrowRightAltOutlined
 import {useGetTrendingMedia} from "../hooks/UseTMDBs.ts";
 import {POSTER_BASE_URL} from "../services/tmdbServices.ts";
 import {useMemo} from "react";
+import type {MediaType as TMDBMediaType} from "@lorenzopant/tmdb";
 
 export function FrontPageBanner(){
     const {media} = useGetTrendingMedia(1);
 
     const items = useMemo(
         () => media.results
-            .filter((item): item is Extract<typeof item, { media_type: "movie" | "tv" }> =>
+            .filter((item): item is Extract<typeof item, { media_type: TMDBMediaType }> =>
                 item.media_type === "movie" || item.media_type === "tv")
             .filter((title) => title.poster_path)
             .map((title) => `${POSTER_BASE_URL}${title.poster_path}`),

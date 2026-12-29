@@ -49,7 +49,7 @@ export function MediaPoster({media, isMovie}: MediaPosterProps) {
 
             <MediaStatusMenu
                 tmdbId={media.id}
-                mediaType={isMovie ? "movie" : "tv"}
+                mediaType={isMovie ? "movie" : "series"}
                 status={userMediaStatus}
                 sx={{
                     position: "absolute",

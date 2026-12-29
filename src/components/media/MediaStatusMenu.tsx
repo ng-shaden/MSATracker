@@ -19,10 +19,11 @@ import {usePrefetchSeries} from "../../hooks/UseTMDBs.ts";
 import {useOneTimeHint} from "../../hooks/UseOneTimeHint.tsx";
 import {MediaStatusMenuItem} from "./MediaStatusMenuItem.tsx";
 import {Hint} from "../Hint.tsx";
+import type {MediaType} from "../../model/Media.ts";
 
 interface MediaStatusMenuProps {
     tmdbId: number;
-    mediaType: "movie" | "tv";
+    mediaType: MediaType;
     status?: UserMediaStatus;
     sx?: SxProps<Theme>;
     fontSize?: number
@@ -42,13 +43,12 @@ export function MediaStatusMenu({
     const {user} = UserAuth();
     const {addMediaToList} = useAddMediaToList();
     const {removeMediaFromList} = useRemoveMediaFromList();
-    const appMediaType = mediaType === "movie" ? "movie" : "series";
     const [drawerOpen, setDrawerOpen] = useState(false);
     const {showHint, dismissHint, snoozeHint} = useOneTimeHint("track-episodes")
     const [menuSettled, setMenuSettled] = useState(false);
 
     const longPress = useLongPress(() => {
-        if (appMediaType === "movie") return;
+        if (mediaType === "movie") return;
         setAnchorEl(null);     // close the menu
         setDrawerOpen(true);
         dismissHint();
@@ -61,19 +61,19 @@ export function MediaStatusMenu({
 
     const handleRemove = () => {
         if (!user) return;
-        removeMediaFromList({tmdbId, mediaType: appMediaType});
+        removeMediaFromList({tmdbId, mediaType: mediaType});
         closeMenu();
     };
 
     const handleStatusChange = (newStatus: UserMediaStatus) => {
         if (!user) return;
-        addMediaToList({userId: user.userId, tmdbId, mediaType: appMediaType, status: newStatus,});
+        addMediaToList({userId: user.userId, tmdbId, mediaType, status: newStatus});
         closeMenu();
     };
 
     const handleOpenMenu = (event: MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
-        if (mediaType === "tv") {
+        if (mediaType === "series") {
             prefetchSeriesAndSeason(tmdbId, Boolean(status));
         }
     };
@@ -89,7 +89,11 @@ export function MediaStatusMenu({
 
     const STATUS_ITEMS = [
         {status: "watchlist" as const, label: "Add to Watchlist", icon: <BookmarkBorderOutlinedIcon fontSize="small"/>},
-        {status: "currently_watching" as const, label: "Set as Watching", icon: <OndemandVideoOutlinedIcon fontSize="small"/>},
+        {
+            status: "currently_watching" as const,
+            label: "Set as Watching",
+            icon: <OndemandVideoOutlinedIcon fontSize="small"/>
+        },
         {status: "completed" as const, label: "Mark as Completed", icon: <CheckOutlinedIcon fontSize="small"/>},
     ];
 
@@ -163,7 +167,7 @@ export function MediaStatusMenu({
                     return (
                         <Hint
                             key={item.status}
-                            open={isMenuOpen && menuSettled && showHint && appMediaType === "series"}
+                            open={isMenuOpen && menuSettled && showHint && mediaType === "series"}
                             onDismiss={dismissHint}
                         >
                             {menuItem}
@@ -182,7 +186,7 @@ export function MediaStatusMenu({
                 )}
             </Menu>
 
-            {mediaType === "tv" && (
+            {mediaType === "series" && (
                 <TrackEpisodeDrawer
                     seriesId={tmdbId}
                     isTracked={Boolean(status)}

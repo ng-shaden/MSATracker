@@ -68,7 +68,7 @@ export function HomePageContent() {
                 {titles.map(item => (
                     // Parent owns the width, not MediaCard: react-virtuoso wraps items in a content-sized div,
                     // so a width inside the card lets long titles stretch it. Same rule as GridItem.
-                    <Box key={`${item.media_type}-${item.id}`}
+                    <Box key={keyOf(item)}
                          sx={{
                              width: {
                                  xs: "calc(50% - 4px)",

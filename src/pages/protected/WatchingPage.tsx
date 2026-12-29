@@ -51,8 +51,6 @@ export function WatchingPageContent() {
             />
 
             <MediaCollection
-                // media={mediaDetails}
-                // userMedia={userMedia}
                 statusMap={statusMap}
                 mediaTypeFilter={mediaTypeFilter}
                 onFilterChange={handleChange}

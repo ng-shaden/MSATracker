@@ -9,7 +9,6 @@ import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx"
 import FavoriteOutlinedIcon from '@mui/icons-material/FavoriteOutlined';
 import {useFavorites} from "../../hooks/UseFavorites.ts";
 import {useTitlesWithStatus} from "../../hooks/UseTitlesWithStatus.ts";
-import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 
 export function FavoritesPage() {
     return (
@@ -53,13 +52,11 @@ export function FavoritesPageContent() {
             />
 
             <MediaCollection
-                // media={mediaDetails}
-                // userMedia={userMedia}
                 statusMap={statusMap}
                 mediaTypeFilter={mediaTypeFilter}
                 onFilterChange={handleChange}
                 filteredMedia={filteredMedia}
-                icon={FavoriteBorderOutlinedIcon}
+                icon={FavoriteOutlinedIcon}
                 emptyState={{
                     overline: "Nothing in favorites",
                     title: "Your favorites list is empty",

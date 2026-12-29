@@ -5,6 +5,7 @@ import {MediaCollection} from "../../components/media/MediaCollection.tsx";
 import {useState} from "react";
 import {type MouseEvent} from "react";
 import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
+import BookmarkOutlinedIcon from '@mui/icons-material/BookmarkOutlined';
 import {MediaListPageSkeleton} from "../../components/fallback-states/MediaListPageSkeleton.tsx";
 import {QueryBoundary} from "../../components/fallback-states/QueryBoundary.tsx";
 import {toStatusMap} from "../../utils/utils.ts";
@@ -52,13 +53,11 @@ export function WatchlistPageContent() {
             />
 
             <MediaCollection
-                // media={mediaDetails}
-                // userMedia={userMedia}
                 statusMap={statusMap}
                 mediaTypeFilter={mediaTypeFilter}
                 onFilterChange={handleChange}
                 filteredMedia={filteredMedia}
-                icon={BookmarkBorderOutlinedIcon}
+                icon={BookmarkOutlinedIcon}
                 emptyState={{
                     overline: "Nothing saved yet",
                     title: "Your watchlist is empty",
