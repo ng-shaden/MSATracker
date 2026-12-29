@@ -18,7 +18,7 @@ export function CompletedPage() {
 
 export function CompletedPageContent() {
     const {userMedia} = useUserMediaList("completed");
-    const {mediaDetails} = useUserMediaDetails(userMedia);
+    const {mediaDetails} = useUserMediaDetails(userMedia.map((item) => item.media)); // hook only needs media
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
     const statusMap = toStatusMap(userMedia);

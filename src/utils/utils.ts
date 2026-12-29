@@ -28,7 +28,7 @@ export const staleTimes = {
     oneHour: 60 * MINUTE,
 };
 
-export const keyOf = (m: {id: number; media_type: string}) => `${m.media_type}-${m.id}`;
+export const keyOf = (m: { id: number; media_type: string }) => `${m.media_type}-${m.id}`;
 export const dbKeyOf = (tmdbId: number, mediaType: MediaType) =>
     keyOf({id: tmdbId, media_type: mediaType === "series" ? "tv" : mediaType});
 
@@ -38,3 +38,5 @@ export function toStatusMap(items: UserMediaItem[] | undefined) {
         userMedia.status,
     ]));
 }
+
+export const toAppMediaType = (type: "movie" | "tv"): MediaType => type === "tv" ? "series" : "movie";

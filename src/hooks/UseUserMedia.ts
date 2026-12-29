@@ -1,4 +1,11 @@
-import {useMutation, useQuery, useQueryClient, useSuspenseQueries, useSuspenseQuery} from "@tanstack/react-query";
+import {
+    keepPreviousData,
+    useMutation,
+    useQuery,
+    useQueryClient,
+    useSuspenseQueries,
+    useSuspenseQuery
+} from "@tanstack/react-query";
 import {
     addMediaToList,
     getUserMediaList,
@@ -10,8 +17,8 @@ import type {AddMediaToListDto, UserMediaStatus, UserMediaItem} from "../model/U
 import {UserAuth} from "../context/AuthContextProvider.tsx";
 import {getMovie, getSeries} from "../services/tmdbServices.ts";
 import type {TMDBMedia} from "../model/TMDBMedia.ts";
-import {staleTimes} from "../utils/utils.ts";
-import type {MediaType} from "../model/Media.ts";
+import {dbKeyOf, keyOf, staleTimes, toAppMediaType} from "../utils/utils.ts";
+import type {Media, MediaType} from "../model/Media.ts";
 
 export function useGetUserMediaByTmdbId(tmdbId: number, mediaType: MediaType, enabled = true) {
     const {user} = UserAuth();
@@ -92,17 +99,17 @@ export function useUserMediaList(status: UserMediaStatus) {
     };
 }
 
-export function useUserMediaDetails(items: Pick<UserMediaItem, "media">[] | undefined) { //TODO why "media" (favorites page)
-        const results = useSuspenseQueries({
-        queries: (items ?? []).map(({media}) => {
+export function useUserMediaDetails(items: Media[] | undefined) {
+    const results = useSuspenseQueries({
+        queries: (items ?? []).map((media) => {
             const isMovie = media.mediaType === "movie";
 
             return {
-                queryKey: [isMovie ? "movie" : "series", media.tmdbId],
+                queryKey: [media.mediaType, media.tmdbId],
                 queryFn: () => (isMovie ? getMovie(media.tmdbId) : getSeries(media.tmdbId)),
                 staleTime: staleTimes.oneHour,
                 select: (details: object): TMDBMedia =>
-                    ({...details, media_type: isMovie ? "movie" : "tv"}) as TMDBMedia,
+                    ({...details, media_type: isMovie ? "movie" : "tv"}) as TMDBMedia, //TODO what does this mean
             };
         }),
     });
@@ -115,12 +122,28 @@ export function useUserMediaDetails(items: Pick<UserMediaItem, "media">[] | unde
 export function useUserMediaStatuses(media: { id: number; media_type: "movie" | "tv" }[]) {
     const {user} = UserAuth();
 
-    const {data} = useSuspenseQuery({
-        queryKey: ["user-media-statuses", user?.userId, media.map((item) => `${item.media_type}-${item.id}`),],
-        queryFn: () => getUserMediaStatuses(user!.userId, media),
+    const {data: statuses} = useQuery({
+        queryKey: ["user-media-statuses", user?.userId, media.map(keyOf)],
+        queryFn: () => getUserMediaStatuses(user!.userId,
+            //converts the tmdb fields to supabase fields first
+            media.map((item) => ({tmdbId: item.id, mediaType: toAppMediaType(item.media_type)}))
+        ),
+        placeholderData: keepPreviousData, // keep old statuses while the new ones load
     });
 
-    return {data}
+    return {
+        statuses
+    }
+}
+
+//reuses useUserMediaStatuses so we dont need a seperate service function for 1 status (but can be refactored to have one instead if maybe useful in the future)
+export function useUserMediaStatus(id: number, mediaType: "movie" | "tv") {
+    const {statuses = []} = useUserMediaStatuses([{id, media_type: mediaType}]);
+    const key = keyOf({id, media_type: mediaType});
+
+    return statuses.find(
+        (item) => dbKeyOf(item.media.tmdb_id, item.media.media_type) === key
+    )?.status;
 }
 
 export function useRemoveMediaFromList() {

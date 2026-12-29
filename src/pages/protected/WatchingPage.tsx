@@ -18,7 +18,7 @@ export function WatchingPage() {
 
 export function WatchingPageContent() {
     const {userMedia} = useUserMediaList("currently_watching");
-    const {mediaDetails} = useUserMediaDetails(userMedia);
+    const {mediaDetails} = useUserMediaDetails(userMedia.map((item) => item.media)); // hook only needs media
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
     const statusMap = toStatusMap(userMedia);

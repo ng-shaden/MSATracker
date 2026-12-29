@@ -19,7 +19,7 @@ export function WatchlistPage() {
 
 export function WatchlistPageContent() {
     const {userMedia} = useUserMediaList("watchlist");
-    const {mediaDetails} = useUserMediaDetails(userMedia);
+    const {mediaDetails} = useUserMediaDetails(userMedia.map((item) => item.media)); // hook only needs media
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
     const statusMap = toStatusMap(userMedia);

@@ -8,6 +8,7 @@ import type {
 } from "../model/UserMedia.ts";
 import {supabase} from "../lib/supabaseClient.ts";
 import {getMedia, getOrAddMedia} from "./mediaServices.ts";
+import type {MediaType} from "../model/Media.ts";
 
 const SORT_COLUMN: Record<UserMediaStatus, "added_at" | "started_at" | "completed_at"> = {
     watchlist: "added_at",
@@ -236,10 +237,8 @@ export async function getUserMediaList(userId: string, status: UserMediaStatus):
     }));
 }
 
-export async function getUserMediaStatuses(userId: string, media: { id: number; media_type: "movie" | "tv" }[]) {
+export async function getUserMediaStatuses(userId: string, media: {tmdbId: number; mediaType: MediaType}[]) {
     if (media.length === 0) return [];
-
-    const tmdbIds = media.map((item) => item.id);
 
     const {data, error} = await supabase
         .from("user_media")
@@ -251,7 +250,8 @@ export async function getUserMediaStatuses(userId: string, media: { id: number; 
             )
         `)
         .eq("user_id", userId)
-        .in("media.tmdb_id", tmdbIds);
+        .in("media.tmdb_id", media.map((item) => item.tmdbId))
+        .in("media.media_type", media.map((item) => item.mediaType));
 
     if (error) throw error;
 

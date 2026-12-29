@@ -21,10 +21,8 @@ export function FavoritesPage() {
 
 export function FavoritesPageContent() {
     const {favorites} = useFavorites();
-    const {mediaDetails} = useUserMediaDetails(favorites);
+    const {mediaDetails} = useUserMediaDetails(favorites.map((f) => f.media)); // ook only needs media
     const {statusMap} = useTitlesWithStatus(mediaDetails);
-
-    // TODO shouldnt show skeletons after adding or removing favorites
     const [mediaTypeFilter, setMediaTypeFilter] = useState("all");
 
     const filteredMedia = mediaTypeFilter === "all" ? mediaDetails
