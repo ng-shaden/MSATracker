@@ -41,7 +41,7 @@ export function FrontPage() {
             answer: "You can discover and track movies, TV series, and anime from around the world.",
         },
         {
-            question: "Can i change my username?",
+            question: "Can I change my username?",
             answer: "No, usernames cannot currently be changed. Each username must be unique, so please choose yours carefully when creating your account.",
         },
         {

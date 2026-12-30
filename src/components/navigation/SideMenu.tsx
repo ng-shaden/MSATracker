@@ -1,5 +1,5 @@
 import {
-    Box, Drawer, useMediaQuery, useTheme,
+    Box, Drawer, SwipeableDrawer, useMediaQuery, useTheme,
 } from "@mui/material";
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import BookmarkBorderOutlinedIcon from '@mui/icons-material/BookmarkBorderOutlined';
@@ -35,10 +35,15 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
         <Box display={"flex"}>
             {isMobile ? (
                 // Mobile Drawer
-                <Drawer
+                <SwipeableDrawer
                     variant="temporary"
                     open={open}
+                    onOpen={() => setOpen(true)}
                     onClose={() => setOpen(false)}
+                    disableSwipeToOpen={false}
+                    swipeAreaWidth={20}
+                    hysteresis={0.52}
+                    minFlingVelocity={450}
                     sx={{
                         "& .MuiDrawer-paper": {
                             width: drawerWidth,
@@ -49,7 +54,7 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
                 >
                     <SideMenuContent open={open} items={items} handleDrawerClick={handleDrawerClick}
                                      onNavigate={() => setOpen(false)}/>
-                </Drawer>
+                </SwipeableDrawer>
             ) : (
                 // Desktop Drawer
                 <Drawer
