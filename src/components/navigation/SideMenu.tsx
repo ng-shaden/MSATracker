@@ -41,7 +41,7 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
                     onOpen={() => setOpen(true)}
                     onClose={() => setOpen(false)}
                     disableSwipeToOpen={false}
-                    swipeAreaWidth={20}
+                    swipeAreaWidth={50}
                     hysteresis={0.52}
                     minFlingVelocity={450}
                     sx={{
@@ -52,7 +52,7 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
                         },
                     }}
                 >
-                    <SideMenuContent open={open} items={items} handleDrawerClick={handleDrawerClick}
+                    <SideMenuContent open={true} items={items} handleDrawerClick={handleDrawerClick}
                                      onNavigate={() => setOpen(false)}/>
                 </SwipeableDrawer>
             ) : (
