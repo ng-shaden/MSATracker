@@ -1,5 +1,5 @@
 import {Outlet} from "react-router";
-import {Box} from "@mui/material";
+import {Box, useMediaQuery, useTheme} from "@mui/material";
 import {useState} from "react";
 import TopBar from "../components/navigation/TopBar.tsx";
 import SideMenu from "../components/navigation/SideMenu";
@@ -29,15 +29,17 @@ function startedInHorizontalScroller(target: EventTarget | null) {
 }
 
 export default function AppLayout() {
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("md"));
     const {personalPreferences} = usePersonalPreferences();
     const [open, setOpen] = useState(personalPreferences.showExtraLabels);
 
     const swipeHandlers = useSwipeable({
         onSwipedRight: ({event}) => {
-            if (!startedInHorizontalScroller(event.target)) setOpen(true);
+            if (isMobile && !startedInHorizontalScroller(event.target)) setOpen(true);
         },
         onSwipedLeft: ({event}) => {
-            if (!startedInHorizontalScroller(event.target)) setOpen(false);
+            if (isMobile && !startedInHorizontalScroller(event.target)) setOpen(false);
         },
         delta: 60, // minimum distance in px, so small movements don't count
     });
