@@ -14,7 +14,7 @@ export function TermsAndConditionsPage() {
                 </Typography>
 
                 <Typography variant="body2" color="text.secondary">
-                    Last updated: 19 December 2026
+                    Last updated: 30 December 2026
                 </Typography>
 
                 <Typography variant="body1" color="text.secondary" maxWidth={850}>
@@ -455,10 +455,12 @@ export function TermsAndConditionsPage() {
                         </MuiLink>.
                     </Typography>
 
-                    {/*TODO add address*/}
                     <Stack>
                         <Typography variant="body1" color="text.secondary">
                             Operator: {OPERATOR_NAME}
+                        </Typography>
+                        <Typography variant="body1" color="text.secondary">
+                            Address: Kerkhoflei 27, 2800 Mechelen.
                         </Typography>
                         <Typography variant="body1" color="text.secondary">
                             Country: Belgium
