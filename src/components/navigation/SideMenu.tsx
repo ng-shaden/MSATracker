@@ -41,7 +41,8 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
                     onOpen={() => setOpen(true)}
                     onClose={() => setOpen(false)}
                     disableSwipeToOpen={false}
-                    swipeAreaWidth={50}
+                    disableDiscovery={true}
+                    swipeAreaWidth={25}
                     hysteresis={0.52}
                     minFlingVelocity={450}
                     sx={{
