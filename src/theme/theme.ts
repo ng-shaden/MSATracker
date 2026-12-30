@@ -60,11 +60,8 @@ const theme = createTheme({
 
     spacing: 8,
 
-    // shape: {
-    //     "borderRadius": 10
-    // },
     typography: {
-        "fontFamily": "\"Montserrat\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+        "fontFamily": "Montserrat Variable, sans-serif",
     },
 
     shadows: [
