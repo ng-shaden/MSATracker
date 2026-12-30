@@ -9,6 +9,7 @@ import {SideMenuContent} from "./SideMenuContent.tsx";
 import OndemandVideoOutlinedIcon from '@mui/icons-material/OndemandVideoOutlined';
 import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
 import FavoriteOutlinedIcon from '@mui/icons-material/FavoriteOutlined';
+import {useSwipeable} from "react-swipeable";
 
 interface SideMenuProps {
     open: boolean;
@@ -18,6 +19,11 @@ interface SideMenuProps {
 export default function SideMenu({open, setOpen}: SideMenuProps) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+
+    const drawerSwipeHandlers = useSwipeable({
+        onSwipedLeft: () => setOpen(false),
+        delta: 60,
+    });
 
     const handleDrawerClick = () => {
         setOpen(!open);
@@ -36,6 +42,7 @@ export default function SideMenu({open, setOpen}: SideMenuProps) {
             {isMobile ? (
                 // Mobile Drawer
                 <Drawer
+                    {...drawerSwipeHandlers}
                     variant="temporary"
                     open={open}
                     onClose={() => setOpen(false)}
